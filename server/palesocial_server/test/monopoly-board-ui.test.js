@@ -1,0 +1,16 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const root=path.resolve(__dirname,'../../..');
+const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const engine=fs.readFileSync(path.join(__dirname,'../src/game-engine.js'),'utf8');
+assert.match(engine,/boardEdition='us-classic'/,'US classic board edition must be selected');
+assert.match(html,/const MONO=\[/,'client must contain the board tile catalogue');
+for(const name of ['Mediterranean Avenue','Baltic Avenue','Reading Railroad','Oriental Avenue','St. Charles Place','Pennsylvania Railroad','New York Avenue','B. & O. Railroad','Atlantic Avenue','Marvin Gardens','Pacific Avenue','North Carolina Avenue','Pennsylvania Avenue','Short Line Railroad','Park Place','Boardwalk']) assert.ok(html.includes(name)&&engine.includes(name),`US Monopoly street/railroad name missing: ${name}`);
+for(const color of ['brown','lightblue','pink','orange','red','yellow','green','darkblue']) assert.ok(html.includes(color),`US Monopoly color group missing: ${color}`);
+assert.match(html,/MONO_GROUP_COLORS\[i\]\|\|'#64748b'/,'online board tiles render their US property-group color bar');
+assert.match(html,/meta\[0\]/,'online board tiles render the street/square name');
+assert.match(html,/المالك:/,'online board tiles show the current owner');
+assert.match(html,/لوحة الاحتكار الأمريكية الكلاسيكية، 40 خانة بأسماء الشوارع وألوان مجموعاتها/,'online board identifies the 40-tile US classic board');
+console.log('US Monopoly 40-square catalogue, street names, color groups and online board rendering checks passed');

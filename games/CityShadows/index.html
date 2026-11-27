@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1626">
+<title>ظلال المدينة — Palesocial</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1626;--panel:#16243a;--line:#4d6482;--text:#f4f7fb;--muted:#c4d1e2;--gold:#ffd166;--green:#38c98b;--red:#ff626e}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:radial-gradient(circle at 50% 0%,#203454,#0d1626 70%);color:var(--text);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;overflow:hidden}
+button{font:inherit;min-height:46px;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:#2a3d58;color:var(--text);cursor:pointer;font-weight:700}button:focus-visible{outline:4px solid #fff27a;outline-offset:3px}button.primary{background:#087f5b;border-color:#0b9c70}button.danger{background:#8b2635}
+.hidden{display:none!important}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+#topbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:8px;background:#0a1322e8;border-bottom:1px solid var(--line);z-index:20}
+#topbar h1{font-size:18px;margin:0 8px;color:var(--gold)}
+#stageWrap{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px}
+#gameFrame{width:min(96vw,1000px);max-height:100%;aspect-ratio:4/3;border:2px solid var(--line);border-radius:16px;background:#05080e}
+#remoteCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+#statusLine{position:absolute;bottom:8px;right:8px;max-width:92%;padding:8px 12px;border-radius:10px;background:#08101ccc;border:1px solid var(--line);font-size:14px;z-index:8}
+.fullscreen-panel{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;background:linear-gradient(160deg,#0b1424,#172a44);overflow:auto}
+.fullscreen-panel.hidden{display:none}.card{width:min(96vw,720px);max-height:calc(100dvh - 32px);overflow:auto;padding:clamp(16px,3vw,30px);border:2px solid var(--line);border-radius:20px;background:#152238f2;box-shadow:0 20px 60px #000a}
+.card h2{margin:0 0 12px;font-size:clamp(22px,4vw,32px);color:var(--gold);text-align:center}.card p{color:var(--muted);line-height:1.7}
+.modes{display:grid;gap:10px;margin:16px 0}.modes button{min-height:58px;font-size:17px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin:10px 0}
+label.setting{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #ffffff22}
+input[type=range]{width:min(60vw,320px);accent-color:var(--green)}input[type=text],input[type=search]{min-height:46px;padding:10px;border-radius:10px;border:2px solid var(--line);background:#0d1728;color:var(--text)}
+#playerList,#friendsList,#botList{display:grid;gap:8px;margin:12px 0}.person{display:flex;justify-content:space-between;gap:10px;padding:10px;border-radius:10px;background:#22334d;border:1px solid #ffffff22}
+.cs-badge{font-size:12px;padding:3px 8px;border-radius:999px;background:#0e7f5b}.cs-muted{color:var(--muted);font-size:14px}
+@media(max-width:560px){#topbar h1{width:100%;text-align:center}#topbar button{min-height:44px;padding:8px;font-size:13px}#gameFrame{width:100vw;border-radius:0;border-left:0;border-right:0}}
+#exitGameFixed{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:120;background:#8b2635;border-color:#ff9aa5;min-height:40px;padding:8px 14px;border-radius:999px;font-size:14px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <h1>ظلال المدينة</h1>
+    <button id="backToPlatform" type="button">رجوع للمنصة</button>
+    <button id="playersBtn" type="button">اللاعبون المنضمون</button>
+    <button id="micBtn" type="button" aria-pressed="false">المايك</button>
+    <button id="assistantBtn" type="button">المساعد الصوتي</button>
+    <button id="jobsBtn" type="button">الأعمال</button>
+    <button id="settingsBtn" type="button">خيارات اللعبة</button>
+    <button id="fullscreenBtn" type="button">ملء الشاشة</button>
+  </header>
+  <div id="stageWrap">
+    <iframe id="gameFrame" title="ظلال المدينة — اللعبة" src="engine/index.html" sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock"></iframe>
+    <canvas id="remoteCanvas" aria-hidden="true"></canvas>
+    <div id="statusLine" role="status" aria-live="polite"></div>
+    <div id="cityAnnouncer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+  </div>
+</div>
+
+<section id="startPanel" class="fullscreen-panel" aria-labelledby="startTitle">
+  <div class="card">
+    <h2 id="startTitle">ظلال المدينة</h2>
+    <p>مدينة مفتوحة للقيادة والمطاردة والقتال. اختر طريقة اللعب ثم ابدأ. كل القوائم تعمل بملء الشاشة وتدعم قارئ الشاشة.</p>
+    <div class="modes">
+      <button type="button" class="primary" data-mode="online">اللعب انلاين الكل — الجميع معاً، قتال ولعب جماعي</button>
+      <button type="button" data-mode="friends">اللعب مع الأصدقاء — الأصدقاء فقط</button>
+      <button type="button" data-mode="bots">العب مع المساعدين — أسماء وأصوات مختلفة</button>
+    </div>
+    <div class="row"><button type="button" id="startSettings">الإعدادات</button><button type="button" id="startJobs">الأعمال</button></div>
+    <div id="startHint" class="cs-muted" role="status" aria-live="polite"></div>
+    <div class="row"><button type="button" id="startGame" class="primary" disabled>ابدء اللعبة</button></div>
+    <div class="row"><button type="button" id="exitGame" class="danger">مغادرة اللعبة — رجوع للمنصة</button></div>
+  </div>
+</section>
+
+<section id="settingsPanel" class="fullscreen-panel hidden" aria-labelledby="settingsTitle">
+  <div class="card">
+    <h2 id="settingsTitle">الإعدادات التفصيلية</h2>
+    <label class="setting"><span>التعليق الصوتي الواقعي أثناء اللعب</span><input id="commentaryToggle" type="checkbox" checked></label>
+    <label class="setting"><span>قراءة الأحداث لقارئ الشاشة</span><input id="readerToggle" type="checkbox" checked></label>
+    <label class="setting"><span>أصوات المساعدين والرسائل</span><input id="playerVoicesToggle" type="checkbox" checked></label>
+    <label class="setting"><span>شدة الأصوات <b id="volumeValue">90%</b></span><input id="volumeRange" type="range" min="80" max="100" value="90"></label>
+    <label class="setting"><span>إظهار المساعدين على الخريطة</span><input id="botsVisibleToggle" type="checkbox" checked></label>
+    <div id="botList"></div>
+    <div class="row"><button type="button" data-close="settingsPanel">رجوع</button></div>
+  </div>
+</section>
+
+<section id="playersPanel" class="fullscreen-panel hidden" aria-labelledby="playersTitle">
+  <div class="card">
+    <h2 id="playersTitle">اللاعبون المنضمون</h2>
+    <p id="roomInfo" class="cs-muted"></p>
+    <div class="row"><input id="roomCode" type="text" placeholder="رمز غرفة صديق" aria-label="رمز غرفة صديق"><button type="button" id="joinFriendRoom">انضم لصديق</button></div>
+    <div id="playerList"></div>
+    <div class="row"><button type="button" data-close="playersPanel">رجوع</button></div>
+  </div>
+</section>
+
+<section id="jobsPanel" class="fullscreen-panel hidden" aria-labelledby="jobsTitle">
+  <div class="card">
+    <h2 id="jobsTitle">الأعمال</h2>
+    <p>اختر عملاً وسيُعرض هدفه داخل اللعبة، ويمكنك طلب تنفيذه من المساعد الصوتي.</p>
+    <div id="jobList" class="modes"></div>
+    <div id="jobStatus" class="cs-muted" role="status" aria-live="polite"></div>
+    <div class="row"><button type="button" data-close="jobsPanel">رجوع</button></div>
+  </div>
+</section>
+
+<section id="assistantPanel" class="fullscreen-panel hidden" aria-labelledby="assistantTitle">
+  <div class="card">
+    <h2 id="assistantTitle">المساعد الصوتي</h2>
+    <p>قل أو اكتب: «ادخل السيارة»، «أطلق النار»، «عبّئ السلاح»، «بدّل السلاح»، «ابوقّر»، «اهرب من الشرطة»، «اللاعبون»، «افتح الأعمال».</p>
+    <div class="modes">
+      <button type="button" data-command="enter-car">ادخل السيارة</button>
+      <button type="button" data-command="fire">أطلق النار</button>
+      <button type="button" data-command="up">تقدّم</button>
+      <button type="button" data-command="horn">ابوقّر</button>
+      <button type="button" data-command="passenger">سائق / مسافر</button>
+      <button type="button" data-command="reload">تعبئة السلاح</button>
+      <button type="button" data-command="next-weapon">تبديل السلاح</button>
+      <button type="button" data-command="status">وصف الحالة</button>
+    </div>
+    <div class="row"><input id="assistantInput" type="search" placeholder="اكتب أمراً للمساعد" aria-label="أمر للمساعد"><button type="button" id="assistantSend" class="primary">نفّذ</button></div>
+    <div id="assistantLog" class="cs-muted" role="status" aria-live="polite"></div>
+    <div class="row"><button type="button" data-close="assistantPanel">رجوع</button></div>
+  </div>
+</section>
+
+<button id="exitGameFixed" type="button">مغادرة اللعبة — رجوع للمنصة</button>
+<script src="/socket.io/socket.io.js"></script>
+<script src="city-client.js"></script>
+</body>
+</html>

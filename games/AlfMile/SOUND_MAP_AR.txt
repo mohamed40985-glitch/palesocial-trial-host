@@ -1,0 +1,52 @@
+city: sounds/city.mp3
+traffic: sounds/traffic.mp3
+hornHold: sounds/hornHold.mp3
+hornTap: sounds/hornTap.mp3
+truckHorn: sounds/truckHorn.mp3
+brake: sounds/brake.mp3
+speedWarning: sounds/speedWarning.mp3
+water: sounds/water.mp3
+waterBubble: sounds/waterBubble.mp3
+explosion: sounds/explosion.mp3
+accident: sounds/accident.mp3
+impact: sounds/impact.mp3
+carExplosion: sounds/carExplosion.mp3
+engineIgnition: sounds/engineIgnition.mp3
+engineStartTry: sounds/engineStartTry.mp3
+engineHum: sounds/engineHum.mp3
+carEnter: sounds/carEnter.mp3
+gearEngage: sounds/gearEngage.wav
+gearDisengage: sounds/gearDisengage.wav
+cardDraw: sounds/card-draw.wav
+fastDrive: sounds/fastDrive.mp3
+oldCar: sounds/oldCar.mp3
+tireBurst: sounds/tireBurst.wav
+cardElectronic: sounds/cardElectronic.wav
+cardElectronicBig: sounds/cardElectronicBig.wav
+attackHit: sounds/attackHit.wav
+attackExplosion: sounds/attackExplosion.wav
+immunity: sounds/immunity.wav
+win: sounds/win.wav
+engineFail: sounds/engineFail.mp3
+riverBirds: sounds/riverBirds.mp3
+waterNature: sounds/waterNature.mp3
+airPump: ../../sounds/library400/Items/air_pump.wav
+metalClang: ../../sounds/library400/Materials/metal_clang.wav
+
+توجيهات التحقق والتشغيل:
+- الخدعة (Coup Fourré): attackExplosion مع attackHit وimpact بعد نجاح ردّ بطاقة الحماية.
+- نفاد الوقود: water، وتعبئة الوقود: waterBubble.
+- ثقب الإطار: tireBurst، وتبديل الإطار: airPump.
+- إصلاح المحرك: metalClang مع صوت تأكيد البطاقة.
+- دعسة الوقود: oldCar في وضع loop أثناء الضغط فقط؛ وصوت engineHum يبقى صوت المحرك المستمر الأساسي عند سير السيارة.
+- الزمور: hornHold أثناء الضغط وhornTap للنقرة القصيرة.
+- التعشيق تلقائي: gearEngage قبل انطلاق السيارة، وgearDisengage بعد توقفها؛ لا يوجد خيار ناقل حركة يدوي.
+- سحب البطاقة: cardDraw في كل مسار سحب، محلياً وعلى الخادم.
+
+أصوات بطاقات المسافة (مقاطع منفصلة لكل قيمة):
+25 ميل: sounds/25_miles.mp3
+50 ميل: sounds/50_miles.mp3
+75 ميل: sounds/75_miles.mp3
+100 ميل: sounds/100_miles.mp3
+200 ميل: sounds/200_miles.mp3
+المصدر: ملفات 1000_miles من Table X المرفق. ملف Playroom المرفق عبارة عن غلاف Chrome WebAPK ولا يحتوي على أصول صوتية للعبة؛ لذلك استُخدمت المقاطع المطابقة من Table X لبطاقتي 25 و50 أيضاً بدلاً من الادعاء بأنها من Playroom. حالة الترخيص التجاري لهذه المقاطع غير متحققة من ملفات الأرشيف.

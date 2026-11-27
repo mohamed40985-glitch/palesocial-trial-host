@@ -1,0 +1,53 @@
+databases:
+  - name: palesocial-db
+    plan: free
+    region: frankfurt
+    databaseName: palesocial
+    user: palesocial
+
+services:
+  - type: web
+    name: palesocial-robots-ai-chat
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: cd server/palesocial_server && npm install --omit=dev
+    startCommand: cd server/palesocial_server && npm run migrate && npm start
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PUBLIC_ORIGIN
+        fromService:
+          type: web
+          name: palesocial-robots-ai-chat
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: ALLOWED_ORIGINS
+        value: https://palesocial.com,https://www.palesocial.com
+      - key: APP_BASE_PATH
+        value: ""
+      - key: SOCKET_PATH
+        value: /socket.io
+      - key: PUBLIC_DIR
+        value: public
+      - key: UPLOAD_DIR
+        value: ./public_uploads
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: palesocial-db
+          property: connectionString
+      - key: ADMIN_EMAIL
+        value: mohamed40985@gmail.com
+      - key: SMTP_HOST
+        value: smtp.gmail.com
+      - key: SMTP_PORT
+        value: 587
+      - key: SMTP_USER
+        value: mohamed40985@gmail.com
+      - key: SMTP_FROM
+        value: Palesocial Support <mohamed40985@gmail.com>
+      - key: SMTP_PASS
+        sync: false

@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>UNO — لعبة الأونو</title>
+<style>
+:root{--bg:#101d32;--panel:#192b46;--gold:#ffd166;--text:#f7f8fc;--muted:#b9c7d9;--green:#25a56a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#29486a,#101d32 65%);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;min-height:100vh}
+button,select,input{font:inherit}button{border:0;border-radius:13px;padding:11px 16px;font-weight:800;cursor:pointer;color:#102033;background:var(--gold);box-shadow:0 3px 0 #b98c35}button:disabled{opacity:.42;cursor:not-allowed}
+header{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;gap:8px}.brand{font-size:20px}.brand{font-weight:1000;font-size:27px;letter-spacing:1px;color:#ffdf5d;text-shadow:2px 3px #d13c38}.top-actions{display:flex;gap:8px;align-items:center}.ghost{background:#304966;color:white;box-shadow:none;border:1px solid #55708e}
+main{max-width:900px;margin:auto;padding:5px 8px 14px}.screen{display:none}.screen.active{display:block}.panel{background:#172a43ed;border:1px solid #3a5878;border-radius:20px;padding:20px;box-shadow:0 14px 35px #0004}
+h1,h2,h3{margin:0 0 12px}p{color:var(--muted);line-height:1.65}.hero{text-align:center;padding:34px 15px}.logo{font-size:clamp(55px,12vw,92px);font-weight:1000;color:#ffe25c;text-shadow:4px 5px #e33b40,-3px -2px #2869c8;letter-spacing:-4px}.hero p{max-width:620px;margin:8px auto 22px}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:20px 0}.field{display:flex;flex-direction:column;gap:7px;color:var(--muted);font-weight:700}.field select,.field input{padding:12px;border-radius:11px;border:1px solid #57718d;background:#0f2035;color:white}
+.helpgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:15px}.help{background:#203956;border-radius:14px;padding:13px}.help b{display:block;margin-bottom:5px;color:#ffe28a}.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+.game-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}.status{background:#203956;border-radius:12px;padding:9px 13px;color:#ffe28a;font-weight:800}
+.table{background:radial-gradient(ellipse,#237c58,#15543e 70%);border:6px solid #704a31;border-radius:22px;padding:9px;min-height:0;box-shadow:inset 0 0 0 3px #b17b4d,0 12px 28px #0005;position:relative}
+.opponents{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-bottom:20px}.player{background:#12283bd9;border:2px solid #9ab1c5;border-radius:14px;padding:8px 11px;min-width:92px;text-align:center;font-size:13px}.player.current{border-color:#ffe16b;box-shadow:0 0 0 3px #ffe16b55}.player .count{font-size:18px;font-weight:900;color:#ffe16b}
+.middle{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;min-height:125px}.pile-wrap{text-align:center}.pile-label{font-size:13px;color:#e1f5e9;margin-bottom:7px;font-weight:800}.card{width:76px;height:112px;border:4px solid #fff;border-radius:13px;display:flex;align-items:center;justify-content:center;position:relative;color:white;font-size:28px;font-weight:1000;text-shadow:1px 2px #0006;box-shadow:0 5px 10px #0005;flex-shrink:0}.card:before{content:"";position:absolute;inset:10px 7px;border:2px solid #ffffffb0;border-radius:50%;transform:rotate(-25deg)}.card span{z-index:1;background:#ffffff20;border-radius:50%;padding:7px}.red{background:#df3545}.yellow{background:#e9b92f;color:#172033;text-shadow:none}.green{background:#1eaa70}.blue{background:#2877d8}.wild{background:conic-gradient(#df3545 0 25%,#e9b92f 0 50%,#1eaa70 0 75%,#2877d8 0)}.back{background:linear-gradient(135deg,#202b50,#171d35)}.back span{background:#e43c46;color:white;font-size:19px;transform:rotate(-15deg);padding:8px}
+.hand-area{margin-top:7px;text-align:center}.hand{display:flex;justify-content:center;align-items:flex-end;gap:5px;flex-wrap:wrap;padding:5px 2px;min-height:82px}.hand .card{width:61px;height:91px;font-size:22px;cursor:pointer;transition:transform .15s}.hand .card:hover,.hand .card.selected{transform:translateY(-13px);outline:3px solid #ffe16b}.hand .card:before{inset:8px 5px}.controls{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:6px}.game-info{margin:8px auto 0;text-align:center}.game-info h3{font-size:14px;margin:4px}.game-info .controls button{padding:8px 12px;font-size:14px}.mini{font-size:12px;padding:6px 10px!important}.menu-list{display:grid;gap:8px;margin-top:10px}.menu-list button{width:100%}.dialog-text{max-height:55vh;overflow:auto;text-align:right}.logline{padding:7px;border-bottom:1px solid #49617b;font-size:13px}.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}.hint{min-height:28px;color:#fff1b8;text-align:center;font-weight:800;padding:6px}
+.choice{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:12px}.colorpick{width:48px;height:48px;border-radius:50%;border:3px solid white;box-shadow:0 3px 8px #0005}.colorpick.red{background:#df3545}.colorpick.yellow{background:#e9b92f}.colorpick.green{background:#1eaa70}.colorpick.blue{background:#2877d8}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.rule{padding:12px;background:#203956;border-radius:13px}.rule strong{color:#ffe18a}
+.overlay{position:fixed;inset:0;background:#07111ddd;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}.overlay.show{display:flex}.modal{max-width:470px;width:100%;text-align:center;background:#1b304b;border:1px solid #6d89a6;border-radius:22px;padding:24px}.bigresult{font-size:42px;color:#ffe16b;font-weight:1000}
+.small{font-size:12px;color:#b9c7d9}
+button:focus-visible,[role=button]:focus-visible,select:focus-visible{outline:4px solid #fff27a;outline-offset:3px}
+@media(max-width:560px){header{padding:6px}.brand{font-size:22px}.table{padding:12px 8px;border-width:6px;min-height:410px}.card{width:65px;height:98px}.hand{gap:5px}.hand .card{width:49px;height:76px;font-size:18px;border-width:3px}.player{min-width:72px;padding:7px 5px}.middle{gap:16px}}
+</style><!-- Sound assets: 14 user-supplied UNO effects embedded; applause and laughter are the user's existing files. -->\n</head>
+<body>
+<header><div class="brand">UNO</div><button class="ghost mini" id="moreBtn" aria-haspopup="dialog">خيارات إضافية</button></header>
+<main>
+<section class="screen" id="setup">
+ <div class="panel hero"><div class="logo">UNO!</div><h1 data-i="welcome">جاهز للعب؟</h1><p data-i="intro">اختر عدد اللاعبين وإعدادات الجولة. حالياً المنافسون يُضافون كمساعدين، ودعوة اللاعبين الحقيقيين ستُضاف لاحقاً.</p>
+ <div class="formgrid" style="text-align:start">
+  <label class="field"><span data-i="players">عدد اللاعبين (أنت والمنافسون)</span><select id="players"><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
+  <label class="field"><span data-i="mode">نظام النقاط</span><select id="mode"><option value="1" data-i="mode1">الوضع الأول — الاستبعاد</option><option value="2" data-i="mode2">الوضع الثاني — تجميع نقاط الفوز</option></select></label>
+  <label class="field"><span data-i="max">الحد الأعلى للنقاط</span><select id="max"><option>100</option><option selected>200</option><option>300</option><option>500</option><option>1000</option></select></label>
+  <label class="field"><span data-i="timer">وقت الدور</span><select id="timer"><option value="0" data-i="off">بدون مؤقت</option><option value="20">20 ثانية</option><option value="30" selected>30 ثانية</option><option value="45">45 ثانية</option><option value="60">60 ثانية</option></select></label>
+ </div>
+ <div class="actions"><button id="start" data-i="start">ابدأ اللعبة</button></div>
+ </div>
+</section>
+<section class="screen" id="game">
+ <div class="table">
+  <div class="middle">
+   <div class="pile-wrap"><div class="pile-label" data-i="drawpile">كومة السحب</div><div class="card back"><span>UNO</span></div><div class="small" id="drawCount"></div></div>
+   <div class="pile-wrap"><div class="pile-label" data-i="topcard">الورقة الحالية</div><div id="topCard" role="group" aria-label="الورقة الموجودة على الطاولة"></div><div class="small" id="activeColor"></div></div>
+  </div>
+  <div class="hint" id="hint" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div class="hand-area"><strong id="handLabel">أوراقك</strong><div class="hand" id="hand" role="group" aria-label="أوراقك المتاحة للعب"></div>
+   <div class="controls"><button id="drawBtn" data-i="drawBtn">اسحب ورقة 🃏</button><button id="passBtn" disabled>مرّر الدور</button><button id="unoBtn">أعلن أونو</button></div>
+   <div class="game-info"><h3>معلومات اللعبة</h3><div class="controls"><button class="ghost mini" id="logBtn">السجل</button><button class="ghost mini" id="positionsBtn">المراكز</button><button class="ghost mini" id="micBtn" aria-pressed="false">🎙️ المايكروفون</button></div></div>
+   <div class="choice" id="colorChoice" style="display:none"></div>
+   <div class="choice" id="challengeChoice" style="display:none" aria-live="polite"></div>
+  </div>
+ </div>
+</section>
+<section class="screen" id="rules">
+ <div class="panel"><h2 data-i="rulesTitle">شرح الرموز والقواعد</h2><div class="rules" id="ruleList"></div>
+ <div class="actions"><button id="back" data-i="back">رجوع</button></div></div>
+</section>
+</main>
+<div class="overlay" id="overlay"><div class="modal"><div class="bigresult" id="resultTitle"></div><p id="resultText"></p><div class="actions"><button id="nextBtn">الجولة التالية</button><button class="ghost" id="homeBtn">القائمة الرئيسية</button></div></div></div>
+<div class="overlay" id="menuOverlay"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="menuTitle"><h2 id="menuTitle">خيارات إضافية</h2><div class="menu-list"><button class="ghost" id="menuPlayersBtn">اللاعبون</button><button id="menuStart">بدء اللعبة</button><button class="ghost" id="menuHow">كيفية اللعب</button><button class="ghost" id="saveTable">احفظ الطاولة</button><button class="ghost" id="addRobot">إضافة مساعد</button><button class="ghost" id="removeRobot">إزالة مساعد</button><button class="ghost" id="leaveTable">مغادرة الطاولة</button><button class="ghost" id="soundBtn" aria-pressed="true">🔊 تشغيل الأصوات</button><button class="ghost" id="closeMenu">إغلاق</button></div><div id="menuPlayers" class="dialog-text" aria-label="اللاعبون"></div></div></div>
+<div class="overlay" id="infoOverlay"><div class="modal" role="dialog" aria-modal="true"><h2 id="infoTitle">معلومات اللعبة</h2><div id="infoBody" class="dialog-text"></div><div class="actions"><button id="closeInfo">إغلاق</button></div></div></div>
+<div id="announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+<script>
+const T={
+ar:{welcome:"جاهز للعب؟",intro:"لعبة أوراق ممتعة من 2 إلى 10 لاعبين. تعلّم الرموز من الصور والتعليمات أثناء اللعب.",players:"عدد اللاعبين (يشملك)",mode:"نظام النقاط",mode1:"الوضع الأول — الاستبعاد",mode2:"الوضع الثاني — تجميع نقاط الفوز",max:"الحد الأعلى للنقاط",timer:"وقت الدور",off:"بدون مؤقت",start:"ابدأ اللعبة",quick:"كيف تلعب؟",match:"طابق اللون أو الرمز",matchdesc:"العب ورقة من نفس لون الورقة على الطاولة أو تحمل الرقم/الرمز نفسه.",draw:"اسحب ورقة",drawdesc:"إذا لم تملك أي ورقة قابلة للعب، اسحب ورقة واحدة. يمكنك لعب الورقة المسحوبة فوراً إذا كانت صالحة.",uno:"قل UNO",unodesc:"عندما تصبح معك ورقة واحدة، اضغط زر UNO قبل أن يبدأ الدور التالي.",win:"الفوز",windesc:"الفائز هو أول من يتخلص من كل أوراقه. بعدها تُحسب النقاط حسب الوضع المختار.",quit:"إنهاء",drawpile:"كومة السحب",topcard:"الورقة الحالية",drawBtn:"اسحب ورقة 🃏",rulesTitle:"شرح الرموز والقواعد",back:"رجوع",yourturn:"دورك",thinking:"المساعد يفكر…",round:"الجولة",yourhand:"أوراقك",drawn:"سحبت ورقة. يمكنك لعبها إذا كانت مناسبة أو إنهاء دورك.",cant:"لا توجد ورقة مناسبة. اسحب ورقة.",choose:"اختر اللون التالي",unoNeed:"اضغط UNO عندما يتبقى معك ورقة واحدة!",wrong:"هذه الورقة لا تطابق اللون أو الرمز الحالي.",winner:"الفائز بالجولة!",next:"الجولة التالية",home:"القائمة الرئيسية",points:"النقاط",eliminated:"تم استبعاد",mode1end:"آخر لاعب متبقٍ يفوز بالمباراة.",mode2end:"أول لاعب يصل إلى الحد الأعلى يفوز بالمباراة.",timeout:"انتهى وقت الدور؛ تم تمريره تلقائياً.",skip:"تخطي الدور التالي",reverse:"عكس اتجاه اللعب",plus2:"اسحب ورقتين وتجاوز دورك",wild:"اختر اللون الذي تريده",plus4:"اختر لوناً؛ التالي يسحب 4 ويفقد دوره",number:"ورقة رقمية",drawLabel:"سحب",play:"العب الورقة",pass:"إنهاء الدور",unoBtn:"UNO! قل أونو",roundLabel:"الجولة",score:"النتيجة",you:"أنت",bot:"لاعب",color:"اللون النشط",noCards:"لا توجد أوراق في يدك!",mustUno:"نسيت إعلان UNO! تسحب ورقتين.",newMatch:"انتهت المباراة",red:"أحمر",yellow:"أصفر",green:"أخضر",blue:"أزرق"},
+en:{welcome:"Ready to play?",intro:"A colorful card game for 2–10 players. Learn the symbols with visual hints as you play.",players:"Number of players (including you)",mode:"Scoring mode",mode1:"Mode 1 — Elimination",mode2:"Mode 2 — Winner collects points",max:"Maximum score",timer:"Turn timer",off:"No timer",start:"Start game",quick:"How to play",match:"Match color or symbol",matchdesc:"Play a card with the same color or the same number/action symbol as the top card.",draw:"Draw a card",drawdesc:"If you have no playable card, draw one. If it is playable, you may play it immediately.",uno:"Say UNO",unodesc:"When you have one card left, press UNO before the next player's turn begins.",win:"Winning",windesc:"The first player to empty their hand wins the round. Points are then scored using your selected mode.",quit:"End game",drawpile:"Draw pile",topcard:"Top card",drawBtn:"Draw card 🃏",rulesTitle:"Symbols & rules",back:"Back",yourturn:"Your turn",thinking:"Bot thinking…",round:"Round",yourhand:"Your hand",drawn:"You drew a card. Play it if legal, or end your turn.",cant:"No playable card. Draw a card.",choose:"Choose the next color",unoNeed:"Press UNO when you have one card left!",wrong:"That card does not match the active color or symbol.",winner:"Round winner!",next:"Next round",home:"Main menu",points:"Points",eliminated:"Eliminated",mode1end:"The last player remaining wins the match.",mode2end:"The first player to reach the score limit wins the match.",timeout:"Time is up; a card was drawn and your turn was passed.",skip:"Skip the next player",reverse:"Reverse play direction",plus2:"Next player draws two and loses their turn",wild:"Choose the next color",plus4:"Choose a color; next player draws four and loses their turn",number:"Number card",drawLabel:"Draw",play:"Play card",pass:"End turn",unoBtn:"UNO!",roundLabel:"Round",score:"Score",you:"You",bot:"Player",color:"Active color",noCards:"No cards in your hand!",mustUno:"You missed UNO! Draw two cards.",newMatch:"Match over",red:"Red",yellow:"Yellow",green:"Green",blue:"Blue"}
+};
+let lang='ar',players=[],deck=[],discard=[],current=0,dir=1,activeColor='red',mode=1,maxScore=200,round=1,timerSec=30,timerId=null,seconds=0,selected=null,drawnThisTurn=false,unoCalled=false,unoPenaltyTimer=null,unoTurnTimer=null,pendingChallenge=null,pendingRoundWinner=null,gameOver=false,roundWinner=null;
+const $=id=>document.getElementById(id),tr=k=>T[lang][k]||k;
+const SOUND_FILES={deck:'/games/UNO/audio/deck.mpeg',flip:'/games/UNO/audio/flip.mpeg',draw:'/games/UNO/audio/draw.mpeg',tableTap:'/games/UNO/audio/tableTap.mpeg',cardDrop:'/games/UNO/audio/cardDrop.mpeg',turn:'/games/UNO/audio/turn.ogg',winFx:'/games/UNO/audio/winFx.ogg',loseFx:'/games/UNO/audio/loseFx.ogg'};
+let soundsEnabled=true;
+// Sound routing: use the short versions of effects; the original shuffle/deal/slide
+// recordings were excessively long and could sound as if they were stuck repeating.
+SOUND_FILES.shuffle=SOUND_FILES.deck;
+SOUND_FILES.deal=SOUND_FILES.flip;
+SOUND_FILES.slide=SOUND_FILES.cardDrop;
+SOUND_FILES.play=SOUND_FILES.tableTap;
+SOUND_FILES.win=SOUND_FILES.winFx;
+SOUND_FILES.lose=SOUND_FILES.loseFx;
+const soundQueue=[];let soundBusy=false,activeSound=null,activeSoundName='';
+function pumpSoundQueue(){
+ if(!soundsEnabled){soundQueue.length=0;soundBusy=false;activeSound=null;activeSoundName='';return;}
+ if(soundBusy||!soundQueue.length)return;
+ const name=soundQueue.shift(),src=SOUND_FILES[name];if(!src){pumpSoundQueue();return;}
+ soundBusy=true;activeSoundName=name;const a=new Audio(src);activeSound=a;a.preload='auto';
+ let finished=false;const finish=()=>{if(finished)return;finished=true;soundBusy=false;activeSound=null;activeSoundName='';setTimeout(pumpSoundQueue,90);};
+ a.onended=finish;a.onerror=finish;
+ try{const promise=a.play();if(promise&&promise.catch)promise.catch(finish);}catch(e){finish();}
+}
+function playSfx(name){
+ if(name==='uno')name='winFx';if(!soundsEnabled||!SOUND_FILES[name])return;
+ // Draw sounds are deliberately queued once per card actually added to a hand.
+ if(name!=='draw'&&(activeSoundName===name||soundQueue.includes(name)))return;
+ soundQueue.push(name);pumpSoundQueue();
+}
+$('soundBtn').onclick=()=>{soundsEnabled=!soundsEnabled;$('soundBtn').textContent=soundsEnabled?'🔊 إيقاف الأصوات':'🔇 تشغيل الأصوات';$('soundBtn').setAttribute('aria-pressed',String(soundsEnabled));if(soundsEnabled)playSfx('play')};
+function setLang(){lang='ar';document.documentElement.lang='ar';document.documentElement.dir='rtl';document.querySelectorAll('[data-i]').forEach(e=>{let k=e.dataset.i;e.textContent=tr(k)});if($('game').classList.contains('active'))render();renderRules()}
+function show(id){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));$(id).classList.add('active')}
+function makeDeck(){let d=[];for(let c of ['red','yellow','green','blue']){d.push({c,v:'0'});for(let n=1;n<=9;n++){d.push({c,v:String(n)},{c,v:String(n)})}for(let v of ['skip','reverse','+2']){d.push({c,v},{c,v})}}for(let i=0;i<4;i++){d.push({c:'wild',v:'wild'},{c:'wild',v:'+4'})}return shuffle(d)}
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function startGame(){let n=+$('players').value;if(!Number.isFinite(n)||n<2){announce('لا يمكن بدء اللعبة دون وجود لاعب آخر أو مساعد.');alert('أضف مساعداً واحداً على الأقل أو اختر لاعبين اثنين.');return}eventLog=[];mode=+$('mode').value;maxScore=+$('max').value;timerSec=+$('timer').value;players=[{name:tr('you'),hand:[],score:0,active:true,human:true}];for(let i=1;i<n;i++)players.push({name:tr('bot')+' '+i,hand:[],score:0,active:true,human:false});round=1;newRound();show('game');$('menuOverlay').classList.remove('show');announce('بدأت اللعبة. عدد اللاعبين '+players.length+'. أوراقك سبع أوراق. دورك عندما يظهر إعلان دورك.')}
+function newRound(){soundQueue.length=0;clearTimeout(unoPenaltyTimer);clearTimeout(unoTurnTimer);unoTurnTimer=null;unoCalled=false;playSfx('shuffle');playSfx('deck');pendingChallenge=null;pendingRoundWinner=null;deck=makeDeck();discard=[];dir=1;current=activePlayers()[0]??0;let starter=current;selected=null;drawnThisTurn=false;gameOver=false;players.forEach(p=>p.hand=[]);for(let j=0;j<7;j++)players.forEach(p=>{if(p.active)p.hand.push(deck.pop())});playSfx('deal');let first=deck.pop();playSfx('flip');while(first.v==='+4'){deck.unshift(first);first=deck.pop()}discard.push(first);activeColor=first.c==='wild'?'red':first.c;let openingText='';if(first.v==='wild'){openingText='ورقة البداية اختيار لون. اختر اللون الذي يبدأ به اللعب.';}if(first.v==='skip'){current=nextActive(starter);openingText='ورقة البداية تخطّي دور اللاعب الأول.'}else if(first.v==='reverse'){dir=-1;current=nextActive(starter);openingText='انعكس اتجاه اللعب بسبب ورقة البداية.'}else if(first.v==='+2'){take(players[starter],2);current=nextActive(starter);openingText='اللاعب الأول يسحب ورقتين بسبب ورقة البداية.'}render();if(openingText)hint(openingText);
+ if(first.v==='wild'){showOpeningColorChoice();return}
+ beginTurn()}
+function topCard(){return discard[discard.length-1]}
+function cardName(c){if(c.v==='skip')return '⛔';if(c.v==='reverse')return '🔄';if(c.v==='+2')return '+2';if(c.v==='+4')return '+4';if(c.v==='wild')return '🌈';return c.v}
+function cardDescription(c){let color=({red:'أحمر',yellow:'أصفر',green:'أخضر',blue:'أزرق',wild:'بري'})[c.c];let value=({'skip':'تخطي','reverse':'عكس الاتجاه','+2':'اسحب ورقتين','+4':'اسحب أربع أوراق','wild':'اختيار اللون'})[c.v]||('رقم '+c.v);return 'ورقة '+color+'، '+value}
+function cardEl(c,cls=''){let d=document.createElement('div');d.className='card '+c.c+(cls?' '+cls:'');d.setAttribute('role','group');d.setAttribute('aria-label',cardDescription(c));let s=document.createElement('span');s.textContent=cardName(c);d.appendChild(s);return d}
+function legal(c){return c.c==='wild'||c.c===activeColor||c.v===topCard().v}
+function playableBy(p,c){return !!c&&legal(c)&&!(c.v==='+4'&&p.hand.some(x=>x!==c&&x.c===activeColor))}
+function render(){if(!players.length)return;$('drawCount').textContent='';$('topCard').replaceChildren(cardEl(topCard()));$('activeColor').textContent=tr('color')+': '+tr(activeColor);$('handLabel').textContent=tr('yourhand');$('hand').replaceChildren();players[0].hand.forEach((c,i)=>{let el=cardEl(c,(selected===i?'selected':''));el.title=tr('play')+' '+cardDescription(c);el.setAttribute('role','button');el.setAttribute('tabindex','0');el.setAttribute('aria-label',tr('play')+' '+cardDescription(c));el.onclick=()=>selectCard(i);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectCard(i)}};$('hand').append(el)});$('drawBtn').disabled=current!==0||drawnThisTurn||gameOver;$('passBtn').disabled=current!==0||!drawnThisTurn||gameOver;$('unoBtn').disabled=players[0].hand.length!==1||unoCalled||gameOver;$('colorChoice').style.display='none';
+let cc=$('challengeChoice');cc.replaceChildren();cc.style.display=(pendingChallenge&&current===0&&!gameOver)?'flex':'none';
+if(pendingChallenge&&current===0&&!gameOver){
+ let a=document.createElement('button');a.textContent='اعترض على +4';a.setAttribute('aria-label','اعترض على ورقة اسحب أربع أوراق');a.onclick=()=>resolveChallenge(true);cc.append(a);
+ let b=document.createElement('button');b.className='ghost';b.textContent='اقبل +4 واسحب 4';b.setAttribute('aria-label','اقبل ورقة اسحب أربع أوراق واسحب أربع أوراق');b.onclick=()=>resolveChallenge(false);cc.append(b);
+}
+}
+function selectCard(i){if(current!==0||gameOver)return;let p=players[0],c=p.hand[i];if(drawnThisTurn&&i!==selected){hint('بعد السحب يمكنك لعب الورقة التي سحبتها فقط.');return}if(!playableBy(p,c)){hint(tr('wrong'));return}selected=i;if(c.c==='wild')showColorChoice();else playCard(0,i)}
+function announce(t){let a=$('announcer');if(!a)return;a.textContent='';setTimeout(()=>{a.textContent=t},40);eventLog.push(t);if(eventLog.length>100)eventLog.shift()}
+function hint(t){$('hint').textContent=t;announce(t)}
+function showOpeningColorChoice(){
+ let box=$('colorChoice');box.replaceChildren();box.style.display='flex';hint('اختر لون البداية للورقة البرية.');
+ for(let c of ['red','yellow','green','blue']){
+  let b=document.createElement('button');b.className='colorpick '+c;b.setAttribute('aria-label','اختر اللون '+tr(c));b.title='اختر اللون '+tr(c);
+  b.onclick=()=>{activeColor=c;box.style.display='none';hint('تم اختيار '+tr(c)+' كبداية.');render();beginTurn()};
+  box.append(b);
+ }
+}
+function showColorChoice(){let box=$('colorChoice');box.replaceChildren();box.style.display='flex';hint(tr('choose'));for(let c of ['red','yellow','green','blue']){let b=document.createElement('button');b.className='colorpick '+c;b.setAttribute('aria-label','اختر اللون '+tr(c));b.title='اختر اللون '+tr(c);b.onclick=()=>playCard(0,selected,c);box.append(b)}}
+function recycle(){if(deck.length)return;let t=discard.pop();deck=shuffle(discard);discard=[t]}
+function take(p,n=1){for(let i=0;i<n;i++){recycle();if(deck.length){p.hand.push(deck.pop());playSfx('draw')}}}
+function drawHuman(){if(current!==0||drawnThisTurn||gameOver)return;let p=players[0];let before=p.hand.length;take(p);if(p.hand.length===before){hint('نفدت أوراق السحب؛ تم تمرير الدور.');endTurn();return}drawnThisTurn=true;selected=p.hand.length-1;let c=p.hand[selected];announce('سحبت '+cardDescription(c)+'.');render();if(playableBy(p,c)){hint('سحبت ورقة قابلة للعب. يمكنك لعب الورقة المسحوبة أو تمرير الدور.');}else{hint('الورقة المسحوبة غير قابلة للعب؛ سيتم تمرير الدور.');setTimeout(()=>{if(current===0&&drawnThisTurn&&!gameOver)endTurn()},1200)}}
+function playCard(pi,idx,chosen){
+ let p=players[pi],c=p.hand[idx];
+ if(!c||!playableBy(p,c))return;
+ announce(p.name+' لعب '+cardDescription(c)+'.');
+ if(pi===0&&drawnThisTurn&&idx!==selected)return;
+ const previousColor=activeColor;
+ if(c.v==='+4'&&p.hand.some(x=>x.c===previousColor))return hint('لا يجوز لعب +4 إذا كان لديك ورقة من اللون الحالي.');
+ p.hand.splice(idx,1);discard.push(c);playSfx('slide');playSfx('play');
+ if(c.c==='wild'){playSfx('turn');activeColor=chosen||activeColor;}else activeColor=c.c;
+ let next=nextActive(current);
+ if(c.v==='skip'){playSfx('turn');current=nextActive(next)}
+ else if(c.v==='reverse'){playSfx('turn');dir*=-1;if(activePlayers().length===2)current=pi;else current=nextActive(pi)}
+ else if(c.v==='+2'){take(players[next],2);current=nextActive(next)}
+ else if(c.v==='+4'){
+   pendingChallenge={offender:pi,challenger:next,previousColor,chosenColor:activeColor};
+   current=next;
+ }
+ else current=next;
+ if(p.hand.length===0){
+   if(c.v==='+4'){pendingRoundWinner=pi;}
+   else{finishRound(pi);return}
+ }
+ drawnThisTurn=false;selected=null;
+ if(p.hand.length===1){if(pi===0){unoCalled=false;hint(tr('unoNeed'));clearTimeout(unoPenaltyTimer);unoPenaltyTimer=setTimeout(()=>{if(!unoCalled&&!gameOver&&players[0].hand.length===1){take(players[0],2);hint(tr('mustUno'));render()}unoPenaltyTimer=null},2500)}else{unoCalled=true;playSfx('uno');announce(p.name+' أصبح معه ورقة واحدة وأعلن أونو تلقائياً.')}}
+ render();
+ if(pendingChallenge){
+   if(current===0){hint('الخصم لعب +4. يمكنك الاعتراض إذا تظن أن لديه ورقة من اللون السابق، أو القبول وسحب أربع أوراق.');return}
+   beginTurn();return;
+ }
+ if(pi===0&&p.hand.length===1&&!unoCalled){clearTimeout(unoTurnTimer);unoTurnTimer=setTimeout(()=>{unoTurnTimer=null;if(!gameOver)beginTurn()},2500);return}
+ beginTurn();
+}
+function resolveChallenge(challenge){
+ if(!pendingChallenge||current!==0||gameOver)return;
+ const q=pendingChallenge;pendingChallenge=null;
+ const offender=players[q.offender],challenger=players[q.challenger];
+ const guilty=offender.hand.some(c=>c.c===q.previousColor);
+ if(challenge&&guilty){
+   take(offender,4);pendingRoundWinner=null;current=q.challenger;
+   hint('نجح الاعتراض! اللاعب الذي لعب +4 يسحب أربع أوراق، ويستمر دورك.');
+ }else if(challenge&&!guilty){
+   take(challenger,6);current=nextActive(q.challenger);
+   hint('الاعتراض غير صحيح. تسحب ست أوراق ويفوت دورك.');
+ }else{
+   take(challenger,4);current=nextActive(q.challenger);
+   hint('قبلت +4. سحبت أربع أوراق وفات دورك.');
+ }
+ render();
+ if(pendingRoundWinner!==null){let w=pendingRoundWinner;pendingRoundWinner=null;finishRound(w);return}
+ beginTurn();
+}
+function activePlayers(){return players.map((p,i)=>p.active?i:-1).filter(i=>i>=0)}
+function nextActive(from){let i=from;do{i=(i+dir+players.length)%players.length}while(!players[i].active);return i}
+function endTurn(){drawnThisTurn=false;selected=null;current=nextActive(current);render();beginTurn()}
+function callUno(){if(players[0].hand.length===1&&!unoCalled&&current!==0&&unoPenaltyTimer!==null){unoCalled=true;playSfx('uno');clearTimeout(unoPenaltyTimer);unoPenaltyTimer=null;hint('أعلنت أونو بنجاح!');render();if(!pendingChallenge){clearTimeout(unoTurnTimer);unoTurnTimer=null;beginTurn()}}}
+$('drawBtn').onclick=drawHuman;$('unoBtn').onclick=callUno;$('passBtn').onclick=()=>{if(current===0&&drawnThisTurn)endTurn()};
+function beginTurn(){clearTimeout(timerId);if(gameOver)return;playSfx('turn');render();announce(current===0?'حان دورك. اختر ورقة أو اسحب بطاقة.':'حان دور '+players[current].name+'. المساعد يلعب الآن.');if(current===0){seconds=timerSec;if(timerSec>0){let tick=()=>{if(current!==0||gameOver)return;seconds--;if(seconds<=0){hint(tr('timeout'));setTimeout(()=>{if(current===0&&!gameOver)endTurn()},700)}else timerId=setTimeout(tick,1000)};timerId=setTimeout(tick,1000)}return}setTimeout(botTurn,650+Math.random()*550)}
+function botTurn(){if(gameOver||current===0)return;
+ if(pendingChallenge){
+   const q=pendingChallenge, offender=players[q.offender], challenger=players[current];
+   if(q.offender===0&&players[0].hand.length===1&&!unoCalled){clearTimeout(unoPenaltyTimer);unoPenaltyTimer=null;take(players[0],2);hint(tr('mustUno'));render()}
+   const guilty=offender.hand.some(c=>c.c===q.previousColor);
+   pendingChallenge=null;
+   if(guilty){take(offender,4);pendingRoundWinner=null;hint(challenger.name+' اعترض بنجاح على +4.');current=q.challenger}
+   else{take(challenger,6);hint(challenger.name+' اعترض دون حق. يسحب ست أوراق ويفقد دوره.');current=nextActive(q.challenger)}
+   render();
+   if(pendingRoundWinner!==null){let w=pendingRoundWinner;pendingRoundWinner=null;finishRound(w);return}
+   beginTurn();return;
+ }
+ let p=players[current];let idx=p.hand.findIndex(c=>legal(c)&&!(c.v==='+4'&&p.hand.some(x=>x.c===activeColor)));if(idx<0){take(p);announce(p.name+' سحب ورقة.');let c=p.hand.at(-1);if(legal(c)&&!(c.v==='+4'&&p.hand.some(x=>x.c===activeColor)))idx=p.hand.length-1}if(idx>=0){let c=p.hand[idx];let color=c.c==='wild'?['red','yellow','green','blue'].sort((a,b)=>p.hand.filter(x=>x.c===b).length-p.hand.filter(x=>x.c===a).length)[0]:null;playCard(current,idx,color)}else{announce(p.name+' لا يملك ورقة قابلة للعب، ومرر الدور.');endTurn()}}
+function finishRound(winner){gameOver=true;clearTimeout(timerId);clearTimeout(unoPenaltyTimer);clearTimeout(unoTurnTimer);unoTurnTimer=null;playSfx(winner===0?'win':'lose');roundWinner=winner;let scores=players.map((p,i)=>({i,pts:p.hand.reduce((s,c)=>s+cardPoints(c),0)}));if(mode===1){scores.forEach(x=>{if(players[x.i].active)players[x.i].score+=x.pts});let newly=[];players.forEach((p,i)=>{if(p.active&&p.score>=maxScore){p.active=false;newly.push(p.name)}});let alive=activePlayers();
+ if(alive.length===0){let keep=players.map((p,i)=>({i,score:p.score})).sort((a,b)=>a.score-b.score)[0];players[keep.i].active=true;alive=[keep.i];}
+ $('resultTitle').textContent=alive.length===1?tr('newMatch'):tr('winner');$('resultText').textContent=players[winner].name+' — '+(alive.length===1?tr('mode1end'):tr('mode1end'))+' '+(newly.length?tr('eliminated')+': '+newly.join(', '):'')+'\\n'+players.map(p=>p.name+': '+p.score).join(' · ');$('nextBtn').textContent=alive.length===1?tr('home'):tr('next');$('nextBtn').onclick=()=>{if(alive.length===1){$('overlay').classList.remove('show');show('setup')}else{round++;newRound();$('overlay').classList.remove('show')}}}else{let total=scores.filter(x=>x.i!==winner).reduce((s,x)=>s+x.pts,0);players[winner].score+=total;let champ=players.findIndex(p=>p.score>=maxScore);$('resultTitle').textContent=champ>=0?tr('newMatch'):tr('winner');$('resultText').textContent=players[winner].name+' +'+total+' '+tr('points')+'\\n'+players.map(p=>p.name+': '+p.score).join(' · ')+'\\n'+tr('mode2end');$('nextBtn').textContent=champ>=0?tr('home'):tr('next');$('nextBtn').onclick=()=>{if(champ>=0){$('overlay').classList.remove('show');show('setup')}else{round++;newRound();$('overlay').classList.remove('show')}}}render();$('overlay').classList.add('show')}
+function cardPoints(c){if(c.v==='skip'||c.v==='reverse'||c.v==='+2')return 20;if(c.c==='wild')return 50;return +c.v}
+$('start').onclick=startGame;$('players').onchange=updateMenuPlayers;$('back').onclick=()=>{show('setup');$('menuOverlay').classList.add('show');updateMenuPlayers();};$('homeBtn').onclick=()=>{$('overlay').classList.remove('show');show('setup')};
+function renderRules(){let items=[
+ ['🔢','مطابقة اللون أو الرقم','العب ورقة من اللون نفسه أو الرقم/الرمز نفسه. إذا لم تكن لديك ورقة قابلة للعب، اسحب ورقة واحدة؛ إذا كانت صالحة يمكنك لعب الورقة المسحوبة فقط.'],
+ ['⛔','تخطي الدور','اللاعب التالي يفقد دوره. في اللعب بين لاعبين يعود الدور إلى من لعب الورقة.'],
+ ['🔄','عكس الاتجاه','ينعكس اتجاه اللعب. إذا كان هناك لاعبان فقط، تعمل كأنها تخطي للدور.'],
+ ['+2','اسحب ورقتين','اللاعب التالي يسحب ورقتين ويفقد دوره. لا يمكن تكديس +2 فوق +2.'],
+ ['🌈','اختيار اللون','يمكن لعب الورقة البرية في دورك، ثم تختار اللون الذي يستمر به اللعب.'],
+ ['+4','اسحب أربع أوراق','لا تلعبها إذا كان في يدك ورقة من اللون النشط. يحق للاعب التالي الاعتراض: إذا كانت +4 غير قانونية يسحب صاحبها 4 ويكمل المعترض؛ وإذا كانت قانونية يسحب المعترض 6 ويفقد دوره. لا يمكن تكديس +4.'],
+ ['UNO','إعلان أونو','عندما تصبح معك ورقة واحدة، أعلن UNO قبل أن يبدأ اللاعب التالي. إذا لم تعلن، تسحب ورقتين.'],
+ ['🏆','النقاط والفوز','الأرقام بقيمتها، وأوراق التخطي والعكس و+2 تساوي 20، والورقتان البريتان تساويان 50. وضع الاستبعاد ووضع تجميع النقاط هما نظاما اللعب المخصصان في إعدادات اللعبة.']
+ ];$('ruleList').replaceChildren();items.forEach(([symbol,title,desc])=>{let d=document.createElement('div');d.className='rule';let strong=document.createElement('strong');strong.style.fontSize='20px';strong.textContent=symbol+' '+title;let p=document.createElement('p');p.style.margin='7px 0 0';p.textContent=desc;d.append(strong,p);$('ruleList').append(d)})}
+
+
+function openInfo(title,html){$('infoTitle').textContent=title;$('infoBody').innerHTML=html;$('infoOverlay').classList.add('show')}
+function updateMenuPlayers(){let rows=players.length?players.map((p,i)=>'<div class="logline">'+(i===0?'أنت':p.name)+' — '+(p.active?'يلعب':'مستبعد')+' — '+p.hand.length+' أوراق — '+p.score+' نقطة</div>').join(''):'<div class="logline">أنت — اللاعب الأساسي</div><div class="logline">المنافسون: '+Math.max(1,(+$('players').value||2)-1)+' مساعد/مساعدين عند بدء اللعبة</div>';$('menuPlayers').innerHTML='<strong>اللاعبون ('+(players.length||$('players').value)+')</strong>'+rows}
+$('moreBtn').onclick=()=>{updateMenuPlayers();$('menuOverlay').classList.add('show')};$('closeMenu').onclick=()=>$('menuOverlay').classList.remove('show');
+$('menuStart').onclick=()=>{clearTimeout(timerId);clearTimeout(unoPenaltyTimer);clearTimeout(unoTurnTimer);$('menuOverlay').classList.remove('show');show('setup');$('players').focus();announce('إعدادات اللعبة. اختر عدد اللاعبين ونظام اللعب والوقت، ثم اضغط ابدأ اللعبة.');};
+$('menuPlayersBtn').onclick=()=>{updateMenuPlayers();$('infoTitle').textContent='اللاعبون';$('infoBody').innerHTML=$('menuPlayers').innerHTML;$('infoOverlay').classList.add('show')};
+$('menuHow').onclick=()=>{$('menuOverlay').classList.remove('show');renderRules();show('rules')};
+$('saveTable').onclick=()=>{let state={players,deck,discard,current,dir,activeColor,mode,maxScore,round,timerSec,gameOver};let data=JSON.stringify(state);try{localStorage.setItem('uno_saved_table',data);announce('تم حفظ الطاولة على هذا الجهاز.');alert('تم حفظ الطاولة على هذا الجهاز.')}catch(e){let blob=new Blob([data],{type:'application/json'});let url=URL.createObjectURL(blob);let a=document.createElement('a');a.href=url;a.download='uno-table-save.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);announce('تم تنزيل نسخة احتياطية من الطاولة.');alert('تم تنزيل ملف حفظ الطاولة. احتفظ به لاستعادة بياناتها لاحقاً.')}};
+$('addRobot').onclick=()=>{if(!players.length){let sel=$('players');if(+sel.value>=10){alert('الحد الأعلى عشرة لاعبين.');return}sel.value=String(Math.min(10,+sel.value+1));updateMenuPlayers();announce('تمت إضافة مساعد إلى قائمة اللاعبين. اضغط بدء اللعبة ثم ابدأ بعد ضبط الإعدادات.');return}if(players.length>=10){alert('الحد الأعلى عشرة لاعبين.');return}let n=players.filter(p=>!p.human).length+1;players.push({name:'مساعد '+n,hand:[],score:0,active:true,human:false});if(!gameOver){take(players[players.length-1],7)}render();updateMenuPlayers();announce('تمت إضافة مساعد جديد إلى الطاولة.');};
+$('removeRobot').onclick=()=>{if(!players.length){let sel=$('players');if(+sel.value<=2){alert('يجب أن يبقى منافس واحد على الأقل معك.');return}sel.value=String(+sel.value-1);updateMenuPlayers();announce('تمت إزالة مساعد من قائمة اللاعبين.');return}if(pendingChallenge){alert('أكمل قرار +4 أولاً ثم أزل المساعد.');return}let i=-1;for(let j=players.length-1;j>0;j--)if(!players[j].human){i=j;break}if(i<0){alert('لا يوجد مساعد لإزالته.');return}if(players.length<=2){alert('يجب أن يبقى لاعبان على الأقل.');return}let removed=players.splice(i,1)[0];if(current===i)current=0;else if(current>i)current--;render();updateMenuPlayers();announce('تمت إزالة '+removed.name+' من الطاولة.');};
+$('leaveTable').onclick=()=>{clearTimeout(timerId);clearTimeout(unoPenaltyTimer);clearTimeout(unoTurnTimer);if(micActive&&recognition){micActive=false;recognition.stop();$('micBtn').setAttribute('aria-pressed','false');$('micBtn').textContent='🎙️ المايكروفون'}$('menuOverlay').classList.remove('show');show('setup');updateMenuPlayers();$('menuOverlay').classList.add('show');announce('غادرت الطاولة.');};
+$('closeInfo').onclick=()=>$('infoOverlay').classList.remove('show');
+$('positionsBtn').onclick=()=>{let rows=players.map((p,i)=>'<div class="logline">'+(i===0?'أنت':p.name)+' — '+(p.active?'مستمر':'مستبعد')+' — '+p.hand.length+' أوراق — '+p.score+' نقطة</div>').join('');openInfo('المراكز','<p>ترتيب اللاعبين وحالة أوراقهم</p>'+rows)};
+$('logBtn').onclick=()=>openInfo('سجل اللعبة',eventLog.length?eventLog.slice().reverse().map(x=>'<div class="logline">'+x.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</div>').join(''):'<p>لا توجد أحداث مسجلة بعد.</p>');
+function toggleMic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){announce('التعرف على الصوت غير مدعوم في هذا المتصفح.');return}if(micActive){recognition&&recognition.stop();micActive=false;$('micBtn').setAttribute('aria-pressed','false');$('micBtn').textContent='🎙️ المايكروفون';announce('تم إيقاف الميكروفون.');return}recognition=new SR();recognition.lang='ar';recognition.continuous=true;recognition.interimResults=false;recognition.onresult=e=>{let t=e.results[e.results.length-1][0].transcript.replace(/[ًٌٍَُِّْ]/g,'');announce('سمعت: '+t);if(/اسحب|سحب/.test(t))drawHuman();else if(/أونو|اونو/.test(t))callUno();else if(/مرر|انهاء الدور|إنهاء الدور/.test(t)&&current===0&&drawnThisTurn)endTurn()};recognition.onerror=()=>announce('تعذر استخدام الميكروفون. تحقق من إذن الميكروفون.');recognition.onend=()=>{if(micActive){try{recognition.start()}catch(e){}}};try{recognition.start();micActive=true;$('micBtn').setAttribute('aria-pressed','true');$('micBtn').textContent='🎙️ إيقاف المايك';announce('الميكروفون يعمل. قل اسحب أو أونو أو مرر الدور.')}catch(e){announce('لم أتمكن من تشغيل الميكروفون.')}}
+$('micBtn').onclick=toggleMic;
+
+setLang();renderRules();updateMenuPlayers();$('menuOverlay').classList.add('show');
+
+// Two-finger mobile shortcuts: swipe up = UNO (only with one card); swipe left = speak active color.
+(()=>{
+ let start=null;
+ document.addEventListener('touchstart',e=>{
+  if(e.touches.length!==2||!$('game').classList.contains('active')){start=null;return;}
+  if(e.target&&e.target.closest&&e.target.closest('button,input,select,textarea')){start=null;return;}
+  const x=(e.touches[0].clientX+e.touches[1].clientX)/2;
+  const y=(e.touches[0].clientY+e.touches[1].clientY)/2;
+  if(x<innerWidth*.18||x>innerWidth*.82||y<innerHeight*.18||y>innerHeight*.82){start=null;return;}
+  start={x,y,lastX:x,lastY:y,at:Date.now()};
+ },{passive:true});
+ document.addEventListener('touchmove',e=>{if(start&&e.touches.length===2){start.lastX=(e.touches[0].clientX+e.touches[1].clientX)/2;start.lastY=(e.touches[0].clientY+e.touches[1].clientY)/2;}},{passive:true});
+ document.addEventListener('touchend',e=>{
+  if(!start)return;
+  const x=start.lastX??start.x;
+  const y=start.lastY??start.y;
+  const dx=x-start.x,dy=y-start.y,elapsed=Date.now()-start.at;start=null;
+  if(elapsed>1800)return;
+  if(dy<-85&&Math.abs(dy)>Math.abs(dx)*1.2){if(players[0]&&players[0].hand.length===1)callUno();return;}
+  if(dx<-85&&Math.abs(dx)>Math.abs(dy)*1.2){
+   const colorName=({red:'الأحمر',yellow:'الأصفر',green:'الأخضر',blue:'الأزرق'})[activeColor]||activeColor;
+   announce('اللون الحالي '+colorName);
+   if('speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined'){
+    try{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('اللون الحالي '+colorName);u.lang='ar';window.speechSynthesis.speak(u);}catch(err){}
+   }
+  }
+ },{passive:true});
+ document.addEventListener('touchcancel',()=>{start=null;},{passive:true});
+})();
+</script></body></html>

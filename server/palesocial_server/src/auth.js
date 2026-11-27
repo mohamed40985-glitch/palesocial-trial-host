@@ -1,0 +1,6 @@
+const jwt = require('jsonwebtoken');
+const { pool } = require('./db');
+function sign(user) { return jwt.sign({ sub: user.id }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '12h', issuer: 'palesocial' }); }
+async function requireAuth(req,res,next){ try { const h=req.headers.authorization||''; const token=h.startsWith('Bearer ')?h.slice(7):null; if(!token)return res.status(401).json({error:'يلزم تسجيل الدخول'}); const p=jwt.verify(token,process.env.JWT_SECRET,{issuer:'palesocial'}); const q=await pool.query("SELECT id,email,username,status FROM users WHERE id=$1",[p.sub]); if(!q.rowCount||q.rows[0].status!=='active')return res.status(401).json({error:'الحساب غير متاح'}); req.user=q.rows[0]; next(); } catch(e){ return res.status(401).json({error:'جلسة غير صالحة أو منتهية'}); } }
+function requirePermission(name){ return async(req,res,next)=>{const q=await pool.query(`SELECT 1 FROM user_roles ur JOIN role_permissions rp ON rp.role_id=ur.role_id JOIN permissions p ON p.id=rp.permission_id WHERE ur.user_id=$1 AND p.name=$2`,[req.user.id,name]); if(!q.rowCount)return res.status(403).json({error:'ليست لديك الصلاحية'}); next();};}
+module.exports={sign,requireAuth,requirePermission};

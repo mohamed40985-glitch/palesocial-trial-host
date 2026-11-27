@@ -1,0 +1,16 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const root=path.resolve(__dirname,'../../..');
+const server=fs.readFileSync(path.join(root,'server/palesocial_server/src/server.js'),'utf8');
+const realtime=fs.readFileSync(path.join(root,'server/palesocial_server/src/realtime.js'),'utf8');
+const oauth=fs.readFileSync(path.join(root,'server/palesocial_server/src/oauth.js'),'utf8');
+const client=fs.readFileSync(path.join(root,'public/assets/palesocial-client.js'),'utf8');
+assert.match(server,/APP_BASE_PATH/,'HTTP server must support a configured public path prefix');
+assert.match(server,/req\.url=req\.url\.slice\(APP_BASE_PATH\.length\)/,'HTTP server must strip the prefix before Express route matching');
+assert.match(realtime,/path:process\.env\.SOCKET_PATH\|\|'\/socket\.io'/,'Socket.IO server path must be configurable');
+assert.match(oauth,/PUBLIC_ORIGIN[\s\S]*APP_BASE_PATH/,'OAuth callback origin must include the public path prefix');
+assert.match(client,/path:SOCKET_PATH/,'browser client must use matching Socket.IO path');
+assert.match(client,/new URL\('\.',pageAddress\)/,'browser API base must follow /App2/');
+console.log('App2 backend prefix regression tests passed');

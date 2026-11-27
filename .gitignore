@@ -1,0 +1,16 @@
+# Runtime and local configuration
+node_modules/
+server/palesocial_server/node_modules/
+.env
+.env.*
+!.env.example
+server/palesocial_server/.env
+server/palesocial_server/.env.*
+!server/palesocial_server/.env.example
+server/palesocial_server/_smtp.env
+server/palesocial_server/public_uploads/
+server/palesocial_server/logs/
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

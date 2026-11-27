@@ -1,0 +1,56 @@
+Palesocial — سجل الاختبارات النهائي لمرشح الإصدار
+التاريخ: 12-11-2026
+
+الأمر:
+  cd server/palesocial_server
+  npm run check
+
+النتيجة: PASS
+
+الاختبارات التي نجحت:
+- JWT secret configuration hardening.
+- production readiness report.
+- game engine + security regressions.
+- authoritative Ludo bridge.
+- realtime validation.
+- direct call state.
+- media validation.
+- Monopoly/table/Mille/Billiards audio mapping.
+- startup and authentication UI.
+- password recovery hardening.
+- /App2 prefix and static-root deployment.
+- OAuth provider hardening.
+- table voice room, table chat and gesture tests.
+- Monopoly online enablement and preservation of game catalog.
+- requested games availability.
+- audio asset integrity (69 referenced URLs; 471 audio files).
+- audio license ledger (471 inventoried/owner-attested entries; this is not independent legal review).
+- client syntax and TableEx-style game UI regression tests.
+- Mille Bornes rules/teams/Coup Fourré/round score.
+- Farkle local score parity and final round.
+- Domino opening/round score/blocked tie/next round.
+- Scopa mandatory sum-capture and exact-match priority.
+- Survival energy regeneration and delayed energy-steal penalty.
+
+ما لم تختبره هذه البيئة:
+- PostgreSQL الإنتاج وترحيل البيانات الفعلي.
+- OAuth بمفاتيح حقيقية من Google/Meta/Apple.
+- SMTP برسائل فعلية.
+- TURN ومكالمة WebRTC من شبكتين مختلفتين.
+- لعب حي بين جهازين فعليين على النطاق.
+- TalkBack على هاتف فعلي.
+
+الاستنتاج: جميع اختبارات الحزمة المحلية نجحت؛ لا تعتبر ذلك إثبات نشر أو جاهزية إنتاجية كاملة.
+
+استكمال اختبارات 12-11-2026 بعد إصلاح الواجهة:
+- أضيف billiards-game.test.js: إنشاء طاولة 8-ball، الضربة الافتتاحية، اصطدام الكرة البيضاء، انتقال الدور، الخطأ، إعادة البيضاء، وحدود التصويب.
+- أضيف cards-six-variants.test.js: تهيئة الأنواع الستة، مزايدة طرنيب، عقد تركس، إكمال أكلة هاند وبيناكل، نقاط جولة الهاند، نقاط الأكلات ومكافأة آخر أكلة في البيناكل، إعلان الكونكان، والتقاط البسرة.
+- تم توسيع tablex-game-ui.test.js: شريط تنقل ثابت، إظهار واجهة اللعبة عند البدء وعند وصول الحالة للطرف الآخر، بقاء تحكم الصوت، دمج البلياردو، التصويب باللمس، واجهة الكونكان والبسرة.
+- تم فحص صياغة 5 كتل JavaScript المضمنة في كل من index.html وpublic/index.html، ونجحت.
+- index.html وpublic/index.html متطابقان.
+- إجمالي أوامر الاختبار ضمن npm run check: 24 مجموعة اختبار/تحقق، وجميعها PASS في آخر تشغيل.
+
+قيد قواعد الشدة:
+- البيناكل يحتسب نقاط الأكلات وآخر أكلة فقط حالياً، ولا يدعم المزايدة أو تشكيلات Meld.
+- الهاند يحتسب الأكلات؛ يلزم اعتماد قواعد النسخة المقصودة قبل اعتبار قواعده نهائية.
+- هذه اختبارات مسارات أساسية/انحدار محلية وليست إثبات مباراة كاملة متعددة الأجهزة أو تدقيقاً مستقلاً للقواعد.

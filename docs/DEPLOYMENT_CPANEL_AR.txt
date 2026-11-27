@@ -1,0 +1,98 @@
+تعليمات رفع Palesocial إلى cPanel
+=================================
+
+متطلبات الاستضافة
+-----------------
+- Node.js 20 أو أحدث.
+- PostgreSQL.
+- دعم تطبيق Node طويل العمر وWebSocket/Socket.IO.
+- HTTPS.
+- مساحة كافية لملفات الألعاب والأصوات والرفع.
+- SMTP لتأكيد البريد واستعادة كلمة المرور.
+- TURN/STUN موثوق لمكالمات WebRTC عبر شبكات مختلفة.
+
+رفع الملفات
+-----------
+1. ارفع ZIP كاملاً إلى مجلد خارج public_html، مثلاً:
+   /home/ACCOUNT/palesocial-platform/
+2. لا ترفع مجلد server/palesocial_server/.env إلى public_html.
+3. في cPanel Node.js Selector أنشئ تطبيقاً:
+   Application Root: palesocial-platform/server/palesocial_server
+   Startup File: app.js
+   Node.js: 20 أو أحدث
+4. يجب أن تبقى المجلدات التالية في جذر المشروع كما هي:
+   public/ ، games/ ، sounds/
+5. لا ترفع index.html منفرداً؛ الخادم يقدم ملفات public ويحتاج مجلدي games وsounds.
+
+تحديد مسار الموقع
+-----------------
+اختر حالة واحدة فقط:
+
+أ) الموقع على جذر النطاق https://palesocial.com/
+   PUBLIC_ORIGIN=https://palesocial.com
+   APP_BASE_PATH=
+   SOCKET_PATH=/socket.io
+
+ب) الموقع تحت https://palesocial.com/App2/
+   PUBLIC_ORIGIN=https://palesocial.com
+   APP_BASE_PATH=/App2
+   SOCKET_PATH=/App2/socket.io
+
+يجب أن يمرر Reverse Proxy كامل المسار إلى تطبيق Node. لا تضع /App2 داخل PUBLIC_ORIGIN.
+
+متغيرات البيئة
+--------------
+انسخ server/palesocial_server/.env.example إلى .env، ثم أدخل القيم في لوحة الاستضافة:
+
+NODE_ENV=production
+PORT=القيمة التي تخصصها cPanel
+PUBLIC_ORIGIN=https://palesocial.com
+APP_BASE_PATH=/App2   # احذف القيمة إذا كان الموقع على الجذر
+SOCKET_PATH=/App2/socket.io   # على الجذر استخدم /socket.io
+DATABASE_URL=postgresql://DB_USER:DB_PASSWORD@DB_HOST:5432/DB_NAME
+JWT_SECRET=سر عشوائي فريد بطول 64 حرفاً على الأقل (الأفضل: openssl rand -hex 48)
+JWT_EXPIRES_IN=12h
+ADMIN_EMAIL=بريد المطوّر
+PUBLIC_DIR=public
+UPLOAD_DIR=./public_uploads
+
+ثم أدخل مفاتيح OAuth وSMTP وTURN من ملف .env.example وفق إعداداتك. لا ترسلها في المحادثة ولا تضعها في HTML/JavaScript.
+
+قاعدة البيانات
+--------------
+من Terminal داخل server/palesocial_server:
+1. npm install
+2. npm run migrate
+3. npm run check
+4. npm start
+
+شغّل التطبيق من cPanel Node.js Selector واستخدم Restart بعد تعديل متغيرات البيئة.
+
+فحوص ما بعد الرفع
+-----------------
+افتح المسارات المناسبة لمسار النشر:
+- /health
+- /health/ready
+- /games/Ludo/audio/dice-roll.mp3
+- /games/UNO/UNO.html
+
+في health/ready افحص كل حقل، ويظهر productionReady=true فقط عند وجود جميع الإعدادات المطلوبة:
+- database=true: قاعدة البيانات متصلة.
+- smtp=true: إعدادات البريد موجودة، ثم اختبر وصول الرسالة فعلياً.
+- turn=true: إعداد TURN موجود، ثم اختبر اتصال صوتي من شبكتين مختلفتين.
+- oauth.google/facebook/apple=true: المفاتيح موجودة فقط؛ يجب أيضاً تجربة تسجيل دخول حقيقي لكل مزود.
+
+اختبار إلزامي بحسابين
+--------------------
+1. إنشاء حسابين وتسجيل الدخول من جهازين/متصفحين منفصلين.
+2. إنشاء طاولة والانضمام إليها من الحساب الثاني.
+3. لعب جولة كاملة في كل لعبة تريد تفعيلها، والتحقق من انتقال الدور ومنع الحركة غير القانونية.
+4. اختبار الإيماءات والسجل والمراكز والصوت داخل الطاولة.
+5. اختبار Google وFacebook وApple بعد إعداد المفاتيح.
+6. اختبار استعادة كلمة المرور باستلام بريد SMTP حقيقي.
+7. اختبار مكالمة صوتية من شبكتين مختلفتين، وليس من نفس شبكة Wi-Fi فقط.
+8. أخذ نسخة احتياطية من الملفات وقاعدة البيانات قبل تحويل النطاق إلى النسخة الجديدة.
+
+مهم
+---
+لم يتم رفع هذه الحزمة من داخل ChatGPT إلى حساب الاستضافة، ولم يتم الوصول إلى قاعدة بيانات الإنتاج أو لوحة cPanel. وجود كود OAuth أو TURN في المشروع لا يعني أن الخدمة فعّالة قبل إدخال أسرارها واختبارها. لا تفتح التسجيل العام قبل إتمام الاختبارات أعلاه.

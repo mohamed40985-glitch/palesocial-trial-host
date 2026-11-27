@@ -1,0 +1,14 @@
+const fs=require('fs'),path=require('path'),assert=require('assert');
+const realtime=fs.readFileSync(path.join(__dirname,'../src/realtime.js'),'utf8');
+const client=fs.readFileSync(path.join(__dirname,'../../../public/assets/palesocial-client.js'),'utf8');
+const html=fs.readFileSync(path.join(__dirname,'../../../public/index.html'),'utf8');
+assert.match(realtime,/table:voice:join/,'table voice join event exists');
+assert.match(realtime,/table_players WHERE table_id=\$1 AND user_id=\$2/,'table voice membership is checked');
+assert.match(realtime,/table:voice:signal/,'table voice signaling exists');
+assert.match(client,/startTableVoice/,'client can join a table voice room');
+assert.match(html,/function renderChatRoom/,'table chat is rendered in the table UI');
+assert.match(html,/psTableChatLog/,'table chat log is present');
+assert.match(html,/installTableExStyleGestures/,'one unified TableEx-style gesture controller exists');
+assert.match(html,/localStorage\.setItem\('ns_gesture_double','true'\)/,'two-finger gestures default on');
+assert.doesNotMatch(html,/دعم إيماءات إصبعين على الهاتف/,'old duplicate survival gesture handler removed');
+console.log('table voice, table chat, and TableEx-style gesture tests passed');

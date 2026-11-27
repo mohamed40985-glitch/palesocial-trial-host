@@ -1,0 +1,1288 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>البلياردو — محاكاة 2.5D مطوّرة v73</title>
+<style>
+:root{--felt:#08734f;--gold:#f2c66d;--bg:#102126;--panel:#1c3033;--ink:#f4f6ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.65}
+main{max-width:980px;margin:auto;padding:14px}h1,h2,h3{color:var(--gold)}h1{text-align:center}
+.panel{background:var(--panel);border:1px solid #47635c;border-radius:15px;padding:16px;margin:12px 0}
+button,select,input{font:inherit}button{background:var(--gold);color:#182321;border:0;border-radius:9px;padding:10px 15px;font-weight:bold;cursor:pointer}
+button.secondary{background:#36574e;color:white;border:1px solid #76978a}button.danger{background:#8e3d3d;color:white}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid white;outline-offset:3px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.choice{display:block;text-align:right;background:#243d3d;color:white;border:2px solid #52736a;padding:13px;border-radius:12px;width:100%;height:100%}
+.choice[aria-pressed=true]{border-color:var(--gold);background:#304c43}
+.choice strong{display:block;color:var(--gold);font-size:1.05rem}.muted{color:#c0d0c8}.hidden{display:none!important}
+label{display:inline-block}.field{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input[type=text],select{background:#102126;color:white;border:1px solid #76978a;border-radius:8px;padding:9px;min-width:130px}
+.status{text-align:center;color:var(--gold);font-weight:bold;min-height:2em}
+.match-hud{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}
+.match-player{display:flex;align-items:center;gap:8px;min-width:0;padding:8px 10px;border:1px solid #536d68;border-radius:12px;background:linear-gradient(135deg,#253c3c,#142a2c);box-shadow:inset 0 1px 0 #ffffff12}
+.match-player.active{border:2px solid var(--gold);background:linear-gradient(135deg,#3d4936,#203533);box-shadow:0 0 12px #f2c66d33}
+.match-avatar{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 35% 25%,#fff8,#ffffff10 45%,#0008);border:1px solid #ffffff70;font-weight:bold;color:#fff}
+.match-meta{min-width:0;flex:1}.match-name{font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}.match-sub{font-size:10px;color:#c1d2ca;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.match-balls{display:flex;gap:3px;flex-wrap:wrap;margin-top:4px;min-height:9px}.match-dot{width:8px;height:8px;border-radius:50%;border:1px solid #ffffff88;display:inline-block}.match-player .turn-mark{font-size:10px;color:var(--gold);font-weight:bold}
+@media(max-width:390px){.match-player{padding:6px;gap:5px}.match-avatar{width:28px;height:28px;flex-basis:28px}.match-name{font-size:11px}}
+.score{display:flex;justify-content:space-around;gap:10px;flex-wrap:wrap}
+canvas{display:block;width:100%;height:auto;border-radius:12px;touch-action:none; -webkit-user-select:none; user-select:none}
+body.playing{overflow:hidden}body.playing h1,body.playing #introText{display:none}body.playing main{max-width:none;padding:6px}body.playing #game>.panel{margin:0;min-height:calc(100dvh - 12px)}
+body.playing #board{max-height:calc(100dvh - 210px);object-fit:contain;width:100%;height:auto}
+#game:fullscreen{background:var(--bg);overflow:auto;padding:8px}
+#game:fullscreen>.panel{margin:0;min-height:100dvh}
+#game:fullscreen #board{max-height:calc(100dvh - 185px);width:100%;height:auto}
+body.playing main{padding:0}
+body.playing #game>.panel{border:0;border-radius:0;padding:5px;background:transparent}
+body.playing .score{font-size:clamp(11px,2.5vw,15px);gap:5px}
+body.playing .status{min-height:1.2em;margin:2px 0;font-size:13px}
+body.playing .controls{gap:5px}
+body.playing .controls label{font-size:12px}
+body.playing .controls button{padding:7px 9px}
+body.playing #ballInHandHelp{font-size:12px}
+#soundToggle[aria-pressed=true]{background:#2d7654;color:white}
+@media(max-height:560px) and (orientation:landscape){body.playing #board{max-height:calc(100dvh - 130px)}body.playing .score{font-size:11px}body.playing .controls button{padding:5px 7px}}
+@media(orientation:landscape){body.playing #board{max-height:64dvh}body.playing .score{font-size:13px}body.playing .controls{gap:6px}body.playing .controls button{padding:7px 10px}}
+
+.controls{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
+input[type=range]{width:min(220px,42vw);accent-color:var(--gold)}
+.player{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px;border-bottom:1px solid #47635c}
+.player:last-child{border:0}.swatch{display:inline-block;width:15px;height:15px;border-radius:50%;vertical-align:middle;margin-inline:5px}
+.help{line-height:1.9}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+footer{text-align:center;color:#9db4aa;font-size:13px;padding:12px}
+/* Landscape: use the full physical phone width; allow vertical scrolling for compact phones. */
+html[data-play-orientation="landscape"] body.playing{overflow-x:hidden;overflow-y:auto}
+html[data-play-orientation="landscape"] body.playing main{width:100%;max-width:none;min-height:100dvh;height:auto;padding:0;margin:0}
+html[data-play-orientation="landscape"] body.playing #game{width:100%;min-height:100dvh;height:auto}
+html[data-play-orientation="landscape"] body.playing #game>.panel{width:100%;height:auto;min-height:100dvh;display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:5px 0 8px;margin:0;border:0;border-radius:0;overflow:visible}
+html[data-play-orientation="landscape"] body.playing .score{width:100%;min-height:30px;flex-wrap:nowrap;justify-content:space-around;gap:5px;padding:0 5px;font-size:clamp(10px,1.8vw,14px)}
+html[data-play-orientation="landscape"] body.playing #status{font-size:11px;min-height:1.2em;margin:0 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-play-orientation="landscape"] body.playing #board{display:block;width:100vw;max-width:100vw;height:auto;max-height:none;aspect-ratio:9/5;align-self:center;border-radius:0;touch-action:none;-webkit-user-select:none;user-select:none}
+html[data-play-orientation="landscape"] body.playing .controls{width:100%;max-width:100%;gap:5px;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;padding:2px 6px 5px;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+html[data-play-orientation="landscape"] body.playing .controls label{font-size:10px;white-space:nowrap}
+html[data-play-orientation="landscape"] body.playing .controls input[type="range"]{width:clamp(60px,12vw,115px);flex:0 0 auto}
+html[data-play-orientation="landscape"] body.playing .controls button{font-size:10px;padding:5px 7px;white-space:nowrap;flex:0 0 auto}
+html[data-play-orientation="landscape"] body.playing .controls select{font-size:10px;min-width:54px;padding:4px;flex:0 0 auto}
+html[data-play-orientation="landscape"] body.playing #ballInHandHelp{font-size:10px;min-height:1em;margin:0 5px}
+
+html[data-play-orientation="portrait"] body.playing #board{width:100%;max-height:calc(100dvh - 225px)}
+@media(max-height:430px) and (orientation:landscape){html[data-play-orientation="landscape"] body.playing .score{min-height:25px}html[data-play-orientation="landscape"] body.playing .controls{gap:4px}html[data-play-orientation="landscape"] body.playing .controls button{padding:4px 6px}}
+/* v51: edge-to-edge landscape and fullscreen phone layout. */
+html[data-play-orientation="landscape"] body.playing,
+html[data-play-orientation="landscape"] body.playing main{width:100vw;max-width:none;margin:0;padding:0;overflow-x:hidden}
+html[data-play-orientation="landscape"] body.playing #game{width:100vw;max-width:100vw;margin:0;padding:0}
+html[data-play-orientation="landscape"] body.playing #game>.panel{width:100vw;max-width:100vw;margin:0;border:0;border-radius:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:var(--bg)}
+html[data-play-orientation="landscape"] body.playing #board{display:block;width:100vw;max-width:100vw;height:auto;max-height:none;aspect-ratio:9/5;border-radius:0;margin:0 auto}
+html:fullscreen{width:100%;height:100%;overflow:hidden;background:var(--bg)}
+html:fullscreen body.playing{width:100vw;height:100dvh;overflow:hidden}
+html:fullscreen body.playing main{width:100vw;max-width:none;height:100dvh;margin:0;padding:0;overflow:auto}
+html:fullscreen body.playing #game{width:100vw;min-height:100dvh;margin:0;padding:0;background:var(--bg)}
+html:fullscreen body.playing #game>.panel{width:100vw;min-height:100dvh;height:100dvh;margin:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);border:0;border-radius:0;background:var(--bg);overflow:hidden}
+html:fullscreen body.playing #board{width:100vw;max-width:100vw;max-height:calc(100dvh - 105px);height:auto;aspect-ratio:9/5;object-fit:contain}
+html:fullscreen body.playing .controls{max-width:100vw;overflow-x:auto;flex-wrap:nowrap;justify-content:flex-start;padding-inline:6px}
+html:fullscreen body.playing .controls>*{flex:0 0 auto}
+html:fullscreen body.playing #board{display:block;width:100vw;max-width:100vw;height:auto;max-height:none;aspect-ratio:9/5;border-radius:0}
+/* Landscape fullscreen previously fixed the game panel to exactly one viewport
+   and clipped its lower controls. Let the fullscreen page scroll vertically so
+   the table and every control remain reachable on short phone screens. */
+@media (orientation:landscape){
+ html:fullscreen body.playing main{min-height:100dvh;overflow-x:hidden;overflow-y:auto}
+ html:fullscreen body.playing #game{height:auto;min-height:100dvh}
+ html:fullscreen body.playing #game>.panel{height:auto;min-height:100dvh;overflow:visible}
+}
+#gameOptions{margin:0 0 5px;padding:6px 10px}
+#gameOptions>summary,#extraOptions>summary{cursor:pointer;font-weight:bold;color:var(--gold);font-size:1.05rem} #gameOptions>summary{text-align:left;direction:ltr}
+#gameOptions .row{justify-content:flex-start;margin-top:5px}
+</style>
+</head>
+<body><main>
+<h1>🎱 البلياردو</h1>
+<p id="introText" class="muted" style="text-align:center">لعبة بلياردو تفاعلية. اختر إعداداتك ثم ابدأ المباراة.</p>
+
+<section id="home" class="panel">
+<h2>طاولة اللعب</h2><p class="muted">جهّز اللاعبين أولًا. لا يمكن بدء المباراة بأقل من لاعبين.</p>
+<details id="extraOptions" class="panel"><summary>خيارات إضافية</summary>
+<h3>اللاعبون</h3>
+<select id="activeCount" class="hidden" aria-label="عدد اللاعبين"><option value="2">لاعبان</option><option value="4">أربعة لاعبين — فريقان</option></select>
+<div id="rosterList" class="panel" aria-label="اللاعبون على الطاولة"></div>
+<p id="limitInfo" class="status" aria-live="polite">أضف لاعبًا أو مساعداً ثانيًا لبدء المباراة.</p>
+<div class="row"><button id="begin">بدء اللعبة</button></div>
+<div class="row"><button class="secondary" id="openHelp">كيفية اللعب</button></div>
+<div class="row"><button id="addPlayer">إضافة مساعد</button></div>
+<div class="row"><button class="secondary" id="removeRobot">إزالة مساعد</button></div>
+<div class="row"><button class="secondary" id="leaveLobby">مغادرة الطاولة</button></div>
+</details></section>
+
+<section id="orientation" class="panel hidden">
+<h2>اختر اتجاه عرض اللعبة</h2>
+<p class="muted">اختر الوضع الأنسب لشاشتك. يمكنك تغيير الاتجاه لاحقًا من إعدادات جهازك.</p>
+<div id="orientationGrid" class="grid">
+<button class="choice" data-orientation="portrait" aria-pressed="false"><strong>عمودي</strong>مناسب للعب بيد واحدة وعلى الهاتف.</button>
+<button class="choice" data-orientation="landscape" aria-pressed="true"><strong>أفقي</strong>مساحة أوسع للطاولة والتحكم.</button>
+</div>
+<div class="row"><button id="orientationNext">التالي: نمط اللعب</button><button class="secondary" id="orientationBack">رجوع</button></div>
+</section>
+
+<section id="modes" class="panel hidden" aria-labelledby="modeTitle">
+<h2 id="modeTitle">اختر نمط اللعب العالمي</h2>
+<p class="muted">اختر أحد أنماط البلياردو الخمسة. اضغط على النمط لعرض وصفه ثم تابع.</p>
+<div id="modeGrid" class="grid">
+<button class="choice" data-mode="8ball" aria-pressed="true"><strong>8-Ball — الثماني كرات</strong>السادة والمخططة، والفوز بإدخال الكرة 8 بعد إنهاء مجموعتك.</button>
+<button class="choice" data-mode="9ball" aria-pressed="false"><strong>9-Ball — التسع كرات</strong>يجب إصابة أقل كرة رقمًا أولًا، والفوز بإدخال الكرة 9 بصورة قانونية.</button>
+<button class="choice" data-mode="10ball" aria-pressed="false"><strong>10-Ball — العشر كرات</strong>ترتيب الكرات من 1 إلى 10، مع إعلان الكرة المقصودة وفق القواعد.</button>
+<button class="choice" data-mode="straight" aria-pressed="false"><strong>14.1 Straight Pool — المستمر</strong>كل كرة قانونية تُحتسب نقطة، والهدف الوصول إلى مجموع نقاط محدد.</button>
+<button class="choice" data-mode="blackball" aria-pressed="false"><strong>Blackball — البلاك بول</strong>الأحمر والأصفر، والسوداء في وسط الرصّة؛ لا تُعلن الكرات، وبعد الفاول يحصل الخصم على ضربة حرة تليها زيارة كاملة.</button>
+</div>
+<p id="modeDescription" class="status" aria-live="polite">النمط المختار: الثماني كرات.</p>
+<div class="row"><button id="modeNext">التالي: لون الطاولة</button><button class="secondary" id="modeBack">رجوع</button></div>
+</section>
+
+<section id="colors" class="panel hidden">
+<h2>اختر لون طاولة البلياردو</h2><p class="muted">اللون يغيّر سطح الطاولة فقط، ولا يغيّر قواعد النمط.</p>
+<div id="colorGrid" class="grid">
+<button class="choice" data-color="#08734f" aria-pressed="true"><strong>أخضر كلاسيكي</strong><span class="swatch" style="background:#08734f"></span></button>
+<button class="choice" data-color="#145b9a" aria-pressed="false"><strong>أزرق بطولة</strong><span class="swatch" style="background:#145b9a"></span></button>
+<button class="choice" data-color="#8b2028" aria-pressed="false"><strong>أحمر خمري</strong><span class="swatch" style="background:#8b2028"></span></button>
+<button class="choice" data-color="#6a3c87" aria-pressed="false"><strong>بنفسجي</strong><span class="swatch" style="background:#6a3c87"></span></button>
+<button class="choice" data-color="#247b78" aria-pressed="false"><strong>فيروزي</strong><span class="swatch" style="background:#247b78"></span></button>
+</div>
+<div class="row"><button id="colorNext">ابدأ اللعبة</button><button class="secondary" id="colorBack">رجوع</button></div>
+</section>
+
+<section id="roster" class="hidden"></section>
+
+<section id="help" class="panel hidden help">
+<h2>كيفية اللعب والقواعد</h2>
+<h3>القواعد الأساسية للأنماط</h3>
+<ul>
+<li><b>8-Ball:</b> تُقسّم الكرات إلى سادة (1–7) ومخططة (9–15). في كل ضربة بعد البداية أعلن الكرة والجيب المقصودين؛ وبعد إنهاء مجموعتك أعلن جيب الكرة 8 وأدخلها قانونيًا للفوز. إذا دخلت 8 على ضربة البداية تُعاد للطاولة.</li>
+<li><b>9-Ball:</b> يجب أن تلمس الكرة البيضاء أقل كرة موجودة رقمًا أولًا. بعد ضربة البداية توجد ضربة Push-out اختيارية؛ بعدها يختار الخصم اللعب أو إعادة الدور.</li>
+<li><b>10-Ball:</b> يجب لمس أقل كرة رقمًا أولًا، وتُعلن الكرة والجيب قبل التسديد. بعد ضربة البداية توجد ضربة Push-out اختيارية؛ بعدها يختار الخصم اللعب أو إعادة الدور. الكرة 10 لا تفوز إلا إذا كانت هي المعلنة ودخلت الجيب المعلن؛ وإلا تُعاد إلى الطاولة.</li>
+<li><b>14.1 Straight Pool:</b> كل كرة تدخل قانونيًا تساوي نقطة، وتُعاد الكرات حسب تسلسل اللعبة، والهدف بلوغ النقاط المحددة.</li>
+<li><b>Blackball:</b> مجموعتان: أحمر وأصفر. بعد إنهاء مجموعتك تُلعب السوداء للفوز. بعد الفاول يحصل الخصم على ضربة حرة تليها زيارة كاملة؛ يمكنه اللعب من مكان البيضاء أو وضعها داخل منطقة البداية (منطقة الباوك).</li>
+</ul>
+<h3>أدوات التحكم</h3>
+<ul>
+<li>اسحب من قرب الكرة البيضاء إلى الخلف بعكس اتجاه الضربة لتحديد اتجاه التصويب، واسحب مسافة أطول لزيادة القوة؛ أو استخدم منزلقَي الاتجاه والقوة ثم زر «سدّد».</li>
+<li>لقارئ الشاشة: استخدم منزلق الاتجاه والقوة والأزرار. يعلن قارئ الشاشة المدمج في الهاتف اسم اللاعب أو المساعد، واتجاه الضربة وقوتها، وأول كرة اصطدمت بها البيضاء، والكرات التي دخلت الجيوب أو خرجت من الطاولة، ونتيجة الضربة والدور التالي. هذه الإعلانات نصوص مخفية بصريًا ويقرأها قارئ الشاشة في الهاتف؛ لا تستخدم صوتًا مولدًا من اللعبة.</li>
+<li>على لوحة المفاتيح: الأسهم لتعديل الاتجاه، و+ و- لتعديل القوة، وEnter للتسديد.</li>
+</ul>
+<h3>ملاحظات النسخة</h3><p><b>تحسين v72 لقارئ الشاشة:</b> أصبحت أحداث اللعب تُرسل كنصوص مخفية بصريًا إلى قارئ الشاشة الموجود في الهاتف: اسم اللاعب أو المساعد، اتجاه الضربة وقوتها، الكرة المستهدفة وأول اصطدام، الكرات التي دخلت الجيوب أو خرجت من الطاولة، ومناطق استقرار الكرات ونتيجة الضربة. لا تضيف اللعبة تعليقًا صوتيًا ولا تستخدم تحويل النص إلى كلام؛ الهاتف نفسه يقرأ الإعلانات.</p><p><b>إصلاح سابق:</b> عند إعلان ضربة أمان في 8-Ball أو 10-Ball أو 14.1، لا يتوقف التسديد بسبب اختيار كرة معلنة قد دخلت سابقًا؛ لأن ضربة الأمان لا تتطلب اختيار كرة/جيب للتسجيل.</p><p>المحرك المختار هو 2.5D: حركة الكرات وتصادماتها على سطح الطاولة مع محور ارتفاع حقيقي للضربات القافزة. هذا أنسب للبلياردو من فرض محرك 3D كامل على لعبة تعتمد أساسًا على سطح مستوٍ، ويحافظ على خفة التشغيل على الهاتف.</p><ul><li>احتساب أول كرة تُلمس، والفاول عند عدم لمس كرة هدف أو عدم دخول كرة/ملامسة حاجز بعد التصادم.</li><li>الكرة 9 والكرة 10 تعادان إلى الطاولة عند دخولهما أثناء الفاول؛ والكرة 10 تُعاد أيضًا إذا دخلت على ضربة البداية أو لم تكن هي الكرة المعلنة في الجيب المعلن.</li><li>الكرة 8 تُعاد إذا دخلت على ضربة البداية، ويُحتسب إدخالها المبكر أو مع فاول خسارة.</li><li>في 14.1 لا تُحتسب النقطة إلا للكرة والجيب المعلنين، مع خصم نقاط الفاول وإعادة ترتيب الكرات عند بقاء كرة واحدة أو عدم بقاء كرات.</li><li>تحسين تصويب المساعد باستخدام نقطة تصادم تقديرية بدل التصويب إلى مركز الكرة مباشرة.</li><li>استكمال عقوبة الفاول الثالث في 14.1: خصم 15 نقطة إضافية، إعادة رصّ الكرات الخمس عشرة، وإلزام اللاعب المخطئ بضربة البداية.</li><li>إضافة ضربة حرة تليها زيارة كاملة بعد فاول Blackball، مع تعليق شرط أول كرة في الضربة الحرة وعدم تعيين المجموعات منها.</li><li>تقييد وضع البيضاء خلف خط البداية بعد فاول ضربة البداية في 8-Ball، وإبقاء كرات الهدف التي تخرج في ضربة البداية خارج اللعب مع إعادة السوداء فقط.</li><li>في 14.1 يتطلب كسر البداية وصول البيضاء وكرتين من كرات الهدف إلى الحواجز ما لم تدخل الكرة المعلنة في جيبها.</li><li>في 14.1 تُحتسب كل كرة إضافية تدخل مع الكرة المعلنة قانونيًا، وتُعاد الكرات التي تدخل دون نجاح الكرة والجيب المعلنين.</li></ul><p><b>تنبيه مهم:</b> هذه نسخة لعب تفاعلية وليست برنامج تحكيم معتمدًا من WPA. رغم تطبيق قواعد أساسية واختبارها، ما زالت النسخة لا تمثل كل حالات التحكيم الرسمي؛ لا تزال هذه النسخة محاكاة لعب وليست حكمًا رسميًا معتمدًا. ضربة البداية في 14.1 تتحقق الآن من وصول البيضاء وكرتين مختلفتين من كرات الهدف إلى الحواجز (وتُحسب الكرة المُدخلة ضمن تعريف الوصول إلى الحاجز حسب WPA)، أو إدخال الكرة والجيب المعلنين. اللمس اليدوي والضربة الدافعة والضربة المزدوجة بالعصا لا يمكن أن تنتج من واجهة التسديد الحالية لأنها تطبق دفعة واحدة ولا تحاكي تماس العصا المستمر؛ لذلك لا تُسجّل كفاولات وهمية. أضيف إعلان ضربة الأمان في 8-Ball و10-Ball و14.1. تبقى هذه اللعبة محاكاة تفاعلية وليست برنامج تحكيم معتمدًا، ولا تتضمن نمط Snooker أو مخالفات قدم/لمس يدوي مادي لأن اللعب يتم عبر واجهة رقمية.</p>
+<button class="secondary" id="closeHelp">إغلاق</button>
+</section>
+
+<section id="game" class="hidden">
+<div class="panel">
+<details id="gameOptions" class="panel" open>
+<summary id="gameOptionsSummary">إيقاف اللعبة</summary>
+<div class="row"><strong>اللاعبون</strong><span id="gameRosterList" class="muted" aria-live="polite"></span></div>
+<div class="row"><button class="secondary" id="gameHelp">كيفية اللعب</button>
+<button class="secondary" id="gameAddRobot">إضافة مساعد للمباراة القادمة</button>
+<button class="secondary" id="gameRemoveRobot">إزالة مساعد من المباراة القادمة</button>
+<button class="danger" id="backHome">مغادرة الطاولة</button></div>
+<p id="pauseStatus" class="status" role="status" aria-live="polite"></p>
+</details>
+<div id="matchHud" class="match-hud" role="group" aria-label="اللاعبون في المباراة"></div>
+<div class="score" role="group" aria-label="معلومات المباراة"><span id="turn" aria-live="polite">الدور: —</span><span id="modeLabel">النمط: —</span><span id="count">الكرات: —</span><span id="scores">النقاط: —</span><label id="targetScoreLabel" class="hidden" for="targetScore">هدف النقاط</label><select id="targetScore"><option value="50">50</option><option value="100" selected>100</option><option value="150">150</option></select></div>
+<div id="status" class="status sr-only">وجّه العصا ثم سدّد.</div><div id="screenReaderAnnouncer" class="sr-only" role="status" aria-live="polite" aria-atomic="true" aria-relevant="additions text"></div>
+<canvas id="board" width="900" height="500" tabindex="0" role="img" aria-describedby="boardHelp" aria-label="طاولة بلياردو تفاعلية. استخدم منزلق الاتجاه والقوة أو أزرار التحكم للتصويب."></canvas><p id="boardHelp" class="sr-only">للتصويب بالسحب، اسحب من قرب الكرة البيضاء إلى الخلف بعكس اتجاه الضربة ثم اترك إصبعك. ويمكن استخدام منزلقَي الاتجاه والقوة ثم زر سدّد. عند توفر الكرة البيضاء باليد يمكن اختيار موضعها باللمس أو منزلقَي X وY.</p>
+<details class="sr-only"><summary>حالة الكرات لقارئ الشاشة</summary><ul id="ballText"></ul></details>
+<div class="controls">
+<label for="angle">الاتجاه</label><input id="angle" type="range" min="0" max="359" value="180">
+<label for="power">القوة</label><input id="power" type="range" min="1" max="100" value="45"><label for="elevation">ارتفاع العصا / القفز</label><input id="elevation" type="range" min="0" max="35" value="0"><span id="elevationValue" class="status">ضربة عادية</span>
+<label for="calledBall">الكرة المعلنة (8-Ball و10-Ball و14.1)</label><select id="calledBall" aria-label="اختر رقم الكرة المعلنة"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option></select><label for="calledPocket">الجيب المعلن</label><select id="calledPocket" aria-label="اختر الجيب المعلن"><option value="0">الجيب العلوي الأيسر</option><option value="1">الجيب العلوي الأوسط</option><option value="2">الجيب العلوي الأيمن</option><option value="3">الجيب السفلي الأيسر</option><option value="4">الجيب السفلي الأوسط</option><option value="5">الجيب السفلي الأيمن</option></select><button id="pushOut" class="secondary" hidden>إعلان Push-out</button><button id="safetyShot" class="secondary" hidden aria-pressed="false">إعلان ضربة أمان</button><button id="shoot">سدّد</button><button class="secondary" id="takePushOut" hidden>ألعب أنا الضربة التالية</button><button class="secondary" id="passPushOut" hidden>أُعيد الدور للاعب السابق</button><button class="secondary" id="rerackBreak" hidden>أعيد ترتيب الكرات وأكسر أنا</button><button class="secondary" id="again">إعادة المباراة</button><button class="secondary" id="fullScreen">ملء الشاشة</button><button class="secondary" id="soundToggle" aria-pressed="false">تشغيل الصوت</button>
+</div>
+<p id="ballInHandHelp" class="status" role="status" aria-live="polite"></p><p class="sr-only">اسحب على الطاولة للتصويب ثم اترك إصبعك. عند توفر الكرة باليد، اختر موضعًا فارغًا لنقلها.</p><div class="controls"><label for="cueX">موضع الكرة البيضاء X</label><input id="cueX" type="range" min="70" max="830" value="260"><label for="cueY">موضع الكرة البيضاء Y</label><input id="cueY" type="range" min="70" max="430" value="250"><button class="secondary" id="placeCue">نقل الكرة البيضاء</button></div>
+</div></section>
+<footer>لعبة بلياردو عربية — إصدار v72 — دعم قارئ الشاشة</footer>
+</main>
+<script>
+// v72: Native mobile screen-reader narration via visually-hidden ARIA live region; no in-game speech/audio narration.
+// v74: faster bot response and lock player aiming input during bot turns.
+// v70: QA correction — legal safety shots reset consecutive-foul counters in 10-Ball and 14.1.
+// v69: explicit call-safety handling for call-shot disciplines; no unrelated feature changes.
+(()=>{
+const $=id=>document.getElementById(id),sections=['home','orientation','modes','colors','roster','game','help'];
+const show=id=>sections.forEach(x=>$(x).classList.toggle('hidden',x!==id));
+const modes={
+ '8ball':{name:'8-Ball',max:4,balls:[1,9,2,10,8,3,11,4,12,5,6,13,14,7,15]},
+ '9ball':{name:'9-Ball',max:4,balls:[1,2,3,4,9,5,6,7,8]},
+ '10ball':{name:'10-Ball',max:4,balls:[1,2,3,4,10,5,6,7,8,9]},
+ 'straight':{name:'14.1 Straight Pool',max:4,balls:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]},
+ 'blackball':{name:'Blackball',max:4,balls:[1,9,2,10,8,3,11,4,12,5,13,6,15,7,14]}
+};
+let mode='8ball',felt='#08734f',orientation='landscape',players=[{name:'اللاعب 1',type:'human'}],activeIds=[],paused=false,helpReturnSection='home',turn=0,balls=[],moving=false,over=false,angle=180,power=45,scores=[0,0],groups=[0,0],ballInHand=false,breakShot=true,botTimer=null,botEpoch=0,animationEpoch=0;
+let shot={first:null,targetAtStart:null,pocketed:[],pocketedAt:[],scratch:false,offTable:[],railAfterContact:false,objectRail:false,objectRails:new Set(),elapsed:0,firstContactAt:null,cueStart:null,shotDir:null};
+let consecutiveFouls=[0,0],blackballFreeShot=false,blackballVisitPending=false,ballInHandHeadString=false,seriousStraightFoul=false,botActing=false,cueElevation=0,safetyShot=false;
+let pushOutAvailable=false,pushOutShot=false,pushOutDecision=false,pushOutShooter=0,pendingDecisionType='pushout';
+let pendingShotNarration='',pendingShotNarrationReady=false;
+// Screen-reader events must be queued: replacing the live region on every frame
+// caused TalkBack/VoiceOver to miss rapid collisions and pocket events.
+let phoneAnnouncementQueue=[],phoneAnnouncementTimer=null,lastPhoneAnnouncement='';
+const colors=['','#f2d13e','#2858bd','#d33b34','#75458c','#ed8c27','#168c53','#7c2926','#111','#f2d13e','#2858bd','#d33b34','#75458c','#ed8c27','#168c53','#7c2926'];
+const pockets=[[48,48],[450,42],[852,48],[48,452],[450,458],[852,452]];
+// Table reference lines measured from the head rail (left): Blackball baulk is 1/5, 14.1 head string is 1/4 of the playing length.
+const HEAD_RAIL_X=61, PLAYING_LENGTH=778, BLACKBALL_BAULK_X=HEAD_RAIL_X+PLAYING_LENGTH/5, STRAIGHT_HEAD_STRING_X=HEAD_RAIL_X+PLAYING_LENGTH/4, BLACKBALL_CENTER_STRING_X=HEAD_RAIL_X+PLAYING_LENGTH/2;
+const BALL_RADIUS=13, CUSHION_HEIGHT=22, CUE_TIP_SPEED=1050, CUE_TIP_RADIUS=2.2; // canvas units; cushion height is measured above the cloth
+const ctx=$('board').getContext('2d');
+const audioData={hit:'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YgUUGjGLo3g2oAJcODZNWlwhkSBN1NTThVoGfMk2jLPVXdycxxaEUPnlgJIxxT0O1yTpXVu2PT6KwACNoQhEFAakgdkayl8TVxGm/c0GjT0Agj1ruKhMSTLQ16HxmlT7hZSCLwb4g1osNkkIojZ9Q2t2n/42FDVKeSnCC0SJELkFEzljmPMRRixAWfRIhapn9t3TvsrqABsjIAAg0+AHehGnYqF6WbTDD2TFUcxHGIuLpUOWkM6qlqylp/N5hAV6HJ3ZUfsK//t0xHuADUjtR2ywacFwEem5h5hwkENGD372oKNkM6aDw7JtCvdYWUlnN/v5dNFhc7IVEbWB0vWYe1ib2962bN9hL9IAEqJgIAAACkpD6ARhIQHE8TdJafqLL6ZJ7Hkygw7AUaDJUDJUk1TBKtNI1VPBJKtOWbjmzKnVVVJnDOAl+pLDUm8+rG2Nas/1+7OFIO1hJ+Ih4azx0TQ7JaToGnhkNHk9atafo/yX0VVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQAAIQQC4FCGIJuPwvaAWwxEpNFKaNOFAZBNVZqscmWWAqhl+qxyP/8jVrLUcjVlBAgaLJQmoc/+XeVxJLHMZTWRX////0E01DlitEyyWmocsVoq//t0xJ2AC9z5S4wwaUGjGqh48w2wWS01LJStERZ9NT/7Rdb6b6WpoqWf2pVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//t0xK8DzSiW9GeYZ0gAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV',pocket:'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Zn9dn0TmmsM3gWMwO5gubOVJECYhNFg9JbhodkkhrcH93EiY+2FMygPd0a8+TUxiB6cRXZq5f2YuN157b+UOQCRpdTKoWaAcMiVHb/9j/+0BuAEQjKgINIrbKWT/+3TEPADNgMMuzDDUwaKTJOGHsPi4zMKEk+MqGytporhQtyiV073p1OCSklJ8gkNgJkQkmoSjrzLtTk9qdCU+SSaYnruc09LS61rVm0rXZ11kxWrQEDrioKuEp5Z3LBVxUqW4dERYqVhrR63b6n+z/IUATAsRqGRomKbsQZ2zhr8HxWmqy5/WlMxYUvphLVG7vA8bwN3aMvJfLPmwtyXimUk6gQQ+TfVUYe1x338h8SGVmzJMhLHThxdScLq4ZssssayywGKCwsa9YoLNf/////FRT80FRQWxVusUTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+3TEVwPNQKDMLCR4QAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU='};
+const audioPools={};
+Object.entries(audioData).forEach(([k,v])=>{audioPools[k]=Array.from({length:k==='pocket'?3:6},()=>{const a=new Audio('data:audio/mpeg;base64,'+v);a.preload='auto';return a;});});
+const audioCursor={hit:0,pocket:0};let lastFxAt=0,audioReady=false;
+function unlockAudio(){audioReady=true;for(const pool of Object.values(audioPools)){for(const a of pool){try{a.muted=true;const p=a.play();if(p&&p.then)p.then(()=>{a.pause();a.currentTime=0;a.muted=false;}).catch(()=>{a.muted=false;});else{a.pause();a.currentTime=0;a.muted=false;}}catch(e){a.muted=false;}}}}
+function playFx(kind,volume=0.7){
+ if(!audioReady)return;const now=performance.now();if(kind==='hit'&&now-lastFxAt<65)return;if(kind==='hit')lastFxAt=now;
+ const pool=audioPools[kind];if(!pool)return;const a=pool[audioCursor[kind]++%pool.length];
+ try{a.pause();a.currentTime=0;a.volume=Math.max(0,Math.min(1,volume));a.playbackRate=kind==='pocket'?0.92:0.88;const p=a.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}
+}
+function playRackFx(){
+ // Layered recorded billiard impacts provide an interim rack cue; this is not a dedicated rack recording.
+ if(!audioReady)return;
+ [0,95,185,285].forEach((delay,i)=>setTimeout(()=>playFx('hit',i===0?0.62:0.38),delay));
+}
+function applyOrientation(){
+ // Keep the layout tied to the real viewport orientation; native lock is attempted from the Start gesture.
+ const wanted=orientation==='auto'?(window.matchMedia('(orientation: landscape)').matches?'landscape':'portrait'):orientation;
+ const actual=window.matchMedia('(orientation: landscape)').matches?'landscape':'portrait';
+ document.documentElement.dataset.playOrientation=actual;
+ const mismatch=wanted!==actual;
+ const hint='لفّ الهاتف إلى الوضع '+(wanted==='landscape'?'الأفقي':'العمودي')+'؛ الطاولة ستملأ عرض الشاشة المتاح من دون إجبار ملء الشاشة.';
+ if(!$('game').classList.contains('hidden')&&mismatch&&$('status').textContent!==hint)say(hint);
+}
+window.addEventListener('orientationchange',applyOrientation,{passive:true});
+window.addEventListener('resize',applyOrientation,{passive:true});
+const current=()=>players[activeIds[turn]],team=()=>turn%2;
+// In doubles, partners alternate individual shots while the team retains its inning.
+function retainTurn(){if(activeIds.length===4)turn=(turn+2)%4;}
+function passTurn(){turn=(turn+1)%activeIds.length;}
+function scheduleBot(delay=180){if(paused)return;if(botTimer!==null)clearTimeout(botTimer);const epoch=botEpoch,expectedTurn=turn;botTimer=setTimeout(()=>{botTimer=null;if(paused||epoch!==botEpoch||turn!==expectedTurn||moving||over||current()?.type!=='bot')return;botShot();},delay);}
+function cancelBot(){botEpoch++;if(botTimer!==null){clearTimeout(botTimer);botTimer=null;}}
+function announceToPhoneScreenReader(message){
+ const live=$('screenReaderAnnouncer');if(!live)return;
+ const spoken=String(message||'').trim();if(!spoken)return;
+ // Keep events in order instead of cancelling the previous live-region update.
+ // This is especially important when several balls collide or enter pockets quickly.
+ if(spoken===lastPhoneAnnouncement&&phoneAnnouncementQueue.length===0)return;
+ lastPhoneAnnouncement=spoken;
+ phoneAnnouncementQueue.push(spoken);
+ // Bound memory and prevent a long physics sequence from creating an endless backlog.
+ if(phoneAnnouncementQueue.length>48)phoneAnnouncementQueue.splice(0,phoneAnnouncementQueue.length-48);
+ if(phoneAnnouncementTimer===null)pumpPhoneAnnouncements();
+}
+function pumpPhoneAnnouncements(){
+ const live=$('screenReaderAnnouncer');
+ if(!live){phoneAnnouncementQueue.length=0;phoneAnnouncementTimer=null;return;}
+ if(!phoneAnnouncementQueue.length){phoneAnnouncementTimer=null;return;}
+ const spoken=phoneAnnouncementQueue.shift();
+ live.textContent='';
+ phoneAnnouncementTimer=setTimeout(()=>{
+  live.textContent=spoken;
+  // Give the phone's own screen reader time to speak the current event before
+  // replacing it with the next event. No speech synthesis or game audio is used.
+  const readingTime=Math.min(3000,Math.max(1000,spoken.length*30));
+  phoneAnnouncementTimer=setTimeout(()=>{
+   live.textContent='';
+   phoneAnnouncementTimer=setTimeout(pumpPhoneAnnouncements,120);
+  },readingTime);
+ },80);
+}
+function clearPhoneAnnouncements(){
+ phoneAnnouncementQueue.length=0;lastPhoneAnnouncement='';
+ if(phoneAnnouncementTimer!==null)clearTimeout(phoneAnnouncementTimer);
+ phoneAnnouncementTimer=null;
+ const live=$('screenReaderAnnouncer');if(live)live.textContent='';
+}
+function say(t){
+ let message=String(t||'');
+ if(pendingShotNarrationReady&&pendingShotNarration){message+=' '+pendingShotNarration;pendingShotNarrationReady=false;pendingShotNarration='';}
+ $('status').textContent=message;$('status').setAttribute('aria-label',message);
+ announceToPhoneScreenReader(message);info();
+}
+function directionName(degrees){
+ const d=((degrees%360)+360)%360;
+ if(d<22.5||d>=337.5)return 'إلى اليمين';
+ if(d<67.5)return 'إلى أسفل اليمين';
+ if(d<112.5)return 'إلى الأسفل';
+ if(d<157.5)return 'إلى أسفل اليسار';
+ if(d<202.5)return 'إلى اليسار';
+ if(d<247.5)return 'إلى أعلى اليسار';
+ if(d<292.5)return 'إلى الأعلى';
+ return 'إلى أعلى اليمين';
+}
+function buildShotNarration(){
+ const parts=[];
+ const shooter=current()?.name||'اللاعب';
+ parts.push('تفاصيل الضربة من '+shooter+'.');
+ if(shot.targetAtStart!==null&&shot.targetAtStart!==undefined)parts.push('الهدف القانوني للضربة كان الكرة رقم '+shot.targetAtStart+'.');
+ if(shot.first!==null&&shot.first!==undefined)parts.push('أول كرة اصطدمت بها البيضاء هي الكرة رقم '+shot.first+'.');
+ else parts.push('لم تسجل اللعبة اصطدامًا أولًا مع كرة هدف.');
+ if(shot.pocketedAt?.length){
+  const pocketNames=['الجيب العلوي الأيسر','الجيب العلوي الأوسط','الجيب العلوي الأيمن','الجيب السفلي الأيسر','الجيب السفلي الأوسط','الجيب السفلي الأيمن'];
+  parts.push('دخلت الكرات '+shot.pocketedAt.map(x=>'رقم '+x.n+' في '+(pocketNames[x.pocket]||'أحد الجيوب')).join('، ')+'.');
+ }else parts.push('لم تدخل أي كرة هدف إلى الجيب.');
+ if(shot.scratch)parts.push('دخلت الكرة البيضاء إلى الجيب أو خرجت من الطاولة.');
+ if(shot.offTable?.length)parts.push('خرجت الكرات '+shot.offTable.join('، ')+' خارج الطاولة.');
+ if(shot.railAfterContact||shot.cueRail||shot.objectRail)parts.push('وصلت كرة واحدة على الأقل إلى الحاجز بعد التصادم.');
+ else parts.push('لم تصل أي كرة إلى الحاجز بعد التصادم.');
+ const starts=shot.startPositions||[];
+ const moved=starts.map(start=>{const now=balls.find(b=>b.n===start.n&&b.alive);if(!now)return null;const distance=Math.hypot(now.x-start.x,now.y-start.y);if(distance<24)return null;const horizontal=now.x<310?'اليسار':now.x<590?'الوسط':'اليمين';const vertical=now.y<180?'الجزء العلوي':now.y<320?'منتصف الطاولة':'الجزء السفلي';return {n:start.n,label:(start.n===0?'البيضاء':'الكرة رقم '+start.n)+' استقرت في '+vertical+' جهة '+horizontal,distance};}).filter(Boolean).sort((a,b)=>b.distance-a.distance);
+ if(moved.length)parts.push('أماكن استقرار الكرات التي تحركت: '+moved.slice(0,7).map(x=>x.label).join('، ')+(moved.length>7?'، وتحركت كرات أخرى أيضًا.':'.'));
+ if(shot.doubleHit)parts.push('رُصد احتمال ضربة مزدوجة أو دفع بالعصا.');
+ if(shot.touchingBallDirectionFoul)parts.push('رُصدت مخالفة توجيه البيضاء نحو كرة ملاصقة.');
+ return parts.join(' ');
+}
+function info(){
+ const hud=$('matchHud');
+ if(hud){
+  hud.replaceChildren();
+  const roster=activeIds.length?activeIds:[0,1];
+  roster.forEach((pid,seat)=>{
+   const pl=players[pid]||{name:'اللاعب '+(seat+1),type:'human'};
+   const card=document.createElement('div');card.className='match-player'+(seat===turn?' active':'');
+   const avatar=document.createElement('div');avatar.className='match-avatar';avatar.textContent=(pl.name||'؟').trim().slice(0,1)||'؟';
+   const meta=document.createElement('div');meta.className='match-meta';
+   const name=document.createElement('div');name.className='match-name';name.textContent=pl.name||('اللاعب '+(seat+1));
+   const sub=document.createElement('div');sub.className='match-sub';const side=seat%2;
+   sub.textContent=(pl.type==='bot'?'🤖 مساعد':'لاعب')+(activeIds.length===4?' · '+(side===0?'الفريق 1':'الفريق 2'):'');
+   const dots=document.createElement('div');dots.className='match-balls';const group=groups[side]||0;
+   balls.filter(b=>b.n>0&&b.alive&&(group===0||((b.n<=7?1:2)===group))).slice(0,15).forEach(b=>{const dot=document.createElement('i');dot.className='match-dot';dot.style.background=mode==='blackball'?(b.n===8?'#111':(b.n<=7?'#c52e32':'#e5c52f')):(b.n===8?'#111':(b.n<=7?'#e6bd42':'#e9e9e9'));dots.append(dot);});
+   meta.append(name,sub,dots);card.append(avatar,meta);if(seat===turn){const mark=document.createElement('span');mark.className='turn-mark';mark.textContent='دورك';card.append(mark);}hud.append(card);
+  });
+ }
+ $('turn').textContent='الدور: '+(current()?.name||'—')+(current()?.type==='bot'?' 🤖':'')+(activeIds.length===4?' · '+(team()===0?'الفريق الأول':'الفريق الثاني'):'');$('modeLabel').textContent='النمط: '+modes[mode].name;
+ $('count').textContent='الكرات: '+balls.filter(b=>b.n&&b.alive).length;
+  $('board').setAttribute('aria-label','طاولة بلياردو. '+(current()?.name||'')+'. '+modes[mode].name+'. '+balls.filter(b=>b.n&&b.alive).length+' كرة هدف على الطاولة. '+(moving?'الكرات تتحرك.':'يمكنك التصويب باستخدام المنزلقات أو السحب.'));
+ $('scores').textContent=mode==='straight'?'النقاط: '+scores.join(' — '):'';
+ $('ballText').innerHTML=balls.map(b=>'<li>الكرة '+(b.n===0?'البيضاء':b.n)+'، '+(b.alive?'على الطاولة':'في الجيب')+'</li>').join('');
+ $('targetScoreLabel').classList.toggle('hidden',mode!=='straight');$('targetScore').classList.toggle('hidden',mode!=='straight');$('calledBall').classList.toggle('hidden',!(mode==='8ball'||mode==='10ball'||mode==='straight'));
+ const botTurn=current()?.type==='bot';$('safetyShot').hidden=!( !botTurn && !breakShot && !moving && !over && !pushOutDecision && ['8ball','10ball','straight'].includes(mode));$('safetyShot').setAttribute('aria-pressed',String(safetyShot));$('safetyShot').textContent=safetyShot?'ضربة أمان مُعلنة — إلغاء':'إعلان ضربة أمان';$('pushOut').hidden=!(pushOutAvailable&&!pushOutDecision&&!botTurn);$('pushOut').setAttribute('aria-pressed',String(pushOutShot));$('pushOut').textContent=pushOutShot?'Push-out مُعلن — ألغِ الإعلان':'إعلان Push-out';$('takePushOut').hidden=!pushOutDecision||botTurn;$('passPushOut').hidden=!pushOutDecision||botTurn;$('rerackBreak').hidden=!(pushOutDecision&&pendingDecisionType==='eightBallBreak'&&!botTurn);$('takePushOut').textContent=['wrongPocket','threeBallBreak','straightBreak','eightBallBreak','eightBallFoulBreak','eightBallLegal8Break'].includes(pendingDecisionType)?(pendingDecisionType==='eightBallLegal8Break'?'أقبل الوضع بعد إعادة السوداء إلى مكانها':'أقبل وضع الطاولة'):pendingDecisionType==='eightBallScratchBreak'?'أقبل الوضع والبيضاء باليد':'ألعب أنا الضربة التالية';$('passPushOut').textContent=pendingDecisionType==='wrongPocket'?'أُعيد الدور للفريق السابق':pendingDecisionType==='threeBallBreak'?'أعيد الضربة للكاسر':pendingDecisionType==='straightBreak'?'أطلب إعادة ضربة البداية':pendingDecisionType==='eightBallBreak'?'أطلب من الكاسر إعادة الكسر':pendingDecisionType==='eightBallLegal8Break'?'أعيد ترتيب الكرات وأكسر من جديد':pendingDecisionType==='eightBallFoulBreak'?'آخذ البيضاء باليد خلف خط البداية':pendingDecisionType==='eightBallScratchBreak'?'أعيد ترتيب الكرات وأكسر':'أُعيد الدور للاعب السابق';$('calledPocket').classList.toggle('hidden',!(mode==='10ball'||mode==='straight'||mode==='8ball'));const freePlacement=mode==='blackball'&&blackballFreeShot;$('cueX').parentElement.classList.toggle('hidden',!ballInHand&&!freePlacement);$('ballInHandHelp').textContent=(freePlacement?'ضربة حرة: يمكنك اللعب من مكان البيضاء، أو تحديد موضع جديد لها داخل منطقة البداية بالمنزلقين ثم الضغط على نقل الكرة البيضاء. ':'')+(ballInHand?'الكرة البيضاء باليد: '+(ballInHandHeadString?'ضعها خلف خط البداية فقط. ':'')+'اختر مكانًا فارغًا أو استخدم منزلقَي X وY ثم اضغط نقل الكرة البيضاء.':'');
+}
+function rack(){
+ const ns=modes[mode].balls.slice(),coords=[];
+ if(mode==='9ball'){
+  const rows=[1,2,3,2,1];rows.forEach((count,r)=>{for(let j=0;j<count;j++)coords.push([610+r*26,250+(j-(count-1)/2)*29]);});
+ }else if(mode==='10ball'){
+  for(let r=0;r<4;r++)for(let j=0;j<=r;j++)coords.push([615+r*27,250+(j-r/2)*29]);
+ }else{
+  for(let r=0;r<5;r++)for(let j=0;j<=r;j++)coords.push([610+r*25,250+(j-r/2)*29]);
+ }
+ // Build tournament-style racks: 9 and 10 in the centre; 8 in the centre
+ // with opposite groups in the two rear corners for 8-ball/Blackball.
+ let arranged=ns.slice();
+ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+ if(mode==='9ball'){
+  arranged=shuffle(ns.filter(n=>n!==1&&n!==9));
+  arranged.splice(0,0,1);arranged.splice(4,0,9);
+ }else if(mode==='10ball'){
+  arranged=shuffle(ns.filter(n=>n!==1&&n!==10));
+  arranged.splice(0,0,1);arranged.splice(4,0,10);
+ }else if(mode==='8ball'){
+  const groupA=[1,2,3,4,5,6,7],groupB=[9,10,11,12,13,14,15];
+  const a=groupA[Math.floor(Math.random()*groupA.length)],b=groupB[Math.floor(Math.random()*groupB.length)];
+  const rest=shuffle(ns.filter(n=>n!==8&&n!==a&&n!==b));
+  arranged=Array(15);arranged[4]=8;arranged[10]=a;arranged[14]=b;
+  let k=0;for(let i=0;i<15;i++)if(arranged[i]===undefined)arranged[i]=rest[k++];
+ }else if(mode==='blackball'){
+  // WPA Blackball uses a prescribed colour pattern, not a random rack.
+  // The black ball occupies the Foot Spot in the centre of the triangle.
+  // Rows are rotated 90 degrees to match this table's left-to-right rack.
+  const reds=shuffle(ns.filter(n=>n>=1&&n<=7)),yellows=shuffle(ns.filter(n=>n>=9&&n<=15));
+  let ri=0,yi=0;
+  arranged=['Y','R','Y','Y','B','R','R','Y','R','Y','Y','R','R','Y','R']
+   .map(c=>c==='B'?8:c==='R'?reds[ri++]:yellows[yi++]);
+ }else arranged=shuffle(arranged);
+ balls=[{n:0,x:205,y:250,vx:0,vy:0,alive:true}];
+ arranged.forEach((n,i)=>balls.push({n,x:coords[i][0],y:coords[i][1],vx:0,vy:0,alive:true}));
+}
+function reset(){
+ clearPhoneAnnouncements();
+ paused=false;$('gameOptionsSummary').textContent='إيقاف اللعبة';$('pauseStatus').textContent='';cancelBot();animationEpoch++;
+ drag=false;start=last=null;
+ shot={freeShot:false,first:null,targetAtStart:null,pocketed:[],pocketedAt:[],scratch:false,offTable:[],railAfterContact:false,objectRail:false,objectRails:new Set(),cueRail:false,centerCross:new Set(),headCross:new Set()};
+ rack();turn=0;scores=[0,0];groups=[0,0];consecutiveFouls=[0,0];blackballFreeShot=false;blackballVisitPending=false;ballInHandHeadString=false;seriousStraightFoul=false;safetyShot=false;pushOutAvailable=false;pushOutShot=false;pushOutDecision=false;pushOutShooter=0;pendingDecisionType='pushout';moving=false;over=false;ballInHand=false;breakShot=true;angle=0;power=100;
+ $('angle').value=0;$('power').value=100;cueElevation=0;$('elevation').value=0;$('elevationValue').textContent='ضربة عادية';$('cueX').value=260;$('cueY').value=250;draw();
+ say('بدأت المباراة. '+players[activeIds[0]].name+' يبدأ.');
+}
+function draw(){
+ ctx.clearRect(0,0,900,500);const wood=ctx.createLinearGradient(0,0,0,500);wood.addColorStop(0,'#87532e');wood.addColorStop(.45,'#4a2817');wood.addColorStop(1,'#28160f');ctx.fillStyle=wood;ctx.beginPath();ctx.roundRect(8,8,884,484,25);ctx.fill();
+ const cloth=ctx.createRadialGradient(450,240,35,450,250,520);cloth.addColorStop(0,felt);cloth.addColorStop(1,'#062d28');ctx.fillStyle=cloth;ctx.beginPath();ctx.roundRect(30,30,840,440,18);ctx.fill();ctx.strokeStyle='#c4e3d4';ctx.lineWidth=2;ctx.strokeRect(48,48,804,404);
+ pockets.forEach(([x,y])=>{ctx.save();ctx.shadowColor='rgba(0,0,0,.65)';ctx.shadowBlur=8;ctx.beginPath();ctx.arc(x,y,24,0,Math.PI*2);ctx.fillStyle='#050908';ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#b48758';ctx.lineWidth=4;ctx.stroke();ctx.restore();});
+ balls.filter(b=>b.alive).forEach(b=>{
+  const bz=Math.max(0,b.z||0),drawY=b.y-bz;
+  if(bz>0.5){ctx.save();ctx.globalAlpha=Math.max(.12,.34-bz/50);ctx.beginPath();ctx.ellipse(b.x,b.y,13,5,0,0,Math.PI*2);ctx.fillStyle='#061b16';ctx.fill();ctx.restore();}
+  ctx.save();ctx.shadowColor='rgba(0,0,0,.48)';ctx.shadowBlur=5;ctx.shadowOffsetX=2;ctx.shadowOffsetY=3;ctx.beginPath();ctx.arc(b.x,drawY,13,0,Math.PI*2);
+  const base=b.n?(mode==='blackball'?(b.n===8?'#151515':(b.n<=7?'#c52e32':'#e5c52f')):(colors[b.n]||'#ddd')):'#f5f3e9';
+  const ballGrad=ctx.createRadialGradient(b.x-5,drawY-6,1,b.x+1,drawY+1,15);ballGrad.addColorStop(0,'#ffffff');ballGrad.addColorStop(.28,base);ballGrad.addColorStop(1,'#242424');ctx.fillStyle=ballGrad;ctx.fill();ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;
+  if(b.n){ctx.save();ctx.translate(b.x,drawY);ctx.rotate(b.roll||0);ctx.beginPath();ctx.arc(0,0,12,0,Math.PI*2);ctx.clip();if(mode!=='blackball'&&b.n>=9){ctx.fillStyle='#f5f3e9';ctx.fillRect(-13,-6,26,12);}ctx.restore();
+   ctx.beginPath();ctx.arc(b.x,drawY,6.5,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.fillStyle='#111';ctx.font='bold 8px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(b.n,b.x,drawY);}
+  ctx.restore();
+ });
+ let q=balls[0];if(q?.alive&&moving&&shot.stroke?.active){
+  const st=shot.stroke,ux=shot.shotDir.x,uy=shot.shotDir.y,tx=st.tipX,ty=st.tipY;
+  ctx.save();ctx.lineCap='round';ctx.beginPath();ctx.moveTo(tx-ux*125,ty-uy*125);ctx.lineTo(tx,ty);ctx.strokeStyle='#9b6338';ctx.lineWidth=7;ctx.stroke();ctx.beginPath();ctx.moveTo(tx-ux*125,ty-uy*125);ctx.lineTo(tx,ty);ctx.strokeStyle='#e7c89b';ctx.lineWidth=2;ctx.stroke();ctx.beginPath();ctx.arc(tx,ty,st.tipRadius,0,Math.PI*2);ctx.fillStyle='#d9d4c4';ctx.fill();ctx.restore();
+ }
+ if(q?.alive&&!moving&&!over&&!ballInHand){
+  const a=angle*Math.PI/180,ux=Math.cos(a),uy=Math.sin(a);let hit=null,hitT=Infinity;
+  for(const b of balls){if(!b.alive||b.n===0)continue;const dx=b.x-q.x,dy=b.y-q.y,t=dx*ux+dy*uy;if(t<=0)continue;const perp=Math.abs(dx*uy-dy*ux);if(perp<26){const along=Math.sqrt(Math.max(0,26*26-perp*perp)),entry=t-along;if(entry>0&&entry<hitT){hitT=entry;hit=b;}}}
+  const rayEnd=hit?hitT:250;ctx.save();ctx.setLineDash([7,7]);ctx.beginPath();ctx.moveTo(q.x+ux*15,q.y+uy*15);ctx.lineTo(q.x+ux*rayEnd,q.y+uy*rayEnd);ctx.strokeStyle='rgba(255,255,255,.82)';ctx.lineWidth=1.7;ctx.stroke();ctx.setLineDash([]);
+  if(hit){
+   const hx=q.x+ux*hitT,hy=q.y+uy*hitT;ctx.beginPath();ctx.arc(hx,hy,5,0,Math.PI*2);ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1.5;ctx.stroke();
+   // Predict the object-ball guide along the actual collision direction,
+   // not toward the geometrically nearest pocket (which may be behind it).
+   let bestPocket=null,bestAlong=Infinity,bestOffset=Infinity;
+   for(const pocket of pockets){
+    const dx=pocket[0]-hit.x,dy=pocket[1]-hit.y,along=dx*ux+dy*uy,offset=Math.abs(dx*uy-dy*ux);
+    if(along>0&&offset<34&&along<bestAlong){bestPocket=pocket;bestAlong=along;bestOffset=offset;}
+   }
+   const guideLength=bestPocket?Math.max(0,bestAlong-25):170;
+   ctx.beginPath();ctx.moveTo(hit.x+ux*15,hit.y+uy*15);ctx.lineTo(hit.x+ux*Math.min(guideLength,220),hit.y+uy*Math.min(guideLength,220));
+   ctx.strokeStyle=bestPocket?'rgba(255,232,160,.9)':'rgba(255,232,160,.48)';ctx.lineWidth=1.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([]);
+  }
+  const pull=18+power*.42,sx=q.x-ux*(30+pull),sy=q.y-uy*(30+pull),ex=q.x-ux*(170+pull),ey=q.y-uy*(170+pull);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(ex,ey);ctx.strokeStyle='#8b572f';ctx.lineWidth=8;ctx.stroke();ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(ex,ey);ctx.strokeStyle='#e9c99a';ctx.lineWidth=2.5;ctx.stroke();ctx.restore();}
+}
+function legalBreakFor(gameMode, shotState, calledBall=0, calledPocket=0){
+ const calledMade=(shotState.pocketedAt||[]).some(x=>x.n===calledBall&&x.pocket===calledPocket);
+ if(gameMode==='blackball')return shotState.pocketed.length>0||shotState.centerCross.size>=2;
+ // WPA break counts: pocketed balls count toward the required ball total; jumped balls remain a foul and do not count as rail contacts.
+ const objectRailCount=new Set([...(shotState.objectRails||[]),...(shotState.pocketed||[])]).size;
+ if(gameMode==='straight'){
+  // WPA 14.1 opening break: unless the called ball is pocketed in the
+  // called pocket, the cue-ball AND at least two distinct object-balls
+  // must reach a cushion. WPA definition 2.7 also counts a pocketed object-ball
+  // as driven to a rail, so include both cushion contacts and pocketed balls.
+  const objectBallsDriven=new Set([...(shotState.objectRails||[]),...(shotState.pocketed||[])]);
+  return !shotState.scratch&&!(shotState.offTable||[]).length&&(calledMade||((shotState.cueRail===true)&&objectBallsDriven.size>=2));
+ }
+ if(gameMode==='9ball'){
+  const threeBallCount=new Set([...(shotState.pocketed||[]),...(shotState.headCross||new Set())]).size;
+  return threeBallCount>=3&&(shotState.pocketed.length>0||objectRailCount>=4);
+ }
+ if(gameMode==='10ball')return shotState.pocketed.length>0||objectRailCount>=4;
+ return shotState.pocketed.length>0||objectRailCount>=4;
+}
+function liveObjects(){return balls.filter(b=>b.alive&&b.n!==0);}
+function ownGroupBall(b,side=team()){
+ if(!b||b.n===8||groups[side]===0)return false;
+ return (b.n<8?1:2)===groups[side];
+}
+function remainingGroup(side=team()){
+ return liveObjects().some(b=>b.n!==8&&ownGroupBall(b,side));
+}
+function legalTarget(){
+ const live=liveObjects();
+ if(mode==='9ball'||mode==='10ball')return live.length?Math.min(...live.map(b=>b.n)):null;
+ if(mode==='8ball'||mode==='blackball'){
+  if(groups[team()]===0)return null;
+  return remainingGroup(team())?live.find(b=>ownGroupBall(b))?.n:8;
+ }
+ return null;
+}
+function spotBall(n){
+ const b=balls.find(x=>x.n===n);if(!b)return;
+ b.alive=true;b.vx=b.vy=0;b.z=b.vz=0;
+ // WPA spotting: use the Foot Spot first, then the Long String toward
+ // the Foot Rail. If that line is blocked, search above the Foot Spot.
+ const candidates=[[610,250]];
+ // Spot along the long string toward the foot rail only; do not search
+ // backwards toward the head rail as that reverses the WPA spotting order.
+ for(let x=623;x<=826;x+=13)candidates.push([x,250]);
+ // On a simplified digital table the exact line can be fully blocked;
+ // only then search nearby legal positions, preferring the closest ones.
+ const clear=(x,y)=>!balls.some(z=>z!==b&&z.alive&&Math.hypot(z.x-x,z.y-y)<27)
+  &&!pockets.some(([px,py])=>Math.hypot(px-x,py-y)<38);
+ for(const [x,y] of candidates){if(clear(x,y)){b.x=x;b.y=y;return;}}
+ const nearby=[];
+ for(let r=1;r<=12;r++)for(let j=-r;j<=r;j++){
+  nearby.push([610+r*13,250+j*13],[610-r*13,250+j*13]);
+ }
+ for(const [x,y] of nearby){if(x>=74&&x<=826&&y>=74&&y<=426&&clear(x,y)){b.x=x;b.y=y;return;}}
+ // Last resort: scan the whole playable surface instead of overlapping a ball.
+ for(let x=90;x<=810;x+=25)for(let y=90;y<=410;y+=25)candidates.push([x,y]);
+ for(const [x,y] of candidates){if(x>=74&&x<=826&&y>=74&&y<=426&&clear(x,y)){b.x=x;b.y=y;return;}}
+ // Dense-table fallback: choose the point with the greatest clearance.
+ let best=[610,250],bestGap=-1;
+ for(let x=85;x<=815;x+=13)for(let y=85;y<=415;y+=13){
+  if(pockets.some(([px,py])=>Math.hypot(px-x,py-y)<30))continue;
+  const gap=Math.min(...balls.filter(z=>z!==b&&z.alive).map(z=>Math.hypot(z.x-x,z.y-y)),Infinity);
+  if(gap>bestGap){bestGap=gap;best=[x,y];}
+ }
+ [b.x,b.y]=best;
+}
+function setBallInHand(restrictToHeadString=false){
+ ballInHand=true;ballInHandHeadString=!!restrictToHeadString;
+ const q=balls[0];if(q){q.alive=true;q.vx=0;q.vy=0;q.z=q.vz=0;}
+}
+function foul(reason,wasBreak=false){
+ // Keep the called-ball result local to this function. Previously the
+ // Straight Pool foul branch referenced an out-of-scope `calledMade`,
+ // throwing a ReferenceError precisely when a foul was processed.
+ const called=+$('calledBall').value,calledPocket=+$('calledPocket').value;
+ const calledMade=(shot.pocketedAt||[]).some(x=>x.n===called&&x.pocket===calledPocket);
+ if(mode==='straight'){
+  shot.pocketed.forEach(n=>spotBall(n));
+  if(wasBreak&&shot.breakingFoul){
+   scores[team()]-=2;
+   say('فاول في ضربة البداية: خُصمت نقطتان. '+reason);
+  }else{
+   // A standard foul on an otherwise legal opening break costs one point;
+   // only a failure to meet the opening-break requirement costs two.
+   consecutiveFouls[team()]++;
+   if(consecutiveFouls[team()]>=3){
+    // WPA 14.1: subtract the ordinary one point, then the additional fifteen-point penalty.
+    scores[team()]-=16;
+    consecutiveFouls[team()]=0;
+    seriousStraightFoul=true;
+    say('فاول ثالث متتالٍ: خُصمت 15 نقطة بالمجموع، وستُعاد الكرات الخمس عشرة ويبدأ اللاعب المخطئ من جديد. '+reason);
+   }else{
+    scores[team()]--;
+    say('فاول: '+reason+' خُصمت نقطة واحدة.');
+   }
+  }
+  // In 14.1, ordinary fouls do not award ball-in-hand; a scratch does.
+  // In 14.1, only a scratch gives cue-ball-in-hand; a breaking foul
+  // instead carries its separate two-point penalty and possible re-break choice.
+  if(shot.scratch)setBallInHand(true);else ballInHand=false;
+ }else if(mode==='blackball'){
+  blackballVisitPending=false;
+  say('فاول: '+reason);
+  // Blackball gives one free shot; a scratch additionally requires cue-ball placement in the baulk.
+  if(shot.scratch)setBallInHand();else ballInHand=false;
+ }else {
+  // WPA 8-ball, 9-ball and 10-ball award ball-in-hand after any standard foul.
+  say('فاول: '+reason);
+  // WPA 8-ball: when the only issue is an illegal break (no pocket and
+  // fewer than four object-balls to rails), the incoming player may accept
+  // the table in position. A simultaneous scratch or jumped object-ball is
+  // still a standard breaking foul and keeps the behind-head-string option.
+  const acceptIllegalBreakInPosition=mode==='8ball'&&wasBreak&&shot.breakingFoul&&!shot.scratch&&!(shot.offTable?.length);
+  if(acceptIllegalBreakInPosition){ballInHand=false;ballInHandHeadString=false;}
+  else setBallInHand(mode==='8ball'&&wasBreak);
+ }
+ if(mode==='blackball')say('فاول: '+reason+(shot.scratch?' الكرة البيضاء باليد داخل منطقة البداية.':' للاعب التالي ضربة حرة واحدة؛ يمكنه اللعب من مكان البيضاء أو وضعها داخل منطقة البداية.'));
+ draw();
+}
+function finishTurnAfterFoul(reason,wasBreak){
+ const foulShooter=turn;
+ // A jumped object ball must be handled according to the spotting rule of its discipline.
+ if(shot.offTable?.length){
+  if(mode==='8ball'&&!wasBreak&&shot.offTable.includes(8)){
+   over=true;breakShot=false;pushOutShot=false;pushOutAvailable=false;
+   say('خسارة: خرجت الكرة السوداء خارج الطاولة. '+reason);draw();return;
+  }
+  // Spot only the balls that the rules for this discipline require to be returned.
+  // 8-ball: only the black on the break; 9/10-ball: only the 9/10; 14.1 and Blackball: all jumped object-balls.
+  // Blackball spotting order: black first, then the incoming player's group,
+  // then the remaining balls (WPA 8.11). Other disciplines retain their own rules.
+  const jumped=shot.offTable.slice();
+  if(mode==='blackball'){
+   const incomingTeam=1-team(),incomingGroup=groups[incomingTeam];
+   const priority=n=>n===8?0:(incomingGroup!==0&&((n<8?1:2)===incomingGroup)?1:2);
+   jumped.sort((a,b)=>priority(a)-priority(b));
+  }
+  jumped.forEach(n=>{
+   const shouldSpot=mode==='straight'||mode==='blackball'||(mode==='9ball'&&n===9)||(mode==='10ball'&&n===10)||(mode==='8ball'&&wasBreak&&n===8);
+   if(shouldSpot)spotBall(n);
+  });
+ }
+ pushOutShot=false;pushOutAvailable=false;
+ if(mode==='9ball'||mode==='10ball'){consecutiveFouls[team()]++;if(consecutiveFouls[team()]>=3){over=true;breakShot=false;say('خسارة المباراة: ارتُكبت ثلاثة أخطاء متتالية وفق قواعد WPA. '+reason);draw();return;}}
+ breakShot=false;if(wasBreak){power=45;$('power').value=45;}
+ if(mode==='9ball'&&shot.pocketed.includes(9))spotBall(9);
+ if(mode==='10ball'&&shot.pocketed.includes(10))spotBall(10);
+ if((mode==='8ball'||mode==='blackball')&&shot.pocketed.includes(8)){
+  if(wasBreak)spotBall(8);else {over=true;say('خسارة: دخلت الكرة السوداء أثناء فاول. '+reason);draw();return;}
+ }
+ foul(reason,wasBreak);
+ passTurn();
+ if(mode==='blackball')blackballFreeShot=true;
+ // WPA 8-ball: after an illegal break without a scratch or jumped object ball,
+ // the incoming player may accept the layout, re-rack and break, or require
+ // the original breaker to re-rack and break again. This is a choice, not BIH.
+ if(mode==='8ball'&&wasBreak&&shot.breakingFoul&&!shot.scratch&&!(shot.offTable?.length)){
+  pushOutDecision=true;pushOutShooter=foulShooter;pendingDecisionType='eightBallBreak';
+  draw();say('كسر 8-Ball غير قانوني. اختر: قبول وضع الطاولة، أو إعادة ترتيبها والكسر بنفسك، أو مطالبة الكاسر بإعادة الكسر.');
+  if(current()?.type==='bot'){scheduleBot(180)};return;
+ }
+ // WPA 8-ball break fouls other than the special illegal-break case:
+ // accept the layout, take cue-ball-in-hand above the Head String, or
+ // when the 8 was pocketed on the foul break, re-rack and break again.
+ if(mode==='8ball'&&wasBreak){
+  pushOutDecision=true;pushOutShooter=foulShooter;
+  pendingDecisionType=shot.pocketed.includes(8)?'eightBallScratchBreak':'eightBallFoulBreak';
+  draw();say(shot.pocketed.includes(8)?'دخلت السوداء في كسر مصحوب بفاول. اختر اللعب مع البيضاء باليد أو إعادة ترتيب الكرات والكسر من جديد.':'فاول في كسر 8-Ball. اختر قبول الوضع الحالي أو أخذ البيضاء باليد خلف خط البداية.');
+  if(current()?.type==='bot'){scheduleBot(180)};return;
+ }
+ if(mode==='straight'&&wasBreak&&shot.breakingFoul){
+  pushOutDecision=true;pushOutShooter=foulShooter;pendingDecisionType='straightBreak';
+  draw();say('فاول في ضربة بداية 14.1: اختر قبول وضع الطاولة أو مطالبة الكاسر بإعادة ضربة البداية.');
+  if(current()?.type==='bot'){scheduleBot(180)};
+  return;
+ }
+ if(mode==='straight'&&seriousStraightFoul){seriousStraightFoul=false;rack();balls[0].x=205;balls[0].y=250;turn=foulShooter;breakShot=true;power=100;$('power').value=100;ballInHand=false;draw();say('إعادة كاملة بعد الفاول الثالث: اللاعب المخطئ يعيد ضربة البداية.');if(current()?.type==='bot'){scheduleBot(180)};return;}
+ info();
+ if(current()?.type==='bot'){scheduleBot(180)};
+}
+function endShot(){
+ moving=false;
+ pendingShotNarration=buildShotNarration();pendingShotNarrationReady=true;
+ const wasBreak=breakShot;
+ let foulReason='';
+ const first=shot.first;
+ if(shot.scratch)foulReason='دخلت الكرة البيضاء في الجيب أو خرجت من الطاولة.';
+ else if(shot.offTable?.length)foulReason='خرجت كرة هدف خارج حدود الطاولة: '+shot.offTable.join('، ')+'.';
+ else if(mode==='blackball'&&shot.blackballJumpFoul)foulReason='فاول بلاك بول: قفزت الكرة البيضاء فوق كرة هدف.';
+ else if(shot.touchingBallDirectionFoul)foulReason='فاول بلاك بول: لا يجوز توجيه البيضاء نحو كرة ملاصقة.';
+ else if(shot.doubleHit)foulReason='فاول: ضربة مزدوجة/دفع محتمل عند تسديد البيضاء وهي قريبة من كرة هدف.';
+ else if(first===null&&!shot.pushOut)foulReason='لم تلمس الكرة البيضاء أي كرة هدف.';
+ // The current drag-to-shoot control creates one impulse, not a continuous cue-tip stroke.
+ // Double-hit and push-shot adjudication is therefore unsupported; avoid a phantom foul check.
+
+ else {
+  if(!shot.pushOut&&(mode==='9ball'||mode==='10ball')&&first!==shot.targetAtStart)foulReason='لم تُلمس أقل كرة رقمًا أولًا.';
+  // WPA 14.1 is call-shot, not called-ball-first: combinations and caroms
+  // are legal when the called ball reaches the called pocket.
+  if(mode==='8ball'||mode==='blackball'){
+   const target=shot.targetAtStart;
+   const firstBall=balls.find(b=>b.n===first);
+   const isOwnFirst=firstBall&&ownGroupBall(firstBall,team());
+   const legalFirst=mode==='blackball'&&shot.freeShot
+    ? first!==8
+    : (groups[team()]===0 ? first!==8 : (isOwnFirst || (target===8&&first===8)));
+   if(!wasBreak&&!legalFirst)foulReason='لمست كرة غير قانونية أولًا؛ يجب إصابة كرة من مجموعتك، أو السوداء بعد إنهاء مجموعتك.';
+  }
+  if(mode==='blackball'&&!wasBreak&&!shot.freeShot&&groups[team()]!==0){
+   const pottedOwn=shot.pocketed.some(n=>n!==8&&ownGroupBall({n},team()));
+   const pottedOpponent=shot.pocketed.some(n=>n!==8&&!ownGroupBall({n},team()));
+   if(pottedOpponent&&!pottedOwn)foulReason='فاول: دخلت كرة من مجموعة الخصم دون إدخال كرة من مجموعتك.';
+  }
+  if(!shot.pushOut&&!shot.railAfterContact&&!shot.cueRail&&shot.pocketed.length===0)foulReason='بعد التصادم لم تدخل كرة ولم تصل أي كرة إلى الحاجز.';
+ }
+ if(wasBreak){
+  const legalBreak=legalBreakFor(mode,shot,+$('calledBall').value,+$('calledPocket').value);
+  shot.breakingFoul=!legalBreak;
+  if(!legalBreak)foulReason='الضربة الافتتاحية غير قانونية: لم تدخل كرة، ولم يتحقق شرط الحواجز أو خط المنتصف الخاص بهذا النمط.';
+ }else shot.breakingFoul=false;
+ // Under WPA Blackball 8.5(c), a break that pockets the black is re-racked
+ // and repeated by the same player; a cue-ball scratch on that break is ignored.
+ if(wasBreak&&mode==='blackball'&&shot.pocketed.includes(8))foulReason='';
+ if(wasBreak&&mode==='blackball'&&shot.pocketed.includes(8)){
+  rack();breakShot=true;ballInHand=false;blackballFreeShot=false;pushOutAvailable=false;pushOutShot=false;draw();say('دخلت السوداء في ضربة البداية: تُعاد جميع الكرات ويعيد اللاعب نفسه ضربة البداية.');if(current()?.type==='bot'){scheduleBot(180)};return;
+ }
+ // WPA Regulation 16: if the 9-ball break otherwise meets the legal-break
+ // requirements but misses the three-ball threshold, the incoming player may
+ // accept the layout or return the shot to the breaker. This must be handled
+ // before generic foul dispatch; otherwise the branch is unreachable and the
+ // player incorrectly receives ball-in-hand.
+ if(wasBreak&&mode==='9ball'&&shot.first===1&&!shot.scratch&&!(shot.offTable||[]).length&&!shot.doubleHit){
+  const railCount=new Set([...(shot.objectRails||[]),...(shot.pocketed||[])]).size;
+  const baseBreakLegal=shot.pocketed.length>0||railCount>=4;
+  const threeBallCount=new Set([...(shot.pocketed||[]),...(shot.headCross||[])]).size;
+  if(baseBreakLegal&&threeBallCount<3){
+   if(shot.pocketed.includes(9))spotBall(9);
+   shot.breakingFoul=false;breakShot=false;pushOutAvailable=false;pushOutShot=false;
+   pushOutDecision=true;pushOutShooter=turn;pendingDecisionType='threeBallBreak';passTurn();draw();
+   say('كسر 9-Ball قانوني لكنه لم يحقق شرط الثلاث كرات. اللاعب التالي يختار قبول وضع الطاولة أو إعادة الضربة للكاسر.');
+   if(current()?.type==='bot'){scheduleBot(180)};return;
+  }
+ }
+ if(foulReason){finishTurnAfterFoul(foulReason,wasBreak);return;}
+ // WPA 8-Ball 4.3(e): on a legal break, pocketing the 8 does not win
+ // the game. The breaker may spot the 8 and continue, or re-rack and break.
+ if(wasBreak&&mode==='8ball'&&shot.pocketed.includes(8)){
+  spotBall(8);breakShot=false;pushOutAvailable=false;pushOutShot=false;
+  pushOutDecision=true;pushOutShooter=turn;pendingDecisionType='eightBallLegal8Break';
+  draw();say('دخلت السوداء في كسر قانوني. اختر: إعادة السوداء إلى مكانها ومتابعة اللعب، أو إعادة ترتيب الكرات والكسر مجددًا.');
+  if(current()?.type==='bot'){scheduleBot(180)};return;
+ }
+ if(shot.pushOut&&!wasBreak){
+  // A legal push-out is not a foul and breaks any existing consecutive-foul run.
+  if(mode==='9ball'||mode==='10ball')consecutiveFouls[team()]=0;
+  if(mode==='9ball'&&shot.pocketed.includes(9))spotBall(9);
+  if(mode==='10ball'&&shot.pocketed.includes(10))spotBall(10);
+  pushOutShot=false;pushOutAvailable=false;pushOutDecision=true;pushOutShooter=turn;pendingDecisionType='pushout';passTurn();
+  draw();say('انتهت ضربة Push-out قانونيًا. اللاعب التالي يختار: يلعب من الوضع الحالي أو يعيد الدور للاعب الذي نفّذ Push-out.');
+  if(current()?.type==='bot'){scheduleBot(180)};return;
+ }
+ breakShot=false;if(wasBreak){power=45;$('power').value=45;if(mode==='9ball'||mode==='10ball')pushOutAvailable=true;}
+ const wasFreeShot=mode==='blackball'&&blackballFreeShot; if(wasFreeShot)blackballFreeShot=false;
+ // WPA call-shot safety: the shooter declares the inning-ending safety before the stroke.
+ // 10-Ball: pocketed 10 is spotted; other pocketed balls remain down.
+ if(shot.safety && !wasBreak && mode==='10ball'){
+  // A legal safety is not a foul: it breaks the shooter's consecutive-foul run.
+  consecutiveFouls[team()]=0;
+  if(shot.pocketed.includes(10))spotBall(10);
+  passTurn();draw();say('ضربة أمان معلنة: انتهى الدور. تبقى الكرات الأخرى التي دخلت في الجيوب، وتُعاد الكرة 10 إلى موضعها.');
+  if(current()?.type==='bot')scheduleBot(180);return;
+ }
+ // 14.1 safety: no points are scored; pocketed balls are spotted and the inning ends.
+ if(shot.safety && !wasBreak && mode==='straight'){
+  // A legal safety interrupts the consecutive-foul sequence in 14.1.
+  consecutiveFouls[team()]=0;
+  shot.pocketed.forEach(n=>spotBall(n));passTurn();draw();say('ضربة أمان معلنة في 14.1: لم تُحتسب نقاط، وأُعيدت الكرات التي دخلت، وانتقل الدور.');
+  if(current()?.type==='bot')scheduleBot(180);return;
+ }
+ // 8-Ball safety: pocketed group balls remain down and the inning ends. A legally pocketed 8 is adjudicated by the normal 8-ball win condition below.
+ if(shot.safety && !wasBreak && mode==='8ball' && !shot.pocketed.includes(8)){
+  const safetyCalled=+$('calledBall').value,safetyPocket=+$('calledPocket').value;
+  const safetyCalledMade=shot.pocketedAt.some(x=>x.n===safetyCalled&&x.pocket===safetyPocket);
+  if(groups[team()]===0&&safetyCalledMade&&safetyCalled!==8){const g=safetyCalled<8?1:2;groups[team()]=g;groups[1-team()]=g===1?2:1;}
+  passTurn();draw();say('ضربة أمان معلنة: انتهى الدور، وتبقى الكرات التي دخلت في الجيوب.');
+  if(current()?.type==='bot')scheduleBot(180);return;
+ }
+ // 10-Ball is call-shot: incidental balls stay down, but only the called ball in the called pocket earns the inning.
+ if(mode==='10ball'){
+  consecutiveFouls[team()]=0;
+  const called=+$('calledBall').value,calledPocket=+$('calledPocket').value;
+  if(wasBreak){
+   if(shot.pocketed.includes(10))spotBall(10);
+   // The incoming player may use a push-out after a legal 10-ball break.
+   pushOutAvailable=true;
+   const retainBreak=shot.pocketed.length>0;
+   if(retainBreak)retainTurn();else passTurn();
+   draw();say(shot.pocketed.includes(10)?'أُعيدت الكرة 10 إلى موضعها بعد ضربة البداية.':'انتهت ضربة البداية. '+(retainBreak?'لديك دور إضافي.':'الدور للخصم.'));
+   if(current()?.type==='bot'){scheduleBot(180)};return;
+  }
+  const calledMade=shot.pocketedAt.some(x=>x.n===called&&x.pocket===calledPocket);
+  const tenIsWinningShot=shot.pocketed.includes(10)&&called===10&&calledMade&&shot.objectsAtStart===1;
+  // WPA: the 10 is spotted whenever pocketed before it is the only object-ball left.
+  if(shot.pocketed.includes(10)&&!tenIsWinningShot)spotBall(10);
+  if(tenIsWinningShot){over=true;say('فوز! أُدخلت الكرة 10 قانونيًا في الجيب المعلن بعد أن أصبحت آخر كرة.');draw();return;}
+  if(calledMade){consecutiveFouls[team()]=0;retainTurn();draw();say('أُدخلت الكرة المعلنة قانونيًا. دور إضافي.');}
+  else if(shot.pocketed.length>0){pushOutDecision=true;pushOutShooter=turn;pendingDecisionType='wrongPocket';passTurn();draw();say('دخلت كرة دون تحقيق الكرة والجيب المعلنين. اللاعب التالي يختار: يلعب الوضع الحالي أو يعيد الدور للفريق السابق.');}
+  else {passTurn();draw();say('لم تدخل الكرة المعلنة في الجيب المحدد. انتهى الدور.');}
+  if(!over&&current()?.type==='bot')scheduleBot(180);
+  return;
+ }
+ // 9-Ball: any legally pocketed object ball keeps the turn; the 9 wins only on a legal shot after the break.
+ if(mode==='9ball'){
+  consecutiveFouls[team()]=0;
+  // WPA 9-Ball: the 9 pocketed on the break is spotted; it is not a win.
+  if(wasBreak&&shot.pocketed.includes(9))spotBall(9);
+  else if(!wasBreak&&shot.pocketed.includes(9)){over=true;say('فوز! أُدخلت الكرة 9 بصورة قانونية.');draw();return;}
+  const retain=shot.pocketed.length>0;
+  if(retain)retainTurn();else passTurn();
+  draw();say(retain?'أُدخلت كرة قانونية. لك دور إضافي.':'لم تدخل كرة. انتهى الدور.');
+  if(current()?.type==='bot'){scheduleBot(180)};
+  return;
+ }
+ if(mode==='8ball'||mode==='blackball'){
+  const own=groups[team()];
+  if(mode==='blackball'&&wasBreak&&shot.pocketed.includes(8)){
+   rack();breakShot=true;ballInHand=false;blackballFreeShot=false;draw();say('دخلت السوداء في ضربة البداية: أُعيد رصّ جميع الكرات، واللاعب نفسه يعيد ضربة البداية.');if(current()?.type==='bot'){scheduleBot(180)};return;
+  }
+  if(mode==='8ball'&&wasBreak&&shot.pocketed.includes(8))spotBall(8);
+  if(!wasBreak&&shot.pocketed.includes(8)){
+   const stillOwn=remainingGroup(team());
+   // The black ball must be the legal first-contact target at the start of this shot;
+   // clearing the final group ball and potting the black together is not a legal win.
+   if(own===0||stillOwn||shot.targetAtStart!==8){over=true;say('خسارة: أُدخلت السوداء قبل أن تصبح الهدف القانوني للضربة.');}
+   else if(mode==='8ball'&&($('calledBall').value!=='8'||shot.pocketedAt.find(x=>x.n===8)?.pocket!==+$('calledPocket').value)){over=true;say('خسارة: يجب إعلان الكرة 8 والجيب المقصودين قبل إدخالها.');}
+   else {over=true;say('فوز! أُدخلت الكرة السوداء بعد إنهاء مجموعتك.');}
+   draw();return;
+  }
+  // WPA 8-Ball is call-shot: only the declared ball in the declared pocket can assign a group or retain the inning.
+  const called8=+$('calledBall').value,calledPocket8=+$('calledPocket').value;
+  const called8Made=shot.pocketedAt.some(x=>x.n===called8&&x.pocket===calledPocket8);
+  if(mode==='8ball'&&!wasBreak&&!called8Made){passTurn();draw();say('لم تدخل الكرة المعلنة في الجيب المعلن؛ تبقى الكرات التي دخلت في الجيوب، وينتقل الدور.');if(current()?.type==='bot'){scheduleBot(180)};return;}
+  // Groups are assigned only after a legal called pot on the open table, never on the break or a free shot.
+  if(mode==='8ball'&&!wasBreak&&!wasFreeShot&&groups[team()]===0){
+   const calledGroup=called8<8?1:2;groups[team()]=calledGroup;groups[1-team()]=calledGroup===1?2:1;
+  }
+  if(mode==='blackball'&&!wasBreak&&!wasFreeShot&&groups[team()]===0){
+   // WPA Blackball: groups are assigned only when balls from exactly one group are pocketed.
+   const potted=shot.pocketed.filter(n=>n!==8);
+   const reds=potted.some(n=>n>=1&&n<=7), yellows=potted.some(n=>n>=9&&n<=15);
+   if(reds!==yellows){groups[team()]=reds?1:2;groups[1-team()]=reds?2:1;}
+  }
+  // Blackball awards a free shot followed by a normal visit. The free shot
+  // itself never consumes that visit, even when no ball is pocketed.
+  if(mode==='blackball'&&wasFreeShot){
+   retainTurn();blackballVisitPending=true;draw();say('انتهت الضربة الحرة. بقي لك دور (زيارة) كاملة؛ نفّذ الضربة التالية.');
+   if(current()?.type==='bot'){scheduleBot(180)};return;
+  }
+  // Blackball: potting an opponent's ball by itself is not automatically a foul; it stays down and the turn ends unless a legal own-group ball was potted.
+  const retained=wasBreak?shot.pocketed.length>0:shot.pocketed.some(n=>n!==8&&ownGroupBall({n},team()));
+  blackballVisitPending=false;
+  if(retained)retainTurn();else passTurn();
+  draw();say(retained?'أُدخلت كرة من مجموعتك. لك دور إضافي.':'انتهى التصويب. الدور الآن: '+current().name+'.');
+  if(current()?.type==='bot'){scheduleBot(180)};
+  return;
+ }
+ if(mode==='straight'){
+  const shooter=team(),called=+$('calledBall').value,calledPocket=+$('calledPocket').value;
+  const calledMade=shot.pocketedAt.some(x=>x.n===called&&x.pocket===calledPocket);
+  consecutiveFouls[shooter]=0;
+  // In 14.1, balls pocketed on a legal shot remain down even when the called
+  // ball misses its called pocket; only a successful called shot scores the run.
+  if(calledMade){
+   // 14.1 scores all balls pocketed on a legal called shot, including the
+   // opening break when the declared ball reaches the declared pocket.
+   scores[shooter]+=shot.pocketed.length;
+   retainTurn();
+  }else {
+   // WPA 14.1: all balls pocketed without a successful called ball/pocket
+   // are spotted, and the inning passes—even on an otherwise legal dry break.
+   shot.pocketed.forEach(n=>spotBall(n));
+   passTurn();
+  }
+  if(scores[shooter]>=+$('targetScore').value){over=true;say('فوز! '+(activeIds.length===4?'وصل الفريق':'وصل اللاعب')+' إلى '+$('targetScore').value+' نقطة.');draw();return;}
+  let rackMessage='';
+  if(liveObjects().length<=1){
+   let remaining=liveObjects()[0]||null;
+   const cueBall=balls.find(b=>b.n===0);
+   const rackArea=(x,y)=>x>=598&&x<=724&&Math.abs(y-250)<=Math.max(14,((x-598)/126)*78);
+   const cueBlocks=!!cueBall&&rackArea(cueBall.x,cueBall.y);
+   const objectBlocks=!!remaining&&rackArea(remaining.x,remaining.y);
+   const allFifteen= !remaining || (shot.pocketed.length>=15);
+   let rackBalls;
+   if(allFifteen || (cueBlocks&&objectBlocks)){
+    rackBalls=modes[mode].balls.slice();
+    // WPA 14.1: when all fifteen object balls are pocketed, the cue ball
+    // stays where it lies unless it is inside the rack area. Only then is
+    // it moved behind the head string and treated as cue-ball-in-hand.
+    if(cueBall&&cueBlocks){
+     cueBall.x=180;cueBall.y=250;cueBall.vx=cueBall.vy=0;cueBall.vz=cueBall.z=0;cueBall.alive=true;
+     ballInHand=true;
+    }
+    remaining=null;
+   }else{
+    rackBalls=modes[mode].balls.filter(n=>!remaining||n!==remaining.n);
+    if(objectBlocks&&remaining){
+     const headSpotBlocked=!!cueBall&&Math.hypot(cueBall.x-STRAIGHT_HEAD_STRING_X,cueBall.y-250)<27;
+     remaining.x=headSpotBlocked?450:STRAIGHT_HEAD_STRING_X;remaining.y=250;
+    }
+    if(cueBlocks&&cueBall&&remaining){
+     if(remaining.x>=STRAIGHT_HEAD_STRING_X){cueBall.x=180;cueBall.y=250;ballInHand=true;}
+     else {const headSpotBlocked=Math.hypot(remaining.x-STRAIGHT_HEAD_STRING_X,remaining.y-250)<27;cueBall.x=headSpotBlocked?450:STRAIGHT_HEAD_STRING_X;cueBall.y=250;}
+    }
+   }
+   const coords=[];for(let r=0;r<5;r++)for(let j=0;j<=r;j++)coords.push([610+r*25,250+(j-r/2)*29]);
+   // WPA 14.1 racks fourteen balls with the apex spot deliberately vacant.
+   const rackCoords=rackBalls.length===14?coords.slice(1):coords;
+   balls=balls.filter(b=>b.n===0);
+   if(remaining){remaining.vx=remaining.vy=0;remaining.alive=true;balls.push(remaining);}
+   rackBalls.forEach((n,i)=>{const [x,y]=rackCoords[i];balls.push({n,x,y,vx:0,vy:0,alive:true});});
+   rackMessage=remaining?'أُعيد ترتيب 14 كرة، وبقيت كرة واحدة وفق موضعها القانوني.':(ballInHand?'أُعيد رصّ 15 كرة، والبيضاء باليد خلف خط البداية.':'أُعيد ترتيب الكرات الخمس عشرة.');
+  }
+  draw();say((calledMade?(activeIds.length===4?'نقطة للفريق!':'نقطة!')+' أُدخلت الكرة المعلنة في الجيب المحدد.':'لم تتحقق الكرة والجيب المعلنان؛ انتهى الدور.')+(rackMessage?' '+rackMessage:''));
+  if(current()?.type==='bot'){scheduleBot(180)};
+ }
+}
+function shoot(){
+ if(paused){say('المباراة متوقفة مؤقتًا. اضغط متابعة اللعبة أولًا.');return;}
+ if(current()?.type==='bot'&&!botActing){say('دور المساعد الآن؛ انتظر حتى ينتهي من اللعب.');return;}
+ if(moving||over||ballInHand||pushOutDecision)return;
+ if(current()?.type!=='bot'&&botActing){say('انتظر انتهاء حركة المساعد.');return;}
+ if(!pushOutShot&&!safetyShot&&(mode==='10ball'||mode==='straight')&&!breakShot&&!liveObjects().some(b=>b.n===+$('calledBall').value)){say('اختر رقم كرة موجودة على الطاولة قبل التسديد.');return;}
+ if(mode==='8ball'&&!breakShot&&!safetyShot){const called=+$('calledBall').value;if(groups[team()]===0&&called===8){say('الطاولة مفتوحة: لا يمكن إعلان الكرة 8 قبل تحديد مجموعتك.');return;}const calledExists=liveObjects().some(b=>b.n===called);if(!calledExists){say('اختر كرة موجودة على الطاولة لإعلانها.');return;}if(groups[team()]!==0&&called!==8&&!ownGroupBall({n:called},team())){say('في 8-Ball يجب إعلان كرة من مجموعتك.');return;}if(called===8&&remainingGroup(team())){say('لا يمكنك إعلان السوداء قبل إنهاء كرات مجموعتك.');return;}}
+ if(pushOutAvailable&&!pushOutShot)pushOutAvailable=false;
+ let q=balls[0];let liveTargets=balls.filter(b=>b.alive&&b.n).map(b=>b.n);let a=angle*Math.PI/180,s=power*.25,elev=Math.max(0,Math.min(35,cueElevation))*Math.PI/180,jumpFactor=Math.sin(elev),horizontalFactor=Math.max(.18,1-1.4*jumpFactor),ux=Math.cos(a),uy=Math.sin(a);
+ const backswing=18+power*.22,contactDistance=BALL_RADIUS+CUE_TIP_RADIUS,strokeDistance=backswing+contactDistance;
+ const frozenStart=balls.filter(b=>b.alive&&b.n!==0).map(b=>({n:b.n,d:Math.hypot(b.x-q.x,b.y-q.y)})).filter(v=>v.d<=BALL_RADIUS*2+.25).sort((a,b)=>a.d-b.d)[0]||null;
+ shot={freeShot:mode==='blackball'&&blackballFreeShot,pushOut:pushOutShot,safety:!!safetyShot,first:null,objectsAtStart:liveTargets.length,targetAtStart:(mode==='9ball'||mode==='10ball')? (liveTargets.length?Math.min(...liveTargets):null) : ((mode==='8ball'||mode==='blackball')?legalTarget():null),pocketed:[],pocketedAt:[],scratch:false,offTable:[],railAfterContact:false,objectRail:false,objectRails:new Set(),cueRail:false,centerCross:new Set(),headCross:new Set(),blackballJumpFoul:false,doubleHit:false,touchingBallDirectionFoul:false,frozenBallN:frozenStart?.n??null,frozenBallDistance:frozenStart?.d??null,elapsed:0,firstContactAt:null,cueStart:{x:q.x,y:q.y},shotDir:{x:ux,y:uy},stroke:{active:true,time:0,distance:strokeDistance,contactDistance,tipX:q.x-ux*strokeDistance,tipY:q.y-uy*strokeDistance,struck:false,tipRadius:CUE_TIP_RADIUS,tipSpeed:Math.min(CUE_TIP_SPEED,Math.max(80,s*60*.72)),launchSpeed:s,horizontalFactor,jumpFactor,spin:(power/100)*.32}};
+ // WPA Blackball 8.9 differs from the general frozen-ball rule: when shooting
+ // away from a touching ball that is on, that ball counts as first contact;
+ // shooting towards it is a foul. In other disciplines, the general WPA rule
+ // governs: a touching legal ball may be played into, while playing away does
+ // not count as contact.
+ if(mode==='blackball'&&frozenStart&&frozenStart.d<=BALL_RADIUS*2+.01){
+  const frozenBall=balls.find(b=>b.alive&&b.n===frozenStart.n);
+  if(frozenBall){
+   const toward=(frozenBall.x-q.x)*ux+(frozenBall.y-q.y)*uy;
+   if(toward>.01)shot.touchingBallDirectionFoul=true;
+   else if(toward<-.01){
+    const onBall=shot.freeShot?frozenBall.n!==8:(groups[team()]===0?frozenBall.n!==8:ownGroupBall(frozenBall,team()));
+    if(onBall){shot.first=frozenBall.n;shot.firstContactAt=0;}
+   }
+  }
+ }
+ // The cue is now a moving collider: it travels from the backswing position,
+ // contacts the cue ball once, and remains in the solver long enough to detect
+ // sustained tip penetration (push-shot/double-hit) rather than guessing from
+ // the initial ball spacing.
+ shot.startPositions=balls.filter(b=>b.alive).map(b=>({n:b.n,x:b.x,y:b.y}));
+ safetyShot=false;draw();
+ q.z=0;q.vz=0;q.bounces=0;q.vx=0;q.vy=0;q.spin=q.spin||0;
+ moving=true;
+ const shooter=current()?.name||'اللاعب',actor=current()?.type==='bot'?'المساعد':'اللاعب';
+ const calledInfo=(mode==='8ball'||mode==='10ball'||mode==='straight')&&!breakShot&&!shot.safety&&!shot.pushOut?' الكرة المعلنة '+$('calledBall').value+' والجيب '+$('calledPocket').options[$('calledPocket').selectedIndex].text+'.':'';
+ const targetInfo=shot.targetAtStart!==null&&shot.targetAtStart!==undefined?' الهدف الذي استهدفه هو الكرة رقم '+shot.targetAtStart+'.':'';
+ const intent=shot.safety?' أعلن ضربة أمان.':shot.pushOut?' أعلن ضربة Push-out.':'';
+ say(actor+' '+shooter+' نفّذ ضربة '+directionName(angle)+' بقوة '+Math.round(power)+' من 100.'+targetInfo+calledInfo+intent+' تتحرك الكرات الآن.');
+ animate.lastFrameTime=0;const runId=++animationEpoch;animate(runId);
+}
+// v61: prevent ordinary cue-tip follow-through from being misclassified as a double-hit; retain narrow frozen-ball contact check.
+// v60: continuous cue-tip stroke plus 2.5D rigid-sphere solver. Ball centres share the cloth plane at z=0;
+// airborne balls use their real vertical separation, so they can pass over
+// grounded balls when their 3D centre distance exceeds one ball diameter.
+function resolveBallCollision3D(a,b){
+ const dx=b.x-a.x,dy=b.y-a.y,dz=(b.z||0)-(a.z||0),diameter=BALL_RADIUS*2;
+ const distSq=dx*dx+dy*dy+dz*dz;
+ if(distSq>=diameter*diameter)return null;
+ const dist=Math.sqrt(Math.max(distSq,1e-12));
+ let nx=dx/dist,ny=dy/dist,nz=dz/dist;
+ if(dist<1e-5){
+  const rvx=b.vx-a.vx,rvy=b.vy-a.vy,rvz=(b.vz||0)-(a.vz||0),rv=Math.hypot(rvx,rvy,rvz);
+  if(rv>1e-5){nx=-rvx/rv;ny=-rvy/rv;nz=-rvz/rv;}else{nx=1;ny=0;nz=0;}
+ }
+ const relative=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny+((b.vz||0)-(a.vz||0))*nz;
+ // Split positional correction between equal-mass balls and ignore tiny
+ // numerical overlap to reduce jitter during long multi-ball contacts.
+ const penetration=Math.max(0,diameter-dist-0.015);
+ const correction=penetration*0.82*0.5;
+ if(correction>0){
+  a.x-=nx*correction;a.y-=ny*correction;a.z=Math.max(0,(a.z||0)-nz*correction);
+  b.x+=nx*correction;b.y+=ny*correction;b.z=Math.max(0,(b.z||0)+nz*correction);
+ }
+ let impulse=0;
+ if(relative<0){
+  // Softer restitution at low impact speeds prevents balls from jittering
+  // apart and re-contacting when they should settle.
+  const restitution=Math.abs(relative)>1.25?0.94:0.12;
+  impulse=-(1+restitution)*relative*0.5;
+  a.vx-=impulse*nx;a.vy-=impulse*ny;a.vz=(a.vz||0)-impulse*nz;
+  b.vx+=impulse*nx;b.vy+=impulse*ny;b.vz=(b.vz||0)+impulse*nz;
+  // A small 3D tangential impulse approximates ball-to-ball friction.
+  const rvx=b.vx-a.vx,rvy=b.vy-a.vy,rvz=(b.vz||0)-(a.vz||0);
+  const vn=rvx*nx+rvy*ny+rvz*nz;
+  const tx=rvx-vn*nx,ty=rvy-vn*ny,tz=rvz-vn*nz;
+  const tangentSpeed=Math.hypot(tx,ty,tz);
+  if(tangentSpeed>1e-6){
+   const jt=Math.min(tangentSpeed*0.5,impulse*0.035),scale=jt/tangentSpeed;
+   a.vx+=tx*scale;a.vy+=ty*scale;a.vz=(a.vz||0)+tz*scale;
+   b.vx-=tx*scale;b.vy-=ty*scale;b.vz=(b.vz||0)-tz*scale;
+  }
+ }
+ return {relative,nx,ny,nz,impulse};
+}
+function animate(runId=animationEpoch,timestamp=0){
+  if(runId!==animationEpoch||paused)return;
+  // Normalize physics to a 60 Hz reference so motion is consistent on 60/90/120 Hz screens.
+  const previous=animate.lastFrameTime||timestamp;
+  const frameScale=previous?Math.max(0.25,Math.min(2.5,(timestamp-previous)/16.667)):1;
+  animate.lastFrameTime=timestamp||performance.now();
+  let still=true;const maxSpeed=Math.max(0,...balls.filter(b=>b.alive).map(b=>Math.hypot(b.vx,b.vy)));const steps=Math.max(shot.stroke?.active?4:1,Math.min(48,Math.ceil(maxSpeed*frameScale/2.5)));const dt=frameScale/steps;
+  for(let step=0;step<steps;step++){
+   shot.elapsed=(shot.elapsed||0)+dt/60;
+   // Continuous cue-tip path in table space. The tip is a small moving sphere;
+   // first contact launches the cue ball, while continued penetration after
+   // impact is adjudicated as a push/double-hit foul.
+   const stroke=shot.stroke;
+   if(stroke?.active){
+    const cue=balls[0],ux=shot.shotDir.x,uy=shot.shotDir.y,oldDistance=stroke.distance-stroke.time*stroke.tipSpeed;
+    stroke.time+=dt/60;
+    const distance=stroke.distance-stroke.time*stroke.tipSpeed;
+    stroke.tipX=shot.cueStart.x-ux*distance;stroke.tipY=shot.cueStart.y-uy*distance;
+    if(!stroke.struck&&oldDistance>stroke.contactDistance&&distance<=stroke.contactDistance){
+     const elev=stroke.jumpFactor,hs=stroke.horizontalFactor,launch=stroke.launchSpeed;
+     cue.vx=ux*launch*hs;
+     cue.vy=uy*launch*hs;
+     cue.vz=launch*elev*.55;cue.bounces=0;cue.spin=(cue.spin||0)+stroke.spin;
+     stroke.struck=true;stroke.strikeTime=stroke.time;
+     playFx('hit',Math.min(.7,.18+launch/45));
+    }
+    // Passing the cue tip beyond the cue-ball centre is normal follow-through,
+    // not proof of a second hit. Only the frozen-ball collision test below may
+    // adjudicate a push/double-hit, while the tip is still physically adjacent.
+    if(stroke.time>=(stroke.distance-stroke.contactDistance+8)/stroke.tipSpeed)stroke.active=false;
+   }
+   balls.forEach(b=>{if(!b.alive)return;const oldX=b.x;const speed=Math.hypot(b.vx,b.vy);b.x+=b.vx*dt;b.y+=b.vy*dt;if((b.z||0)>0|| (b.vz||0)>0){b.z=Math.max(0,(b.z||0)+(b.vz||0)*dt);b.vz=(b.vz||0)-.19*dt;if(b.z===0&&b.vz<0){if((b.bounces||0)<1&&Math.abs(b.vz)>1.35){b.vz=-b.vz*.18;b.bounces=(b.bounces||0)+1;b.vx*=.88;b.vy*=.88;}else{b.vz=0;b.vx*=.91;b.vy*=.91;}}}// WPA Blackball: jumping the cue-ball over an object-ball is a foul.
+    // Detect a clear airborne pass above an object-ball on the cloth.
+    if(mode==='blackball'&&b.n===0&&(b.z||0)>BALL_RADIUS*2){
+     const jumpedOver=balls.some(o=>o.alive&&o.n!==0&&(o.z||0)<4&&Math.hypot(o.x-b.x,o.y-b.y)<BALL_RADIUS*2+1);
+     if(jumpedOver)shot.blackballJumpFoul=true;
+    }
+    b.roll=(b.roll||0)+speed*dt/13;
+    // Blackball's break test counts an object-ball crossing the Center String in either direction.
+    if(b.n!==0&&((oldX<BLACKBALL_CENTER_STRING_X&&b.x>=BLACKBALL_CENTER_STRING_X)||(oldX>BLACKBALL_CENTER_STRING_X&&b.x<=BLACKBALL_CENTER_STRING_X)))shot.centerCross.add(b.n);
+    if(b.n!==0&&oldX>STRAIGHT_HEAD_STRING_X&&b.x<=STRAIGHT_HEAD_STRING_X)shot.headCross.add(b.n);
+    const rollingLoss=(0.0105+Math.min(.004,speed*.00014))*dt;b.vx*=1-rollingLoss;b.vy*=1-rollingLoss;b.spin=(b.spin||0)*Math.pow(.985,dt);
+    if(speed>.02){const curve=(b.spin||0)*.0009*dt;const oldVx=b.vx,oldVy=b.vy;b.vx+=(-oldVy/Math.max(speed,.01))*curve;b.vy+=(oldVx/Math.max(speed,.01))*curve;}
+    let hit=false;
+    // The playable cushion line ends at the pocket mouths. Balls that cross
+    // the outer table boundary are removed and recorded as an off-table foul.
+    const airborne=(b.z||0)>CUSHION_HEIGHT+BALL_RADIUS;const nearPocket=pockets.some(([px,py])=>Math.hypot(b.x-px,b.y-py)<28);
+    if(b.x<48&&!nearPocket&&!airborne){b.x=48;b.vx=Math.abs(b.vx)*.86;hit=true}
+    if(b.x>852&&!nearPocket&&!airborne){b.x=852;b.vx=-Math.abs(b.vx)*.86;hit=true}
+    if(b.y<48&&!nearPocket&&!airborne){b.y=48;b.vy=Math.abs(b.vy)*.86;hit=true}
+    if(b.y>452&&!nearPocket&&!airborne){b.y=452;b.vy=-Math.abs(b.vy)*.86;hit=true}
+    if(hit){playFx('hit',Math.min(.48,.10+Math.hypot(b.vx,b.vy)/48));if(shot.first!==null&&b.n!==0){shot.railAfterContact=true;shot.objectRail=true;if(!shot.objectRails.has(b.n)){shot.objectRails.add(b.n);announceToPhoneScreenReader('الكرة رقم '+b.n+' اصطدمت بحاجز الطاولة.');}}if(shot.first!==null&&b.n===0&&!shot.cueRail){shot.cueRail=true;announceToPhoneScreenReader('الكرة البيضاء اصطدمت بحاجز الطاولة.');}}
+   });
+   // A few solver passes stabilize dense racks and chained contacts. Play
+   // at most one ball-contact sound per substep so persistent contacts do not
+   // produce a burst of duplicate audio on every solver pass.
+   let collisionSoundPlayed=false;
+   for(let pass=0;pass<3;pass++){
+    for(let i=0;i<balls.length;i++)for(let j=i+1;j<balls.length;j++){
+     const a=balls[i],b=balls[j];if(!a.alive||!b.alive)continue;
+     const contact=resolveBallCollision3D(a,b);if(!contact||contact.relative>=0)continue;
+     if((a.n===0||b.n===0)&&shot.first===null){shot.first=a.n===0?b.n:a.n;shot.firstContactAt=shot.elapsed;announceToPhoneScreenReader('الكرة البيضاء اصطدمت أولًا بالكرة رقم '+shot.first+'.');}
+     // Frozen-object contact: if the cue ball starts touching an object ball,
+     // then the animated tip is still driving the cue ball when that object
+     // contact occurs, the stroke is a push/double-hit foul.
+     if(shot.frozenBallN!==null&&shot.frozenBallDistance>BALL_RADIUS*2+.01&&stroke?.struck&&stroke.active&&shot.frozenBallN===(a.n===0?b.n:a.n)&&stroke.time-stroke.strikeTime<.008){
+      const cue=a.n===0?a:b,tipGap=((cue.x-stroke.tipX)*shot.shotDir.x+(cue.y-stroke.tipY)*shot.shotDir.y)-stroke.contactDistance;
+      // Require the tip to be within its actual contact envelope at the
+      // instant the already-frozen object ball is struck; a tip that has
+      // passed well beyond the cue ball is not a second contact.
+      if(Math.abs(tipGap)<=CUE_TIP_RADIUS+1.5)shot.doubleHit=true;
+     }
+     const {nx,ny}=contact,horizontalNormal=Math.hypot(nx,ny);
+     if(horizontalNormal>.001){const tx=-ny/horizontalNormal,ty=nx/horizontalNormal,tangent=(b.vx-a.vx)*tx+(b.vy-a.vy)*ty;a.spin=(a.spin||0)-tangent*.0015;b.spin=(b.spin||0)+tangent*.0015;}
+     if(contact.impulse>.015&&!collisionSoundPlayed){playFx('hit',Math.min(.86,.16+Math.abs(contact.relative)/28));collisionSoundPlayed=true;}
+    }
+   }
+
+   balls.forEach(b=>{if(!b.alive)return;pockets.forEach(([px,py],pi)=>{if(b.alive&&(b.z||0)<8&&Math.hypot(b.x-px,b.y-py)<23){b.alive=false;playFx('pocket',.76);if(b.n===0){shot.scratch=true;announceToPhoneScreenReader('دخلت الكرة البيضاء في الجيب.');}else{shot.pocketed.push(b.n);shot.pocketedAt.push({n:b.n,pocket:pi});const pocketNames=['الجيب العلوي الأيسر','الجيب العلوي الأوسط','الجيب العلوي الأيمن','الجيب السفلي الأيسر','الجيب السفلي الأوسط','الجيب السفلي الأيمن'];announceToPhoneScreenReader('دخلت الكرة رقم '+b.n+' في '+pocketNames[pi]+'.');}}});});
+   balls.forEach(b=>{if(!b.alive)return;if(b.x<30||b.x>870||b.y<30||b.y>470){b.alive=false;if(b.n===0){shot.scratch=true;announceToPhoneScreenReader('خرجت الكرة البيضاء خارج الطاولة.');}else{shot.offTable.push(b.n);announceToPhoneScreenReader('خرجت الكرة رقم '+b.n+' خارج الطاولة.');}}});
+  }
+  balls.forEach(b=>{if(!b.alive)return;if(Math.hypot(b.vx,b.vy)>.075||(b.vz||0)!==0||(b.z||0)>.05)still=false;else{b.vx=b.vy=0;b.vz=0;b.z=0;}});if(shot.stroke?.active)still=false;draw();
+  if(!still)requestAnimationFrame(t=>animate(runId,t));else if(!over&&runId===animationEpoch){animate.lastFrameTime=0;endShot();}
+ }
+ function botShot(){
+ if(paused||moving||over||current()?.type!=='bot')return;
+ // A robot must resolve a Push-out decision instead of silently stopping its turn.
+ if(pushOutDecision){
+  const decisionType=pendingDecisionType;
+  const options=botPlan(true);
+  pushOutDecision=false;pushOutAvailable=false;pendingDecisionType='pushout';
+  if(decisionType==='eightBallLegal8Break'){
+   if(options&&options.clearance>0.55){
+    pushOutDecision=false;pendingDecisionType='pushout';draw();say('المساعد قبل وضع الطاولة بعد إعادة السوداء إلى موضعها.');
+   }else{
+    rack();turn=pushOutShooter;breakShot=true;ballInHand=false;ballInHandHeadString=false;
+    pushOutDecision=false;pendingDecisionType='pushout';draw();say('المساعد اختار إعادة ترتيب الكرات والكسر مجددًا.');
+    if(current()?.type==='bot')scheduleBot(500);return;
+   }
+  }
+  if(decisionType==='eightBallFoulBreak'){
+   // A good-looking layout is accepted; otherwise the robot takes the
+   // already-awarded cue-ball-in-hand option and places it below.
+   if(options&&options.clearance>0.55)ballInHand=false;
+   pushOutDecision=false;pendingDecisionType='pushout';draw();say(ballInHand?'المساعد اختار البيضاء باليد بعد فاول الكسر.':'المساعد قبل وضع الطاولة بعد فاول الكسر.');
+  }else if(decisionType==='eightBallScratchBreak'&&options&&options.clearance>0.55){
+   pushOutDecision=false;pendingDecisionType='pushout';draw();say('المساعد قبل الوضع مع البيضاء باليد بعد فاول الكسر.');
+  }else if(options&&options.clearance>0.55&&decisionType!=='eightBallBreak'&&decisionType!=='eightBallScratchBreak'){
+   draw();say('المساعد قبل وضع الطاولة بعد Push-out.');
+  }else {
+   if(decisionType==='straightBreak'){rack();turn=pushOutShooter;breakShot=true;ballInHand=false;ballInHandHeadString=false;pushOutAvailable=false;}
+   else if(decisionType==='eightBallBreak'){rack();turn=(pushOutShooter+1)%activeIds.length;breakShot=true;ballInHand=false;ballInHandHeadString=false;pushOutAvailable=false;}
+   else if(decisionType==='eightBallScratchBreak'){rack();turn=(pushOutShooter+1)%activeIds.length;breakShot=true;ballInHand=false;ballInHandHeadString=false;pushOutAvailable=false;}
+   else {turn=pushOutShooter;if(decisionType==='threeBallBreak')pushOutAvailable=true;}
+   pushOutDecision=false;pendingDecisionType='pushout';draw();say(['eightBallBreak','eightBallScratchBreak'].includes(decisionType)?'المساعد اختار إعادة رصّ الكرات والكسر من جديد.':decisionType==='straightBreak'?'المساعد طلب إعادة ضربة البداية؛ أُعيد رصّ الكرات.':'المساعد أعاد الدور بعد الاختيار.');if(current()?.type==='bot'){scheduleBot(500)};return;
+  }
+ }
+ if(ballInHand){
+  const q=balls[0];if(!q){say('تعذّر على المساعد تحديد الكرة البيضاء؛ أوقف دوره بدل تنفيذ وضع غير قانوني.');return;}
+  q.alive=true;q.vx=q.vy=q.vz=q.z=0;
+  const restrictedPlacement=mode==='blackball'||(mode==='straight'&&ballInHand)||(mode==='8ball'&&ballInHandHeadString);
+  const minX=restrictedPlacement?85:90;
+  const maxX=restrictedPlacement?Math.floor((mode==='blackball'?BLACKBALL_BAULK_X:STRAIGHT_HEAD_STRING_X)-14):800;
+  let best=null,bestClear=-1;
+  // Search only legal, unoccupied points; never use the old unsafe fixed fallback.
+  for(let x=minX;x<=maxX;x+=12)for(let y=78;y<=422;y+=12){
+   if(pockets.some(([px,py])=>Math.hypot(px-x,py-y)<38))continue;
+   if(balls.some(b=>b!==q&&b.alive&&Math.hypot(b.x-x,b.y-y)<28))continue;
+   const near=balls.filter(b=>b!==q&&b.alive&&b.n).reduce((m,b)=>Math.min(m,Math.hypot(b.x-x,b.y-y)),Infinity);
+   if(near>bestClear){bestClear=near;best=[x,y];}
+  }
+  if(!best){say('لم يجد المساعد مكانًا قانونيًا لوضع الكرة البيضاء؛ بقيت الكرة باليد ولم ينفّذ ضربة مخالفة.');draw();return;}
+  q.x=best[0];q.y=best[1];ballInHand=false;ballInHandHeadString=false;
+ }
+ const plan=botPlan(false);
+ if(breakShot){
+  const apex=balls.filter(b=>b.alive&&b.n>0).reduce((a,b)=>!a||b.x<a.x?b:a,null);
+  // Straight-pool breaks are called shots. The robot must announce the
+  // actual apex ball it is about to contact, especially after a random rack.
+  if(mode==='straight'&&apex)$('calledBall').value=String(apex.n);
+  angle=apex?Math.atan2(apex.y-balls[0].y,apex.x-balls[0].x)*180/Math.PI:0;
+  angle=(angle+360)%360;power=100;
+ }else if(plan){
+  angle=(Math.atan2(plan.ghostY-balls[0].y,plan.ghostX-balls[0].x)*180/Math.PI+360)%360;
+  power=Math.max(38,Math.min(92,48+plan.distance*.055+(1-plan.clearance)*22));
+  if(mode==='10ball'||mode==='straight'||mode==='8ball')$('calledBall').value=String(plan.target.n);
+  if(mode==='10ball'||mode==='straight'||mode==='8ball')$('calledPocket').value=String(plan.pocket);
+ }else{angle=0;power=65;}
+ $('angle').value=Math.round(angle);$('power').value=power;cueElevation=0;$('elevation').value=0;$('elevationValue').textContent='ضربة عادية';
+ if(mode==='blackball'&&blackballFreeShot){shot.freeShot=true;}
+ botActing=true;try{shoot();}finally{botActing=false;}
+}
+function botPlan(forPushOut=false){
+ const cue=balls[0];if(!cue?.alive)return null;
+ const live=balls.filter(b=>b.alive&&b.n>0);
+ let candidates=[];
+ if(mode==='9ball'||mode==='10ball'){
+  const low=live.length?Math.min(...live.map(b=>b.n)):null;
+  candidates=live.filter(b=>b.n===low);
+ }else if(mode==='8ball'){
+  if(groups[team()]===0)candidates=live.filter(b=>b.n!==8);
+  else candidates=live.filter(b=>ownGroupBall(b)||(!remainingGroup(team())&&b.n===8));
+ }else if(mode==='blackball'){
+  if(blackballFreeShot){
+   // During a free shot any non-black ball may be contacted; potting an
+   // opponent ball alone is allowed, so the bot prefers its own group when possible.
+   const ownLive=live.filter(b=>ownGroupBall(b));
+   candidates=groups[team()]!==0&&ownLive.length?ownLive:live.filter(b=>b.n!==8);
+  }else if(groups[team()]===0)candidates=live.filter(b=>b.n!==8);
+  else candidates=live.filter(b=>ownGroupBall(b)||(!remainingGroup(team())&&b.n===8));
+ }else candidates=live;
+ if(!candidates.length)return null;
+ const segmentClear=(x1,y1,x2,y2,ignored=[],radius=29)=>{
+  const skip=Array.isArray(ignored)?ignored:[ignored];
+  const dx=x2-x1,dy=y2-y1,l2=dx*dx+dy*dy||1;let clearance=1;
+  for(const b of live){if(skip.includes(b))continue;const t=Math.max(0,Math.min(1,((b.x-x1)*dx+(b.y-y1)*dy)/l2));const d=Math.hypot(b.x-(x1+t*dx),b.y-(y1+t*dy));if(d<radius)return 0;clearance=Math.min(clearance,Math.min(1,d/(radius*2)));}
+  return clearance;
+ };
+ let best=null,bestScore=-Infinity;
+ for(const target of candidates){
+  for(let pi=0;pi<pockets.length;pi++){
+   const [px,py]=pockets[pi],tx=target.x-px,ty=target.y-py,tl=Math.hypot(tx,ty)||1;
+   const ux=tx/tl,uy=ty/tl,ghostX=target.x+ux*25.5,ghostY=target.y+uy*25.5;
+   if(ghostX<74||ghostX>826||ghostY<74||ghostY>426)continue;
+   const objectClear=segmentClear(target.x,target.y,px,py,[target,cue],28);
+   // The cue-ball path must stop at the ghost-ball position before reaching
+   // the target. Do not ignore the target here: doing so allowed the bot to
+   // plan a path that crossed the target first and struck a different ball.
+   // The 26.5 radius leaves a small clearance from the 27-unit ghost offset.
+   const cueClear=segmentClear(cue.x,cue.y,ghostX,ghostY,[cue,target],30);
+   const pathX=ghostX-cue.x,pathY=ghostY-cue.y,pathLen2=pathX*pathX+pathY*pathY||1;
+   const targetT=((target.x-cue.x)*pathX+(target.y-cue.y)*pathY)/pathLen2;
+   const closestX=cue.x+pathX*targetT,closestY=cue.y+pathY*targetT;
+   const targetMiss=Math.hypot(target.x-closestX,target.y-closestY);
+   // A geometrically clear line that just misses the selected ball is not a
+   // valid plan. Require the target's collision circle to intersect the ray.
+   if(!objectClear||!cueClear||targetT<1||targetMiss>25.8)continue;
+   const cueDist=Math.hypot(ghostX-cue.x,ghostY-cue.y),objDist=tl;
+   const approach=Math.atan2(ghostY-cue.y,ghostX-cue.x);
+   const pocketDirection=Math.atan2(py-target.y,px-target.x);
+   const cut=Math.abs(Math.atan2(Math.sin(approach-pocketDirection),Math.cos(approach-pocketDirection)));
+   const score=2.8*objectClear+2.2*cueClear- cueDist*.0022-objDist*.0015-cut*.12;
+   if(score>bestScore){bestScore=score;best={target,pocket:pi,ghostX,ghostY,distance:cueDist+objDist,clearance:Math.min(objectClear,cueClear)};}
+  }
+ }
+ // If every direct pot is blocked, search for an unobstructed legal first-contact
+ // path to an allowed target. The old nearest-ball fallback could aim through a
+ // different ball and repeatedly foul in 9/10-Ball.
+ if(!best){
+  let contactBest=null,contactScore=-Infinity;
+  for(const target of candidates){
+   for(let k=0;k<36;k++){
+    const a=k*Math.PI/18,gx=target.x+Math.cos(a)*25.5,gy=target.y+Math.sin(a)*25.5;
+    if(gx<74||gx>826||gy<74||gy>426)continue;
+    const vx=gx-cue.x,vy=gy-cue.y,len=Math.hypot(vx,vy)||1;
+    const toward=(target.x-gx)*vx+(target.y-gy)*vy;
+    if(toward<=0)continue;
+    const clearance=segmentClear(cue.x,cue.y,gx,gy,[cue,target],30);
+    const len2=vx*vx+vy*vy||1,t=((target.x-cue.x)*vx+(target.y-cue.y)*vy)/len2;
+    const cx=cue.x+t*vx,cy=cue.y+t*vy,miss=Math.hypot(target.x-cx,target.y-cy);
+    if(!clearance||t<1||miss>25.8)continue;
+    const score=clearance*3-len*.002+Math.min(1,toward/(len*25.5))*.2;
+    if(score>contactScore){contactScore=score;contactBest={target,pocket:0,ghostX:gx,ghostY:gy,distance:len,clearance};}
+   }
+  }
+  best=contactBest;
+ }
+ return best;
+}
+function placeCue(x,y){
+ if(current()?.type==='bot'&&!botActing){say('دور المساعد الآن؛ لا يمكن نقل الكرة أثناء دوره.');return;}
+ const freePlacement=mode==='blackball'&&blackballFreeShot;if(!ballInHand&&!freePlacement)return;let q=balls[0];
+ if(pockets.some(([px,py])=>Math.hypot(px-x,py-y)<38)){say('لا يمكن وضع الكرة البيضاء قرب فتحة الجيب. اختر مكانًا أبعد.');return;}
+ if(balls.some(b=>b!==q&&b.alive&&Math.hypot(b.x-x,b.y-y)<28)){say('المكان مشغول بكرة أخرى. اختر مكانًا فارغًا.');return;}
+ const restrictedPlacement=mode==='blackball'&&(ballInHand||freePlacement)||mode==='straight'&&ballInHand||mode==='8ball'&&ballInHand&&ballInHandHeadString;
+ const placementLimit=mode==='blackball'?BLACKBALL_BAULK_X:STRAIGHT_HEAD_STRING_X;
+ if(restrictedPlacement&&x>placementLimit){say(mode==='blackball'?'ضع الكرة البيضاء داخل منطقة البداية (قبل خط الباوك).':mode==='8ball'?'ضع الكرة البيضاء خلف خط البداية بعد فاول ضربة البداية.':'ضع الكرة البيضاء خلف خط البداية في 14.1.');return;}
+ q.x=Math.max(75,Math.min(restrictedPlacement?placementLimit:825,x));q.y=Math.max(75,Math.min(425,y));q.vx=q.vy=0;q.z=q.vz=0;q.bounces=0;q.alive=true;ballInHand=false;ballInHandHeadString=false;$('cueX').value=Math.round(q.x);$('cueY').value=Math.round(q.y);draw();say('تم وضع الكرة البيضاء. يمكنك التسديد.');
+}
+function renderRoster(){
+ const selected=players.length>=4?4:2;
+ $('activeCount').value=selected===4?'4':'2';
+ activeIds=players.map((p,i)=>i).slice(0,selected);
+ $('rosterList').replaceChildren();
+ players.forEach((p,i)=>{const row=document.createElement('div');row.className='player';const label=document.createElement('strong');label.textContent=(i+1)+'. '+p.name+' — '+(p.type==='bot'?'مساعد':'لاعب')+(i>=selected?' · احتياطي':'');row.append(label);$('rosterList').append(row);});
+ const enough=(players.length===2||players.length===4)&&activeIds.length===selected&&activeIds.some(i=>players[i]?.type==='human');
+ $('limitInfo').textContent=enough?(selected===4?'جاهزون: أربعة لاعبين، فريقان إجباريًا (1+3 ضد 2+4).':'جاهزون: لاعبان في مواجهة فردية.'):(players.length===3?'بقي لاعب واحد ليكتمل عدد الأربعة؛ اللعب بأربعة يكون فريقين إجباريًا.':'لا يمكن بدء اللعبة بلاعب واحد. أضف مساعداً واحدًا على الأقل.');
+ $('begin').disabled=!enough;$('removeRobot').disabled=!players.some(p=>p.type==='bot');
+ const gr=$('gameRosterList');if(gr)gr.textContent=activeIds.map(i=>players[i].name+(players[i].type==='bot'?' 🤖':'')).join('، ')||'لا يوجد لاعبون بعد.';
+}
+function addHumanPlayer(){if(players.length>=4){$('limitInfo').textContent='الطاولة تستوعب أربعة لاعبين كحد أقصى.';return;}const n=players.filter(p=>p.type==='human').length+1;players.push({name:'اللاعب '+n,type:'human'});renderRoster();}
+function addRobotPlayer(count=1){
+ if(!Number.isInteger(count)||count<1||players.length+count>4){$('limitInfo').textContent='يمكن أن تضم الطاولة لاعبين اثنين أو أربعة فقط. اختر مساعداً واحدًا أو ثلاثة مساعدين.';return false;}
+ for(let j=0;j<count;j++)players.push({name:'مساعد '+(players.filter(p=>p.type==='bot').length+1),type:'bot'});
+ renderRoster();return true;
+}
+function requestRobots(){
+ const remaining=4-players.length;
+ if(remaining<1){$('limitInfo').textContent='اكتمل عدد اللاعبين الأربعة.';return;}
+ const raw=window.prompt('كم مساعداً تريد إضافته؟\nاكتب 1 للعب بلاعبين، أو 3 للعب بأربعة لاعبين (فريقين إجباريًا).',remaining===3?'3':'1');
+ if(raw===null)return;
+ const count=Number(raw.trim());
+ if(![1,3].includes(count)||players.length+count>4){$('limitInfo').textContent='العدد الصحيح هنا هو مساعد واحد أو ثلاثة مساعدين، وبحد أقصى أربعة لاعبين إجمالًا.';return;}
+ addRobotPlayer(count);
+}
+function removeLastRobot(){const i=players.map(p=>p.type).lastIndexOf('bot');if(i>=0)players.splice(i,1);renderRoster();}
+
+$('begin').onclick=()=>{renderRoster();if(![2,4].includes(activeIds.length)||activeIds.length!==+$('activeCount').value){$('limitInfo').textContent='ممنوع بدء اللعبة قبل وجود لاعبين اثنين أو أربعة لاعبين.';return;}show('orientation');};
+$('openHelp').onclick=()=>{helpReturnSection='home';show('help');};
+$('closeHelp').onclick=()=>{show(helpReturnSection);if(helpReturnSection==='game'&&paused)togglePause();};
+document.querySelectorAll('#orientationGrid [data-orientation]').forEach(b=>b.onclick=()=>{orientation=b.dataset.orientation;document.querySelectorAll('[data-orientation]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));applyOrientation();});
+$('orientationNext').onclick=()=>show('modes');
+$('orientationBack').onclick=()=>show('home');
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{safetyShot=false;mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('modeDescription').textContent='النمط المختار: '+modes[mode].name; $('calledBall').disabled=!(mode==='8ball'||mode==='10ball'||mode==='straight'); $('calledPocket').disabled=!(mode==='10ball'||mode==='straight'||mode==='8ball'); $('calledBall').setAttribute('aria-label',mode==='straight'?'الكرة المعلنة في 14.1':mode==='8ball'?'الكرة المعلنة في 8-Ball':'الكرة المعلنة في 10-Ball'); if($('calledPocket').previousElementSibling)$('calledPocket').previousElementSibling.textContent='الجيب المعلن'; Array.from($('calledBall').options).forEach(o=>o.hidden=mode==='10ball'&&+o.value>10); if(mode==='10ball'&&+$('calledBall').value>10)$('calledBall').value='1';});
+$('modeNext').onclick=()=>show('colors');$('modeBack').onclick=()=>show('orientation');
+document.querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>{felt=b.dataset.color;document.querySelectorAll('[data-color]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
+$('colorNext').onclick=()=>{renderRoster();if(![2,4].includes(activeIds.length)||activeIds.length!==+$('activeCount').value){say('لا يمكن بدء المباراة قبل اكتمال لاعبين اثنين أو أربعة لاعبين.');show('home');return;}startMatchNow();};
+$('colorBack').onclick=()=>show('modes');
+$('addPlayer').onclick=requestRobots;$('removeRobot').onclick=removeLastRobot;
+$('activeCount').onchange=renderRoster;
+$('leaveLobby').onclick=()=>{players=[{name:'اللاعب 1',type:'human'}];$('activeCount').value='2';orientation='landscape';renderRoster();$('extraOptions').open=false;};
+function startMatchNow(){
+ if(![2,4].includes(activeIds.length)||activeIds.length!==+$('activeCount').value){say('لا يمكن بدء المباراة قبل اكتمال لاعبين اثنين أو أربعة لاعبين.');return;}
+ const target=document.documentElement;
+ if(!document.fullscreenElement){
+  const request=target.requestFullscreen?target.requestFullscreen():$('game').requestFullscreen?.();
+  if(request&&typeof request.then==='function')request.then(()=>{const wanted=orientation==='auto'?(matchMedia('(orientation: landscape)').matches?'landscape':'portrait'):orientation;if(screen.orientation?.lock)screen.orientation.lock(wanted).catch(()=>{});}).catch(()=>{});
+ }
+ unlockAudio();$('soundToggle').setAttribute('aria-pressed','true');$('soundToggle').textContent='الصوت يعمل';
+ show('game');document.body.classList.add('playing');paused=false;$('gameOptions').open=true;$('gameOptionsSummary').textContent='إيقاف اللعبة';$('pauseStatus').textContent='';
+ reset();playRackFx();renderRoster();requestAnimationFrame(()=>{applyOrientation();draw();});
+}
+
+$('fullScreen').onclick=async()=>{try{if(!document.fullscreenElement){const el=document.documentElement;if(el.requestFullscreen)await el.requestFullscreen();else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();const wanted=orientation==='auto'?(window.matchMedia('(orientation: landscape)').matches?'landscape':'portrait'):orientation;if(screen.orientation?.lock)await screen.orientation.lock(wanted);applyOrientation();}else{await (document.exitFullscreen?.()||document.webkitExitFullscreen?.());if(screen.orientation?.unlock)screen.orientation.unlock();}}catch(e){say('ملء الشاشة يعمل حسب دعم المتصفح. حافظ على الاتجاه الذي اخترته ولفّ الهاتف عند الحاجة.');}};
+document.addEventListener('fullscreenchange',()=>{$('fullScreen').textContent=document.fullscreenElement?'إغلاق ملء الشاشة':'ملء الشاشة';if(!document.fullscreenElement&&screen.orientation?.unlock)screen.orientation.unlock();});
+function togglePause(){
+ if(over){say('انتهت المباراة؛ ابدأ مباراة جديدة للمتابعة.');return;}
+ paused=!paused;$('gameOptionsSummary').textContent=paused?'متابعة اللعبة':'إيقاف اللعبة';
+ $('pauseStatus').textContent=paused?'اللعبة متوقفة مؤقتًا.':'تم استئناف المباراة.';
+ if(paused)cancelBot();else if(moving){animate.lastFrameTime=0;requestAnimationFrame(t=>animate(animationEpoch,t));}else if(current()?.type==='bot')scheduleBot(180);
+}
+$('gameOptionsSummary').onclick=e=>{e.preventDefault();togglePause();};
+$('gameHelp').onclick=()=>{helpReturnSection='game';paused=true;cancelBot();$('gameOptionsSummary').textContent='متابعة اللعبة';$('pauseStatus').textContent='المباراة متوقفة أثناء عرض القواعد.';show('help');};
+$('gameAddRobot').onclick=()=>{const seats=activeIds.slice();const before=players.length;requestRobots();activeIds=seats;$('gameRosterList').textContent=activeIds.map(i=>players[i].name+(players[i].type==='bot'?' 🤖':'')).join('، ');if(players.length>before)say('أُضيف المساعد إلى قائمة المباراة القادمة؛ بقي ترتيب المباراة الحالية كما هو.');};
+$('gameRemoveRobot').onclick=()=>{const seats=activeIds.slice();const i=players.map((p,idx)=>p.type==='bot'&&!seats.includes(idx)?idx:-1).filter(idx=>idx>=0).pop();if(i===undefined){say('لا يوجد مساعد احتياطي يمكن إزالته أثناء المباراة الحالية.');return;}players.splice(i,1);renderRoster();activeIds=seats;$('gameRosterList').textContent=activeIds.map(i=>players[i].name+(players[i].type==='bot'?' 🤖':'')).join('، ');say('تمت إزالة المساعد الاحتياطي من قائمة المباراة القادمة.');};
+ $('soundToggle').onclick=()=>{if(!audioReady){unlockAudio();$('soundToggle').textContent='الصوت يعمل';$('soundToggle').setAttribute('aria-pressed','true');}else{audioReady=false;$('soundToggle').textContent='تشغيل الصوت';$('soundToggle').setAttribute('aria-pressed','false');}};
+
+$('safetyShot').onclick=()=>{if(current()?.type==='bot'||moving||over||breakShot||pushOutDecision||!['8ball','10ball','straight'].includes(mode))return;safetyShot=!safetyShot;draw();say(safetyShot?'أُعلنت ضربة أمان: ستنتهي زيارتك بعد هذه الضربة وفق قواعد النمط.':'تم إلغاء إعلان ضربة الأمان.');};
+$('pushOut').onclick=()=>{if(current()?.type==='bot'||!pushOutAvailable||pushOutDecision||moving||over)return;pushOutShot=!pushOutShot;draw();say(pushOutShot?'Push-out مُعلن. ضربة التصويب التالية لا تتطلب إصابة أقل كرة أو ملامسة حاجز بعد الاصطدام.':'تم إلغاء إعلان Push-out.');};
+$('takePushOut').onclick=()=>{if(current()?.type==='bot'||!pushOutDecision)return;const decisionType=pendingDecisionType;pushOutDecision=false;pushOutAvailable=false;if(decisionType==='eightBallFoulBreak'){ballInHand=false;ballInHandHeadString=false;}pendingDecisionType='pushout';draw();say(decisionType==='wrongPocket'?'اخترت لعب الوضع الحالي بعد الكرة غير المعلنة.':decisionType==='eightBallFoulBreak'?'قبلت وضع الطاولة بعد فاول الكسر.':decisionType==='eightBallScratchBreak'?'قبلت الوضع والبيضاء باليد.':decisionType==='eightBallLegal8Break'?'قبلت وضع الطاولة بعد إعادة السوداء إلى موضعها؛ تتابع اللعب.':'اخترت لعب الوضع الحالي بعد Push-out.');if(current()?.type==='bot'){scheduleBot(180)};};
+$('passPushOut').onclick=()=>{if(current()?.type==='bot'||!pushOutDecision)return;const decisionType=pendingDecisionType;pushOutDecision=false;if(decisionType==='straightBreak'||decisionType==='eightBallBreak'||decisionType==='eightBallLegal8Break'){rack();turn=pushOutShooter;breakShot=true;ballInHand=false;ballInHandHeadString=false;pushOutAvailable=false;}else if(decisionType==='eightBallScratchBreak'){rack();turn=(pushOutShooter+1)%activeIds.length;breakShot=true;ballInHand=false;ballInHandHeadString=false;pushOutAvailable=false;}else if(decisionType==='eightBallFoulBreak'){ballInHand=true;ballInHandHeadString=true;}else{turn=pushOutShooter;pushOutAvailable=decisionType==='threeBallBreak';}pendingDecisionType='pushout';draw();say(decisionType==='wrongPocket'?'أُعيد الدور إلى شريك اللاعب السابق في اللعب الزوجي، أو إلى اللاعب السابق في الفردي.':decisionType==='threeBallBreak'?'أُعيدت الضربة إلى الكاسر، ويمكنه إعلان Push-out.':decisionType==='straightBreak'?'أُعيد رصّ الكرات؛ الكاسر نفسه يعيد ضربة البداية.':decisionType==='eightBallLegal8Break'?'أُعيد رصّ الكرات؛ الكاسر نفسه يعيد ضربة البداية.':decisionType==='eightBallScratchBreak'?'أُعيد رصّ الكرات؛ اللاعب التالي يعيد ضربة البداية.':decisionType==='eightBallFoulBreak'?'اخترت أخذ البيضاء باليد خلف خط البداية.':'أُعيد الدور لشريك منفّذ Push-out في اللعب الزوجي، أو لمنفّذها في الفردي.');if(current()?.type==='bot'){scheduleBot(180)};};
+$('rerackBreak').onclick=()=>{if(current()?.type==='bot'||!pushOutDecision||pendingDecisionType!=='eightBallBreak')return;pushOutDecision=false;pushOutAvailable=false;pushOutShot=false;pendingDecisionType='pushout';rack();breakShot=true;ballInHand=false;ballInHandHeadString=false;draw();say('أعدت ترتيب كرات 8-Ball؛ أنت تكسر الآن.');if(current()?.type==='bot'){scheduleBot(180)};};
+$('shoot').onclick=shoot;$('again').onclick=reset;$('backHome').onclick=()=>{paused=false;cancelBot();animationEpoch++;moving=false;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});document.body.classList.remove('playing');show('home');renderRoster();};
+$('angle').oninput=e=>{angle=+e.target.value;draw()};$('power').oninput=e=>{power=+e.target.value;draw()};$('elevation').oninput=e=>{cueElevation=+e.target.value;$('elevationValue').textContent=cueElevation===0?'ضربة عادية':'قفز '+cueElevation+'°';draw()};
+$('placeCue').onclick=()=>placeCue(+$('cueX').value,+$('cueY').value);
+$('cueX').oninput=e=>{$('cueX').value=e.target.value};$('cueY').oninput=e=>{$('cueY').value=e.target.value};
+let drag=false,start=null,last=null,c=$('board');
+c.addEventListener('pointerdown',e=>{let r=c.getBoundingClientRect(),x=(e.clientX-r.left)*900/r.width,y=(e.clientY-r.top)*500/r.height;if(ballInHand){placeCue(x,y);return;}if(moving||over||current()?.type==='bot'){if(current()?.type==='bot')say('دور المساعد الآن؛ انتظر حتى ينتهي من اللعب.');return;}const cue=balls[0];if(!cue?.alive||Math.hypot(cue.x-x,cue.y-y)>105)return;try{c.setPointerCapture(e.pointerId);}catch(_){}start={x,y};last=start;drag=true;});
+c.addEventListener('pointermove',e=>{if(!drag)return;let r=c.getBoundingClientRect();last={x:(e.clientX-r.left)*900/r.width,y:(e.clientY-r.top)*500/r.height};let q=balls[0];if(!q?.alive)return;
+ // Pool-style pull-back aiming: drag away from the cue ball; the shot travels in the opposite direction.
+ angle=(Math.atan2(start.y-last.y,start.x-last.x)*180/Math.PI+360)%360;
+ const pull=Math.hypot(last.x-start.x,last.y-start.y);power=Math.max(1,Math.min(100,Math.round(pull*1.15)));
+ $('angle').value=Math.round(angle);$('power').value=power;draw();});
+const finishDrag=()=>{if(!drag)return;drag=false;let pull=start&&last?Math.hypot(last.x-start.x,last.y-start.y):0;if(pull>10){power=Math.max(8,Math.min(100,Math.round(pull*1.15)));$('power').value=power;shoot();}else draw();};
+c.addEventListener('pointerup',finishDrag);c.addEventListener('pointercancel',()=>{drag=false;start=last=null;draw();});
+c.addEventListener('lostpointercapture',()=>{if(drag){drag=false;start=last=null;draw();}});
+document.addEventListener('keydown',e=>{if($('game').classList.contains('hidden'))return;const t=e.target;if(t!==c&&t!==document.body&&t!==document.documentElement)return;if(e.key==='ArrowLeft')angle=(angle+5)%360;else if(e.key==='ArrowRight')angle=(angle+355)%360;else if(e.key==='+')power=Math.min(100,power+5);else if(e.key==='-')power=Math.max(1,power-5);else if(e.key==='Enter'){if(t===c||t===document.body||t===document.documentElement){shoot();e.preventDefault();}return;}else return;e.preventDefault();$('angle').value=angle;$('power').value=power;draw();});
+renderRoster();
+})();
+</script></body></html>

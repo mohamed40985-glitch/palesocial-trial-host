@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ظلال المدينة — محرك اللعب</title>
+<link rel="stylesheet" href="css/utility.css?v=3"/>
+</head>
+<body>
+<div id="wrapper">
+<div id="stage">
+<div id="game"></div>
+<div id="vignette"></div>
+<div id="hitflash"></div>
+<div id="status"><div id="wanted"></div><div id="hpwrap"><div id="hp"></div></div></div>
+<div id="toast"></div>
+<div id="banner"></div>
+<div id="hud">
+  <div class="hud-box"><b>ظلال المدينة</b><br><span class="dim">قيادة ومطاردة</span></div>
+  <div class="hud-box" id="hudSpeed">مشي</div>
+  <div class="hud-box" id="weaponHud">مسدس  17 / 100</div>
+</div>
+<canvas id="minimap" width="96" height="96"></canvas>
+<div id="density">
+  <span class="dim">الازدحام</span><br><b id="trafficCount">14 سيارة</b><br>
+  <button onclick="changeTraffic(1)">+</button>
+  <button onclick="changeTraffic(-1)">&minus;</button>
+</div>
+</div>
+<div id="controls">
+  <div class="dpad">
+    <div></div><div class="btn" id="up">▲</div><div></div>
+    <div class="btn" id="left">◀</div><div class="btn" id="down">▼</div><div class="btn" id="right">▶</div>
+  </div>
+  <div class="actions">
+    <div class="btn btn-round" id="btnE">E<span class="sub">دخول</span></div>
+    <div class="btn btn-round" id="btnHorn">♪<span class="sub">بوق</span></div>
+    <div class="btn btn-round" id="btnWeapon">⇄<span class="sub">تبديل</span></div>
+    <div class="btn btn-round" id="btnReload">⟳<span class="sub">تعبئة</span></div>
+    <div class="btn btn-round" id="btnFire">✹<span class="sub">نار</span></div>
+  </div>
+</div>
+</div>
+<script src="phaser.min.js"></script>
+<script src="assets/world.js"></script>
+<script src="assets/visuals.js"></script>
+<script src="assets/vehicles.js"></script>
+<script src="assets/sounds.js"></script>
+<script src="assets/audio.js"></script>
+<script src="assets/scenes/GameScene.js"></script>
+<script src="assets/police.js"></script>
+<script src="assets/medical.js"></script>
+<script src="assets/main.js"></script>
+</body>
+</html>
+<!-- Gangster2D -->

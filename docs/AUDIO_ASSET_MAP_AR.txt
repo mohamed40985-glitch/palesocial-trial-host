@@ -1,0 +1,11 @@
+خريطة ملفات الأصوات
+===================
+1) لودو: games/Ludo/audio/dice-roll.mp3 — مأخوذ من صوت النرد المستخدم في السلم والحية.
+2) سحب البطاقة: games/shared-audio/card-draw.wav — تستخدمه طبقة الأصوات المشتركة للأحداث التي تطلب card_draw.
+3) أونو: الأصوات الأصلية المستقلة داخل games/UNO/audio/.
+4) ألف ميل: الأصوات الأصلية المستقلة داخل games/AlfMile/sounds/.
+لتغيير صوت لودو استبدل dice-roll.mp3 بالاسم نفسه. لتغيير صوت سحب البطاقة استبدل card-draw.wav بالاسم نفسه.
+5) سكوبا/إسكوبا: توزيع الورق ووضعه وأخذه وتسجيل النقاط — ملفات Card and Board داخل sounds/library400.
+6) فاركل: رمي النرد وخسارة الرمية وتسجيل النقاط — ملفات dice_shake_2 وRetro/hurt وcoin_2 وpower_up داخل sounds/library400.
+7) الشدة: وضع الورقة وسحبها — ملفات chips_place_3 وcard_draw_2 داخل sounds/library400.
+التفاصيل وحدود الاختبار: docs/TABLE_GAMES_REAL_AUDIO_COVERAGE_AR_2026-11-10.txt.

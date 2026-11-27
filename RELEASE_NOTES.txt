@@ -1,0 +1,123 @@
+Palesocial Mobile Online — Development Build
+Build date: 2026-11-09
+
+Changes in this build:
+- Fixed OAuth initialization order: discover API origin first, then query provider readiness, then restore the session.
+- OAuth configuration failures now show a visible status message instead of being silently swallowed.
+- Improved Farkle scoring on the server for straights, three pairs, triples, and four/five/six of a kind.
+- Added Farkle scoring tests.
+- Updated cPanel deployment instructions in colloquial Arabic.
+- Updated game readiness and project status reports to accurately describe remaining work.
+
+Validation:
+- npm run check passed in the development environment.
+- ZIP integrity must be checked after packaging.
+
+Not a final public release:
+- Production deployment was not performed.
+- OAuth provider credentials were not tested.
+- PostgreSQL production connectivity was not tested.
+- TURN/WebRTC was not tested across networks.
+- Android/iPhone device testing was not performed.
+- Several game rule engines and user interfaces are still incomplete; see ONLINE_GAME_READINESS_AR.txt.
+- Monopoly remains excluded by request.
+
+2026-11-09 — Engine corrections:
+- Farkle: corrected hot-dice detection for a six-die straight and three pairs; banking is rejected until the current roll selection is resolved.
+- Mille: expanded the card shoe to four copies so a nine-player table can deal six cards to every player and retain a draw pile.
+- Mille: validate that a card was drawn before applying any card effect; reaching exactly 1000 miles ends the game and records the winner.
+- All engines: reject further actions once the game phase is finished.
+- Added regression tests; npm run check passes locally.
+
+
+تحديث متابعة إضافي — 9 نوفمبر 2026 (أونو):
+- إصلاح إعلان UNO: يمكن للاعب إعلان أونو ضمن حركة لعب الورقة التي تُبقي ورقة واحدة في يده (callUno=true).
+- إذا نسي الإعلان، يستطيع اللاعب التالي استخدام catchUno لفرض سحب ورقتين على اللاعب الذي نسي.
+- أضيفت اختبارات للإعلان الصحيح، ولحالة عدم الإعلان ثم التقاط المخالفة.
+- npm run check: ناجح بعد التعديل.
+- لا يعني ذلك اكتمال كل قواعد أونو الاختيارية أو جميع الألعاب؛ ما زالت هناك اختبارات تكامل ومزامنة أجهزة فعلية مطلوبة.
+
+- واجهة أونو: أضيف تأكيد إعلان UNO عند لعب الورقة التي تترك ورقة واحدة، وخيار الإمساك بالمخالف للاعب التالي عند نسيان الإعلان.
+
+2026-11-09 — Battleship and Domino validation:
+- Battleship now rejects fleets whose ships touch, including diagonally, and rejects placement after the placement phase.
+- Battleship stores only the validated ship coordinate fields and keeps opponent fleet positions private.
+- Added tests for legal/illegal fleets, private fleet visibility, turn switching, and repeated shots.
+- Added Domino tests for invalid end matching and disallowing a draw when a legal tile is available.
+- npm run check passes locally.
+
+
+
+تحديث إضافي — سفن المعارك والدومينو — 9 نوفمبر 2026:
+- سفن المعارك: إضافة سجل ضربات عام يصل إلى عرض كلا اللاعبين، ويحتوي فقط على إحداثيات الضربة ونتيجتها ومعلومات إغراق السفينة؛ لا يحتوي مواقع الأسطول المخفية.
+- سفن المعارك: إظهار حدث إغراق السفينة وطولها عند تدميرها بالكامل، مع استمرار المباراة حتى إغراق الأسطول كاملاً.
+- إضافة اختبارات لتأكد ظهور سجل الضربات لكلا اللاعبين، وعدم تسريب بيانات الأسطول، وإكمال المباراة عند إصابة جميع خلايا السفن.
+- الدومينو: عند انسداد اللعب وانتهاء جميع اللاعبين من التمرير، تُحسب نقاط القطع المتبقية؛ إذا تعادل أقل مجموع نقاط تُسجل نتيجة تعادل بدل اختيار لاعب عشوائياً كفائز.
+- أضيفت اختبارات لحالة التعادل في الدومينو.
+- npm run check: ناجح بعد هذه التعديلات.
+
+تنبيه: سجل ضربات سفن المعارك أصبح جزءاً من حالة المحرك التي تصل إلى اللاعبين؛ لم يتم إجراء اختبار اتصال حي على جهازين، ولا يزال يلزم اختبار الواجهة النهائية. هذه ليست شهادة اكتمال 100%.
+
+2026-11-09 — متابعة إصلاحات اللعب الجماعي:
+- عرض سجل الطلقات العام في واجهة سفن المعارك مع إعلان الإصابة وإغراق السفن وإحداثيات واضحة لقارئات الشاشة.
+- منع سحب أو تمرير الدور في الدومينو قبل وضع أول قطعة، وتحسين إظهار أزرار السحب والتمرير بحسب الحركة المتاحة.
+- إضافة اختبار افتتاح الدومينو، ونجاح npm run check.
+
+2026-11-09 — Basra rules correction:
+- Jack (11) automatically sweeps all table cards.
+- Normal captures remove only selected cards and preserve the rest of the table.
+- Remaining table cards are awarded to the last capturing player at the end of the final deal.
+- Tied scores are exposed as a draw with winnerSeats rather than an arbitrary winner.
+- Added regression tests for sweep, partial capture, final leftovers, and tied results.
+
+2026-11-09 — Tarneeb trick scoring:
+- Ace now ranks above king in trick resolution.
+- Each won trick is credited to the winning partnership (opposite seats).
+- Added regression coverage for trump and ace-high resolution.
+
+2026-11-09 — Tarneeb contract scoring correction
+- Contract success/failure now updates cumulative partnership scores at round end.
+- Round trick counters are separate from cumulative scores; added regression coverage.
+
+2026-11-09 — طرنيب: استكمال دورة المزايدة
+- المزايدة تنتقل بين اللاعبين ولا يبدأ اللعب بعد أول عرض.
+- قبول العروض الأعلى فقط من 7 إلى 13، مع تمرير المزايدة.
+- اعتماد أعلى مزايد بعد ثلاث تمريرات متتالية وتعيين الحكم ودور البداية.
+- تحديث واجهة اللعب لعرض أعلى مزايدة والعقد.
+- اختبارات المحرك وفحص JavaScript ناجحة.
+
+2026-11-09 — Tarneeb all-pass redeal
+- Allow a player to pass before the first bid.
+- If all four players pass without a bid, redeal 13 cards to each player and rotate the opening bidder.
+- Expose the pass action in the bidding UI even when there is no current high bid.
+- Add a regression test for all-pass redeal, hand sizes, and opening-seat rotation.
+
+
+تحديث 2026-11-09 — تركس (مرحلة أولى من قواعد المملكة والعقود):
+- أضيفت مرحلة اختيار العقد قبل بدء الجولة، ولا يستطيع اختيار العقد إلا اللاعب صاحب المملكة الحالي.
+- أضيفت العقود الخمسة: ملك الكبة، البنات، الديناري، اللطوش، وتركس.
+- العقود الأربعة الأولى تستخدم لعب الأكلات مع احتساب العقوبة على اللاعب الذي يلتقط الورقة/الأكلات المستهدفة: ملك الكبة -75، كل بنت -25، كل ديناري -10، وكل أكلة في اللطوش -15.
+- عقد تركس أصبح لوحة تسلسل مستقلة: يبدأ كل نوع بالسبعة ثم يسمح بالورقة المتصلة التالية صعوداً أو نزولاً، مع تمرير الدور عند عدم وجود حركة قانونية.
+- نقاط ترتيب إنهاء اليد في عقد تركس: 200، 150، 100، 50.
+- يتناوب صاحب المملكة إلى المقعد التالي عند بدء اليد التالية.
+- أضيفت عناصر اختيار العقد ورسالة انتظار صاحب المملكة وشرح مبسط لتسلسل السبعة في الواجهة.
+- أضيفت اختبارات اختيار العقد، منع الاختيار من غير صاحب الدور، عقوبات ملك الكبة والبنات والديناري واللطوش، ترتيب عقد تركس، وتناوب صاحب المملكة.
+- نتيجة npm run check: ناجح، وظهرت game engine tests passed.
+- ملاحظة نطاق: هذا تنفيذ أولي قابل للعب لكل عقد على مستوى اليد الواحدة؛ لم يكتمل بعد نظام المملكة الكامل الذي يدير دورة العقود الخمسة لكل لاعب عبر أربع ممالك، كما ينبغي تأكيد قيم النقاط وفق النسخة المحلية التي تعتمدها المنصة.
+
+
+تحديث 2026-11-09 — دورة ممالك تركس الكاملة:
+- إدارة خمس عقود مختلفة لكل مملكة، ومنع تكرار العقد داخل المملكة.
+- صاحب المملكة يحتفظ بدوره عبر خمس أيادٍ ثم تنتقل المملكة للمقعد التالي.
+- إنهاء دورة اللعبة بعد إكمال 20 عقداً مع إعلان النتيجة النهائية والتعادل.
+- عرض تقدم الممالك والعقود المتبقية في الواجهة.
+- اجتازت اختبارات المحرك بعد إضافة اختبارات دورة المملكة.
+
+2026-11-12 — Release candidate v2
+- Mille Bornes server engine aligned with the Palesocial card catalogue and local rules: safety cards, coup-fourre, mileage limits, optional reverse/skip cards, team/match scoring, discard and round replay.
+- Farkle server scoring aligned with Palesocial's displayed score table and final-round behavior.
+- Domino now starts from the highest double, scores complete rounds, handles blocked ties, and continues to the match target.
+- Scopa now validates sum-captures and exact-match priority on the server and guides the client selection UI.
+- Survival Arena energy theft now persists as a penalty until the target's next turn, in both server and local flows.
+- Added JWT placeholder rejection and a production readiness report for database, SMTP, TURN and OAuth configuration.
+- All local npm run check tests passed. Production deployment and external credentials remain unverified.

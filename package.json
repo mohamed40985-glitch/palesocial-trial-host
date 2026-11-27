@@ -1,0 +1,12 @@
+{
+  "name": "palesocial-hosted-trial",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Palesocial hosted trial — Node/Express/Socket.IO",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server/palesocial_server/app.js"
+  }
+}

@@ -1,0 +1,16 @@
+خريطة المشروع
+=============
+public/index.html : واجهة المنصة الرئيسية.
+public/assets/palesocial-client.js : اتصال الحسابات والشات والطاولات والخادم.
+public/palesocial-server.json : إعداد اكتشاف عنوان API.
+server/palesocial_server/ : خادم Node.js وقاعدة البيانات وواجهات API وSocket.IO.
+games/AlfMile/ : لعبة ألف ميل وأصواتها.
+games/UNO/ : لعبة أونو وأصواتها.
+games/Millionaire/ : من سيربح المليون.
+games/Billiards/ : البلياردو.
+games/Battleship_UNMODIFIED/ : سفن المعركة دون تعديل.
+games/Ludo/ : أصول لودو الصوتية؛ محركها الحالي ما زال ضمن public/index.html.
+games/shared-audio/ : أصوات مشتركة قابلة للاستبدال.
+games/Farkle وMonopoly وDomino وScopa وSurvivalArena وShedda وSnakesAndLadders : ملفات تعريف الأصول للألعاب التي ما زال محركها مضمّناً في الواجهة الرئيسية.
+docs/ : التقارير وتعليمات النشر والاختبار وخريطة الأصوات.
+archive/ : نسخ وأصول قديمة محفوظة دون حذف.

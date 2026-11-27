@@ -1,0 +1,70 @@
+إصلاح خاص برفع Palesocial داخل المسار /App2/
+تاريخ الإصلاح: 11-11-2026
+
+سبب العطل الذي عالجته هذه النسخة:
+الواجهة كانت تطلب ملف JavaScript وSocket.IO من جذر الدومين (/assets و/socket.io)، بينما الصفحة منشورة تحت /App2/. هذا قد يمنع تحميل كود الأزرار بالكامل، فتبدو أزرار إنشاء الحساب ونسيت كلمة المرور وتسجيل الدخول وكأنها لا تعمل.
+
+التغييرات:
+1. جعل مسارات ملفات JavaScript وSocket.IO نسبية إلى مجلد الصفحة.
+2. جعل اكتشاف palesocial-server.json نسبياً إلى مجلد الصفحة.
+3. جعل عنوان API الافتراضي يتبع مجلد الصفحة، مثل https://palesocial.com/App2/.
+4. جعل اتصال Socket.IO يستخدم مساراً متوافقاً مع عنوان API.
+5. مزامنة ملف index.html الموجود في جذر الحزمة مع public/index.html.
+6. إضافة اختبارات تمنع رجوع مشكلة مسارات /App2/.
+
+طريقة النشر الصحيحة:
+أ) هذه الحزمة ليست مجرد ملفات HTML ثابتة. يجب تشغيل خادم Node.js وقاعدة PostgreSQL.
+ب) ارفع محتويات مجلد المشروع كاملة بحيث تبقى المجلدات التالية في بنية المشروع نفسها:
+   public/
+   games/
+   sounds/
+   server/palesocial_server/
+ج) في cPanel Node.js App اجعل Application Root هو:
+   server/palesocial_server
+   واجعل Startup File:
+   app.js
+د) يجب أن يوجّه إعداد Application URL أو Reverse Proxy المسار:
+   https://palesocial.com/App2/
+   إلى تطبيق Node.js نفسه، مع تمرير المسارات الفرعية /App2/api و/App2/socket.io إلى التطبيق دون إسقاطها أو توجيهها إلى مجلد ثابت آخر.
+هـ) داخل إعدادات التطبيق:
+   PUBLIC_ORIGIN=https://palesocial.com
+   PUBLIC_DIR=public
+   DATABASE_URL=رابط قاعدة البيانات الصحيح
+   JWT_SECRET=قيمة عشوائية قوية
+   وبقية إعدادات SMTP وOAuth حسب الدليل الكامل.
+و) نفّذ npm install ثم npm run migrate بعد إعداد قاعدة البيانات، ثم أعد تشغيل التطبيق.
+ز) لا ترفع ملفات public فقط إلى مدير الملفات وتتوقع أن تعمل الحسابات؛ يجب أن يكون Node.js API شغالاً ومربوطاً بالمسار.
+
+فحص سريع بعد الرفع:
+1. افتح:
+   https://palesocial.com/App2/assets/palesocial-client.js
+   يجب أن يظهر ملف JavaScript وليس 404 أو صفحة HTML.
+2. افتح:
+   https://palesocial.com/App2/palesocial-server.json
+   يجب أن يظهر JSON فيه apiBase فارغ.
+3. افتح:
+   https://palesocial.com/App2/health
+   يجب أن يرجع JSON من الخادم مع ok=true ووجود اتصال قاعدة البيانات.
+4. افتح:
+   https://palesocial.com/App2/health/ready
+   راجع database وsmtp وoauth.
+5. افتح:
+   https://palesocial.com/App2/socket.io/socket.io.js
+   يجب أن يظهر ملف عميل Socket.IO.
+6. جرّب إنشاء حساب ببريد جديد وكلمة مرور لا تقل عن 12 خانة.
+7. جرّب نسيت كلمة المرور بعد ضبط SMTP.
+8. جرّب Google وFacebook وApple بعد إضافة مفاتيحها الحقيقية وتسجيل عناوين Callback الصحيحة.
+
+إذا ظهر 404 في health أو socket.io:
+هذا يعني أن إعداد الاستضافة لا يمرر المسار /App2 إلى تطبيق Node.js كما يجب. لا تعالج ذلك بتغيير كلمات المرور أو مفاتيح Google. اطلب من شركة الاستضافة إعداد reverse proxy / Passenger mapping لمسارات التطبيق. قد تختلف طريقة cPanel بين الشركات، ولا يمكن ضمانها دون معرفة لوحة الاستضافة الفعلية.
+
+عناوين OAuth Callback:
+Google:
+https://palesocial.com/App2/api/auth/oauth/callback/google
+Facebook:
+https://palesocial.com/App2/api/auth/oauth/callback/facebook
+Apple:
+https://palesocial.com/App2/api/auth/oauth/callback/apple
+
+تنبيه مهم:
+عناوين Callback في هذا القسم تختلف عن العناوين الافتراضية في دليل النشر على جذر الدومين. بما أن هذه النسخة تعمل تحت /App2/، أضفت في هذه النسخة APP_BASE_PATH لمعالجة بادئة /App2 داخل Express، كما أضفت SOCKET_PATH لمسار Socket.IO. يجب أن يمرر الـ Reverse Proxy المسارات الخارجية /App2/* إلى التطبيق مع إبقاء البادئة حتى يزيلها التطبيق داخلياً. إذا كانت الاستضافة تزيل البادئة قبل وصول الطلب، فلا تستخدم هذا الإعداد كما هو؛ يجب ضبط proxy لتمريرها كما هي أو تعديل APP_BASE_PATH وفق سلوك الاستضافة.

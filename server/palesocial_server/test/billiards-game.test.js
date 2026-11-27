@@ -1,0 +1,14 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {base,action}=require('../src/game-engine');
+const players=[{seat:0,user_id:'u1',display_name:'A'},{seat:1,user_id:'u2',display_name:'B'}];
+const game=base('billiards',players);
+assert.equal(game.phase,'break');assert.equal(game.balls.length,16);assert.ok(game.balls.some(b=>b.number===0&&!b.pocketed));
+assert.throws(()=>action(game,0,'u1',{type:'shoot',angle:-1,power:.5}),/الاتجاه من 0 إلى 360/);
+assert.throws(()=>action(game,0,'u1',{type:'shoot',angle:45,power:1.1}),/الاتجاه من 0 إلى 360/);
+assert.throws(()=>action(game,1,'u2',{type:'shoot',angle:0,power:.5}),/ليس دورك/);
+const shot=action(game,0,'u1',{type:'shoot',angle:0,power:.5});
+assert.equal(game.shots.length,1);assert.equal(shot.shot.firstContact,1);assert.equal(game.phase,'playing');assert.equal(game.turnSeat,1);assert.ok(game.balls.every(b=>b.vx===0&&b.vy===0));
+const foul=action(game,1,'u2',{type:'shoot',angle:180,power:.3});
+assert.equal(foul.foul,true);assert.equal(game.foulCount,1);assert.equal(game.turnSeat,0);const cue=game.balls.find(b=>b.number===0);assert.equal(cue.pocketed,false);assert.equal(cue.x,.25);assert.equal(cue.y,.5);
+console.log('Billiards game-engine break, collision, turn, foul and cue-ball reset tests passed');

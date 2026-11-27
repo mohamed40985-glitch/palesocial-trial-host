@@ -1,0 +1,14 @@
+'use strict';
+const assert=require('node:assert/strict');
+const calls=require('../src/direct-call-state');
+const a='user-a',b='user-b',c='user-c';
+assert.equal(calls.reserve(a,b),true,'first pair should reserve');
+assert.equal(calls.isPaired(a,b),true,'pair should be symmetric');
+assert.equal(calls.reserve(a,c),false,'caller cannot start a second call');
+assert.equal(calls.reserve(c,b),false,'callee cannot be pulled into another call');
+assert.equal(calls.release(a,c),false,'unrelated hangup must not release pair');
+assert.equal(calls.releaseByUser(b),a,'disconnect should return peer');
+assert.equal(calls.isPaired(a,b),false,'disconnect should clear both sides');
+assert.equal(calls.reserve(a,c),true,'released users can start a new call');
+assert.equal(calls.release(a,c),true,'hangup should release pair');
+console.log('direct call state tests passed');

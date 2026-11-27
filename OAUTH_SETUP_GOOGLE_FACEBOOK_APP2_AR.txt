@@ -1,0 +1,72 @@
+إعداد تسجيل الدخول الخارجي في Palesocial
+========================================
+
+الأسرار لا تُنشأ من داخل المشروع ولا يجوز اختراعها. يجب أن ينشئ مالك المنصة التطبيقات من لوحات المزودين، ثم يضع القيم في Environment Variables على خادم Node فقط.
+
+أولاً: إعداد المسار
+------------------
+إذا كان الموقع على https://palesocial.com/App2/:
+PUBLIC_ORIGIN=https://palesocial.com
+APP_BASE_PATH=/App2
+SOCKET_PATH=/App2/socket.io
+
+إذا كان على جذر النطاق، اترك APP_BASE_PATH فارغاً واستخدم SOCKET_PATH=/socket.io.
+
+ثانياً: Google
+-------------
+1. افتح Google Cloud Console وأنشئ OAuth Client من النوع Web application.
+2. Authorized JavaScript origin:
+   https://palesocial.com
+3. Authorized redirect URI عند استخدام /App2:
+   https://palesocial.com/App2/api/auth/oauth/callback/google
+   وعلى الجذر:
+   https://palesocial.com/api/auth/oauth/callback/google
+4. خزّن القيم على الخادم:
+   GOOGLE_CLIENT_ID
+   GOOGLE_CLIENT_SECRET
+5. إذا كان التطبيق في وضع Testing، أضف حسابات الاختبار إلى Test users.
+
+ثالثاً: Facebook
+----------------
+1. أنشئ تطبيقاً في Meta for Developers وأضف Facebook Login للويب.
+2. App Domains: palesocial.com
+3. Valid OAuth Redirect URI عند /App2:
+   https://palesocial.com/App2/api/auth/oauth/callback/facebook
+   وعلى الجذر:
+   https://palesocial.com/api/auth/oauth/callback/facebook
+4. خزّن القيم على الخادم:
+   FACEBOOK_APP_ID
+   FACEBOOK_APP_SECRET
+5. أكمل متطلبات Meta والمراجعة اللازمة قبل إتاحة التطبيق للجمهور. قد لا يرسل Facebook بريداً إلكترونياً لبعض الحسابات؛ لا ينشئ Palesocial بريداً وهمياً ولا يدمج حسابين تلقائياً.
+
+رابعاً: Apple
+-------------
+1. يلزم حساب Apple Developer مفعّل.
+2. أنشئ App ID وفعّل Sign in with Apple.
+3. أنشئ Services ID واستخدمه كـ APPLE_CLIENT_ID، واضبط Return URL حرفياً:
+   https://palesocial.com/App2/api/auth/oauth/callback/apple
+   أو على الجذر:
+   https://palesocial.com/api/auth/oauth/callback/apple
+4. أنشئ Sign in with Apple Key ونزّل ملف .p8.
+5. خزّن على الخادم:
+   APPLE_CLIENT_ID
+   APPLE_TEAM_ID
+   APPLE_KEY_ID
+   APPLE_PRIVATE_KEY
+6. احتفظ بملف .p8 في مكان آمن ولا ترفعه إلى public ولا ترسله في المحادثة.
+
+خامساً: التحقق
+--------------
+بعد حفظ المتغيرات وإعادة تشغيل تطبيق Node افتح:
+https://palesocial.com/App2/health/ready
+
+أو /health/ready إذا كان النشر على الجذر.
+يجب أن تظهر oauth.google وoauth.facebook وoauth.apple بقيمة true. هذه علامة أن المفاتيح موجودة فقط، وليست إثباتاً أن تسجيل الدخول نجح؛ اختبر التدفق الحقيقي لكل مزود من زر تسجيل الدخول حتى عودة الحساب إلى Palesocial.
+
+Instagram
+---------
+Instagram ليس مزود تسجيل دخول عام لحسابات Instagram الشخصية في هذا المشروع. لا تعرضه كبديل Google/Facebook/Apple؛ ربط الحسابات الاحترافية موضوع منفصل ويتطلب إعداد Meta المناسب.
+
+تنبيه أمني
+----------
+لا تضع أي Client Secret أو Apple .p8 أو JWT_SECRET أو DATABASE_URL في HTML/JavaScript أو داخل مستودع عام. أدخلها مباشرة في لوحة استضافة الخادم فقط.

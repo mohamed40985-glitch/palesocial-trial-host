@@ -1,0 +1,3 @@
+require('dotenv').config();
+const fs=require('fs');const path=require('path');const {pool}=require('../src/db');
+(async()=>{try{const dir=__dirname;const schema=fs.readFileSync(path.join(dir,'schema.sql'),'utf8');await pool.query(schema);const files=fs.readdirSync(dir).filter(x=>/^migration_\d+.*\.sql$/.test(x)).sort();for(const file of files){process.stdout.write('Applying '+file+' ... ');await pool.query(fs.readFileSync(path.join(dir,file),'utf8'));console.log('OK');}console.log('Database schema and migrations are ready.');}catch(e){console.error('Migration failed:',e.message);process.exitCode=1;}finally{await pool.end();}})();

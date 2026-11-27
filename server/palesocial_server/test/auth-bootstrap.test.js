@@ -1,0 +1,17 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const root=path.join(__dirname,'../../../');
+const page=fs.readFileSync(path.join(root,'public/index.html'),'utf8');
+const rootPage=fs.readFileSync(path.join(root,'index.html'),'utf8');
+assert.equal(page,rootPage,'root and deployed static entry points must stay synchronized');
+assert.doesNotMatch(page,/<script src="assets\/auth-bootstrap\.js"><\/script>/,'a second authentication handler must not intercept the app\'s own login controls');
+for(const id of ['loginBtn','createAccount','sendResetCode','confirmReset'])assert.match(page,new RegExp("\\$\\('"+id+"'\\)"),'the app must wire its own '+id+' control');
+assert.match(page,/login\.onclick=async\(\)=>\{[\s\S]*?api\('\/api\/auth\/login'/,'login must use the original app handler and server endpoint');
+assert.match(page,/create\.onclick=async\(\)=>\{[\s\S]*?api\('\/api\/auth\/register'/,'signup must use the original app handler and server endpoint');
+assert.match(page,/setLoggedIn\(d\.user\)[\s\S]*?window\.enter\(\)/,'successful login must enter the app directly');
+assert.match(page,/sendResetCode'[\s\S]*?api\('\/api\/auth\/forgot-password'/,'password recovery must use the app handler and server endpoint');
+assert.match(page,/b\.onclick=\(\)=>\{if\(ok\)beginOAuth\(id\);\}/,'Google login must use the app OAuth handler');
+assert.match(page,/api\('\/api\/auth\/oauth\/start\/'\+provider/,'Google login must request its URL from the server');
+console.log('single authentication flow and static entry point tests passed');

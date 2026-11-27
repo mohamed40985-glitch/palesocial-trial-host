@@ -1,0 +1,41 @@
+تقرير دفعة العمل الصوتي — Palesocial
+التاريخ: 12-11-2026
+
+ما تم إنجازه فعلياً:
+1) جرد 471 ملفاً صوتياً موجوداً داخل المشروع.
+2) إنشاء sounds/ASSET_LICENSE_MANIFEST.json ويحتوي مسار كل ملف وحجمه وبصمة SHA-256 وحالة الترخيص ومصدر الملف المتاح.
+3) توثيق أن الأصول الموجودة لم تتضمن بيانات مصدر/ترخيص كافية في الأرشيف؛ لذلك لم يتم تصنيف أي منها على أنه مرخص تجارياً. النتيجة الحالية: 0 من 471 مثبتة تجارياً من المستندات الموجودة.
+4) توثيق مصادر بديلة قابلة للاستخدام بعد تنزيل ملفاتها وحفظ الترخيص: Kenney (CC0 1.0)، وMixkit Sound Effects Free License (تسمح صراحة بألعاب الفيديو والمشاريع التجارية مع منع إعادة توزيع الملفات منفردة).
+5) إضافة اختبار آلي audio-license-ledger.test.js يتحقق من وجود كل ملف، الحجم، SHA-256، وحالة الترخيص، ويمنع تغيّر الملفات دون تحديث السجل.
+6) إدخال الاختبار ضمن npm run check.
+7) تحديث خريطة الأصوات docs/AUDIO_ASSET_MAP_AR.txt وتوثيق حدود الترخيص.
+
+نتيجة الاختبارات:
+- npm run check: PASS.
+- game engine tests: PASS.
+- security regression tests: PASS.
+- realtime validation tests: PASS.
+- direct call state tests: PASS.
+- media validation tests: PASS.
+- Monopoly/table/Mille/Billiards audio coverage tests: PASS.
+- audio asset integrity: PASS (62 روابط صوتية، 471 ملفاً صوتياً صالح الحاوية).
+- audio license ledger: PASS (471 ملفاً محصوراً، 0 مثبتة تجارياً، مصدران موثقان لسياسة الترخيص).
+- monopoly online enablement: PASS.
+
+ما لم يتم فعله في هذه الدفعة:
+- لم يتم نسخ أي ملف صوت من TableEx أو QC Playroom APK؛ لم يصل إذن أو ترخيص تجاري من مالكيهما.
+- لم يتم تنزيل ملفات Kenney أو Mixkit الجديدة إلى المشروع بسبب عدم توفر تنزيل الملفات الثنائية في بيئة التنفيذ الحالية؛ صفحات الترخيص الرسمية تم التحقق منها فقط.
+- لم يتم تغيير الأصوات الموجودة أو الادعاء بأنها مرخصة. تبقى الأصوات المدمجة حالياً كما هي إلى أن يتم التحقق من مصدرها أو استبدالها بأصول مرخصة موثقة.
+- لا يوجد اختبار سمعي فعلي على Android/iOS في هذه البيئة.
+
+مصادر الترخيص:
+- Kenney support: https://kenney.nl/support
+- Kenney UI Audio: https://kenney.nl/assets/ui-audio
+- Kenney Interface Sounds: https://kenney.nl/assets/interface-sounds
+- Kenney Digital Audio: https://kenney.nl/assets/digital-audio
+- Kenney Impact Sounds: https://kenney.nl/assets/impact-sounds
+- Kenney Casino Audio: https://kenney.nl/assets/casino-audio
+- Mixkit Sound Effects Free License: https://mixkit.co/license/modal/sfxFree/
+
+الحكم:
+هذه دفعة تدقيق وضبط أصول صوتية مع اختبارات آلية. لا تعتبر موافقة قانونية على الأصول القديمة ولا إصداراً نهائياً. يجب إكمال تنزيل/استبدال الأصوات بمصادر مرخصة وإجراء اختبار تشغيل فعلي قبل اعتماد الصوت تجارياً.

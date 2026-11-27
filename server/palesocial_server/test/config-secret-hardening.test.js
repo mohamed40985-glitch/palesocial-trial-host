@@ -1,0 +1,10 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const source=fs.readFileSync(path.join(__dirname,'../src/server.js'),'utf8');
+assert.match(source,/jwtSecret\.length<64&&!renderGeneratedSecret/,'server must require a long manual JWT secret or a Render-generated 256-bit secret');
+assert.match(source,/Buffer\.from\(jwtSecret,'base64'\)\.length===32/,'server must accept only a 256-bit Render-generated base64 secret');
+assert.match(source,/REPLACE\|CHANGE_ME\|YOUR_SECRET\|PLACEHOLDER\|EXAMPLE/,'server must reject example or placeholder JWT secrets');
+assert.match(source,/openssl rand -hex 48/,'server must provide a safe secret-generation command');
+console.log('JWT secret configuration hardening tests passed');

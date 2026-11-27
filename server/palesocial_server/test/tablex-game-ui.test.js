@@ -1,0 +1,65 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const root=path.resolve(__dirname,'../../..');
+const client=fs.readFileSync(path.join(root,'public/assets/palesocial-client.js'),'utf8');
+const engine=fs.readFileSync(path.join(__dirname,'../src/game-engine.js'),'utf8');
+assert.match(client,/__psScopaSelection/,'Scopa must use a persistent accessible selection state');
+assert.match(client,/تأكيد لعب .*والتقاط/,'Scopa must offer an explicit capture confirmation');
+assert.doesNotMatch(client,/prompt\('أدخل أرقام الأوراق التي ستلتقطها من الطاولة/,'Scopa must not require entering capture indexes in a prompt');
+assert.match(client,/__psDominoSelection/,'Domino must use a selected tile and explicit endpoint controls');
+assert.match(client,/ضعها في الطرف الأيسر المفتوح/,'Domino must expose the legal left endpoint');
+assert.match(client,/ضعها في الطرف الأيمن المفتوح/,'Domino must expose the legal right endpoint');
+assert.doesNotMatch(client,/prompt\('اكتب left أو right/,'Domino must not ask players to type endpoint names');
+assert.match(client,/اختر الخصم المستهدف/,'Survival Arena must let players select an opponent');
+assert.match(engine,/a\.targetSeat===undefined\?null:Number\(a\.targetSeat\)/,'Survival engine must validate the chosen target on the server');
+assert.match(engine,/card\.effect==='blind'\)foe\.weak=/,'blind must reduce the target player’s next attack, matching the local rules');
+assert.match(engine,/if\(own\.weak\)\{damage=Math\.max\(0,damage-1\)/,'weakness must reduce the affected player’s next attack');
+assert.match(engine,/cardsPerPlayer=Math\.min\(3,Math\.floor\(s\.deck\.length\/s\.players\.length\)\)/,'Scopa partial final deal must distribute cards evenly');
+assert.match(client,/state\.phase==='roundReview'/,'Domino must expose the between-round review state');
+assert.match(client,/mpAction\('nextRound'\)/,'Domino must let players start the next scored round');
+assert.match(client,/state\.finalRoundRemaining/,'Farkle must show the remaining final-round players');
+assert.match(client,/const canCapture=matching\|\|sums\.has\(chosen\.value\)/,'Scopa must not offer a discard when a sum capture exists');
+assert.match(client,/c\.cardId/,'Mille must submit the unique server card identifier');
+assert.match(client,/mpAction\('discard'/,'Mille must let a player discard an unplayable drawn card');
+assert.match(client,/state\.pendingAttack\?\.target===window\.table\.serverSeat/,'Mille must expose the coup-fourre response window');
+assert.match(client,/لوحة السلم والحية من مئة مربع/,'Snakes and Ladders online must render a 100-square board');
+assert.match(client,/const snakes=state\.snakes\|\|\{\},ladders=state\.ladders\|\|\{\}/,'Snakes and Ladders board must render server-defined snake and ladder mappings');
+assert.match(engine,/function milleFinishRound/,'Mille must score rounds toward the match target');
+assert.match(engine,/coupFourre:counter/,'Mille must award and record coup-fourre');
+const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+assert.match(html,/energyPenalty=table\.players\.map\(\(\)=>0\)/,'local Survival must initialize deferred energy penalties');
+assert.match(html,/custom\.energyPenalty\[next\]/,'local Survival must apply stolen energy when the next turn begins');
+assert.match(html,/ستُخصم من طاقته عند بداية دوره التالي/,'local Survival must explain delayed energy theft');
+console.log('Survival, Scopa, Domino, Mille and Snakes & Ladders UI regression tests passed');
+
+const publicHtml=fs.readFileSync(path.join(root,'public/index.html'),'utf8');
+assert.match(publicHtml,/const external=\['uno','millionaire','battleship'\]/,'Billiards must stay inside the multiplayer table, not be hidden as an external game');
+assert.match(publicHtml,/function activateMultiplayerUI\(\)/,'Starting a multiplayer game must reveal the game area');
+assert.match(publicHtml,/document\.querySelector\('\.game-bottom-bar'\)\?\.classList\.remove\('hidden'\)/,'Starting a game must reveal persistent in-game navigation');
+assert.match(publicHtml,/شريط أدوات اللعب الثابت/,'The in-game navigation bar must have an accessible label');
+for(const label of ['اللاعبون','المراكز','السجل','القواعد','الخيارات','مغادرة'])assert.ok(publicHtml.includes("textContent='"+label+"'"),'Persistent in-game navigation must include '+label);
+assert.match(publicHtml,/canvas\.addEventListener\('pointerdown'/,'Billiards aiming must work by tapping/clicking the table');
+assert.match(publicHtml,/اتجاه تصويب عصا البلياردو بالدرجات/,'Billiards aiming control must be accessible');
+assert.match(publicHtml,/mpAction\('shoot',\{angle:a,power:v\}\)/,'Billiards must submit server-authoritative shots');
+assert.match(publicHtml,/mpAction\('declare',\{groups,discardCardId\}\)/,'Concan must expose its server-validated win declaration');
+assert.match(engine,/a\.angle<0\|\|a\.angle>360/,'Billiards server must validate the aiming angle');
+assert.match(engine,/if\(!foul&&!ownGroup&&objectPots\.length\)/,'Billiards must not assign ball groups after a foul');
+console.log('Persistent game navigation, Billiards aiming/routing, and Concan UI regression tests passed');
+
+for(const view of [html,publicHtml]){
+  assert.ok(view.includes("optionsBtn.hidden=key==='billiards'"),'Billiards must not expose the table-options button');
+  assert.ok(view.includes("String(table.gameKey||'')!=='ludo'"),'renderBoard must not build Ludo DOM for other games');
+  assert.ok(view.includes('installTableTitleLongPress'),'long-press on the table title must expose the players hub');
+  assert.ok(view.includes('aimDrag'),'Billiards must use one consistent pull-back aiming gesture');
+  assert.ok(view.includes('اسحب من قرب الكرة البيضاء'),'Billiards gesture hint must match the implemented aim gesture');
+}
+const standaloneBilliards=fs.readFileSync(path.join(root,'games','Billiards','Billiardo-Test-v73.html'),'utf8');
+assert.ok(standaloneBilliards.includes('syncBilliardsBotControls'),'standalone Billiards must scope reserve-bot controls');
+assert.ok(standaloneBilliards.includes('serverBacked=true;syncBilliardsBotControls()'),'server-backed Billiards tables must hide reserve-bot controls');
+
+assert.match(client,/الصوت متصل • فعّل المايك/,'Voice state must remain explicit while the game is open');
+assert.match(client,/انضم إلى غرفة صوت الطاولة/,'The persistent mic button must announce its action');
+assert.doesNotMatch(fs.readFileSync(path.join(root,'public/index.html'),'utf8'),/prompt\('أدخل أرقام الأوراق التي ستلتقطها/,'Basra capture selection must not use a prompt');
+assert.match(publicHtml,/__psBasraSelection/,'Basra must expose a visible table-card selection flow');

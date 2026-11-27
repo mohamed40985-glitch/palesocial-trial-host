@@ -1,0 +1,12 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const source=fs.readFileSync(require('node:path').join(__dirname,'../src/server.js'),'utf8');
+assert.match(source,/const productionReady=missing\.length===0/,'health readiness must require all configured production services');
+assert.match(source,/missing\.push\('smtp'\)/,'readiness report must expose missing SMTP');
+assert.match(source,/missing\.push\('turn'\)/,'readiness report must expose missing TURN');
+assert.match(source,/missing\.push\('oauth\.'\+provider\)/,'readiness report must expose missing OAuth providers');
+assert.match(source,/app\.get\('\/health\/auth-schema'/,'authentication database schema must have a dedicated health check');
+assert.match(source,/oauth_states:\['state_hash','provider','user_id','nonce','expires_at'\]/,'OAuth state table fields must be checked');
+assert.match(source,/user_identities:\['user_id','provider','provider_subject','provider_email'\]/,'OAuth identity table fields must be checked');
+console.log('production readiness report tests passed');

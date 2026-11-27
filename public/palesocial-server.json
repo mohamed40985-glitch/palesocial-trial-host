@@ -1,0 +1,5 @@
+{
+  "apiBase": "https://regions-beneath-const-generation.trycloudflare.com",
+  "healthPath": "/health/ready",
+  "socketPath": "/socket.io"
+}

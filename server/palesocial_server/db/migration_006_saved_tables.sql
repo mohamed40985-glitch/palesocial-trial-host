@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS saved_tables (
+ user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ table_id UUID NOT NULL REFERENCES tables_game(id) ON DELETE CASCADE,
+ saved_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+ PRIMARY KEY(user_id,table_id)
+);

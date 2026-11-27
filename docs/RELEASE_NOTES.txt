@@ -1,0 +1,49 @@
+ملاحظات إصدار — تحديث 9 نوفمبر 2026
+====================================
+- إصلاح خدمة الملفات الثابتة /games و /sounds من خادم Node.
+- إصلاح عرض أسماء الحسابات في قائمة لاعبي الطاولة للطاولات القديمة.
+- إضافة أصوات لودو المنفصلة وربط أحداث النرد والحركة والبيت والأكل والنهاية والفوز والخسارة والدور.
+- تحسين صدق استعادة كلمة المرور: عدم الادعاء بإرسال الرمز عندما لا يكون SMTP مهيأ.
+- إضافة /health/ready و /api/auth/providers لتشخيص الإعدادات.
+- منح دور المطوّر عند تسجيل الدخول للحساب المؤكد الذي يطابق ADMIN_EMAIL.
+- فحوص الصياغة والمسارات والأرشيف ناجحة.
+- لا تزال OAuth غير منفذة، ولم يتم نشر الحزمة على الموقع الحي أو اختبار قاعدة بيانات/مكالمات/لعب بين أجهزة حقيقية.
+
+تحديث متابعة إضافي — سكوبا وبسرة — 9 نوفمبر 2026:
+- إصلاح انتقال الدور بعد انتهاء أوراق الجولة وتوزيع دفعة جديدة في سكوبا؛ ينتقل الدور الآن إلى اللاعب التالي بعد آخر من لعب، بدلاً من إعادة الدور للاعب نفسه.
+- إصلاح انتقال الدور بعد توزيع دفعة جديدة في بسرة بالطريقة نفسها.
+- إضافة اختبارات محرك تغطي توزيع الأوراق وانتقال الدور في اللعبتين.
+- npm run check: ناجح بعد الإصلاح.
+
+2026-11-09 — Basra: fixed jack sweep, partial capture preservation, final leftover-card award, and tied-score draw reporting. Added regression tests.
+
+2026-11-09 — Tarneeb: ace-high rank and partnership trick scoring implemented with regression test.
+
+2026-11-09 — Tarneeb contract scoring correction
+- Track tricks won by each partnership for the current round separately from cumulative partnership score.
+- When the round ends, award the contract value to the declaring partnership if it reaches the bid; otherwise subtract the bid value.
+- Preserve cumulative partnership scores across rounds and reset only the per-round trick counters.
+- Add a regression test for a failed contract (8 bid, 6 tricks, -8 score).
+
+2026-11-09 — Tarneeb all-pass redeal
+- Passing is allowed before the first bid.
+- Four consecutive passes with no bid trigger a fresh deal and rotate the opening bidder.
+- UI now exposes pass during the opening auction.
+- Regression test added; local checks pass.
+
+
+تحديث 2026-11-09 — دورة ممالك تركس الكاملة:
+- إدارة خمس عقود مختلفة لكل مملكة، ومنع تكرار العقد داخل المملكة.
+- صاحب المملكة يحتفظ بدوره عبر خمس أيادٍ ثم تنتقل المملكة للمقعد التالي.
+- إنهاء دورة اللعبة بعد إكمال 20 عقداً مع إعلان النتيجة النهائية والتعادل.
+- عرض تقدم الممالك والعقود المتبقية في الواجهة.
+- اجتازت اختبارات المحرك بعد إضافة اختبارات دورة المملكة.
+
+2026-11-09 — Trix kingdom handoff fix:
+- After any Trix contract ends, the server now returns the round-review turn to the current kingdom owner.
+- The kingdom owner alone can advance to the next contract; other seats receive a clear wait message in the client.
+- Applied to both penalty contracts and the sequential Trix contract.
+- Added regression tests for a non-seat-zero kingdom owner, rejection of an unauthorized next-round action, and successful owner handoff.
+- Added a complete 20-contract progression test covering all four kingdoms and tie reporting.
+- `npm run check`: passed; `game engine tests passed`.
+\n2026-11-09: إصلاح زر متابعة إمكانية الوصول: ربط click handler للانتقال إلى تسجيل الدخول مع نقل التركيز إلى عنوان الصفحة.\n

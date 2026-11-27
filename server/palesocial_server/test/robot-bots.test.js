@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');
+const root=path.resolve(__dirname,'..');const tables=fs.readFileSync(path.join(root,'src/tables.js'),'utf8');const client=fs.readFileSync(path.resolve(root,'../../public/assets/robot-chat.js'),'utf8');const html=fs.readFileSync(path.resolve(root,'../../public/index.html'),'utf8');const migration=fs.readFileSync(path.join(root,'db/migration_012_named_ai_bots.sql'),'utf8');
+assert.match(tables,/router\.post\('\/:id\/bots'/);assert.match(tables,/owner_id!==req\.user\.id/);assert.match(tables,/is_bot=true/);assert.match(tables,/display_name/);assert.match(tables,/bot_voice/);assert.match(tables,/AI_PROVIDER_API_KEY/);assert.match(tables,/TAVILY_API_KEY/);assert.match(tables,/table_players WHERE table_id=\$1 AND user_id=\$2/);
+assert.match(tables,/function localBotKnows\(message,botName\)/);
+assert.match(tables,/أستطيع التحدث صوتياً عبر ميكروفون جهازك/);
+assert.match(tables,/أسمعك وأرد عليك بالصوت/);
+assert.doesNotMatch(tables,/كيف ألعب|قواعد اللعبة|gameHelp/,'the assistant must not fall back to game instructions');
+assert.match(tables,/if\(!apiKey\)\{\s*if\(localBotKnows\(v\.data\.message,botName\)\)return reply\(gameKey==='billiards'\?offlineAnswer\(\):localBotReply\(v\.data\.message,botName,gameKey\),false,true\);\s*const web=await webSearch\(\);/,'without an AI key, web search is only for questions the fallback cannot answer');
+assert.match(tables,/let answer=await ask\(systemFor\(''\)\);\s*if\(answer&&!unsure\(answer\)\)return reply\(answer,false,false\);\s*const web=await webSearch\(\);/,'with an AI key, web search runs only after an unsure answer');
+assert.match(tables,/const researched=await ask\(systemFor\(web\)\);/);
+assert.match(client,/SpeechSynthesisUtterance/);assert.match(client,/window\.PS_TABLE_MIC_SPEAK\?\.\(\)/);assert.ok(client.includes('/chat'));assert.ok(client.includes('bot.seat'));assert.match(client,/botRows/);assert.match(html,/SpeechRecognition/);assert.match(html,/<script src="assets\/robot-chat\.js"><\/script>/);assert.match(migration,/ADD COLUMN IF NOT EXISTS bot_voice/);assert.match(migration,/UNIQUE INDEX/);
+console.log('Named AI robot static checks passed.');

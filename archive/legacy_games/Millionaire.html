@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10172a">
+<title>من سيربح المليون؟ — لعبة مستقلة</title>
+<style>
+:root{color-scheme:dark;--bg:#081326;--panel:#13233d;--panel2:#1b3152;--gold:#e8bd58;--gold2:#ffe29a;--txt:#f7f8fc;--muted:#c4cede;--green:#167a59;--red:#a92f45;--line:#496080}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,"Noto Sans Arabic",Arial,sans-serif}
+body{font-size:18px;line-height:1.55}button,input,select,textarea{font:inherit}button{color:var(--txt);background:var(--panel2);border:2px solid var(--line);border-radius:14px;padding:12px 16px;min-height:50px;cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:4px solid var(--gold2);outline-offset:3px}button:disabled{opacity:.48;cursor:not-allowed}.primary{background:#176a53;border-color:#47c79a}.danger{background:#862b3c;border-color:#d66b7d}.gold{color:#1a2130;background:var(--gold);border-color:var(--gold2);font-weight:800}.hidden{display:none!important}
+.app{min-height:100svh;display:flex;flex-direction:column}.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid #344763;background:#0d1b31}.brand{font-weight:900;color:var(--gold2);font-size:clamp(20px,4vw,28px)}.wrap{width:min(900px,100%);margin:0 auto;padding:14px;flex:1}.panel{background:linear-gradient(145deg,#172a47,#102039);border:1px solid #405777;border-radius:20px;padding:18px;margin:12px 0;box-shadow:0 12px 34px #0003}.stack{display:grid;gap:12px}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}.muted{color:var(--muted)}label{display:grid;gap:6px;font-weight:700}input,select,textarea{width:100%;color:var(--txt);background:#09172b;border:1px solid #58708f;border-radius:12px;padding:12px}textarea{min-height:110px;resize:vertical}.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.menu-grid button{min-height:58px}.option{display:block}.game-screen{min-height:calc(100svh - 65px);display:flex;flex-direction:column;gap:10px;padding:10px 12px max(16px,env(safe-area-inset-bottom));max-width:900px;margin:auto;width:100%}.game-header{display:flex;align-items:center;justify-content:space-between;gap:8px}.pill{border:1px solid #6b7890;background:#152a47;padding:6px 12px;border-radius:999px;font-size:15px}.lifelines{display:grid;grid-template-columns:1fr 1fr;gap:9px}.lifelines button{border-color:#c99d45;background:#263653;color:#ffe7aa;font-weight:800}.lifelines button:disabled{opacity:.42}.question-card{border:2px solid var(--gold);border-radius:20px;background:radial-gradient(ellipse at top,#213e66,#142641 70%);padding:clamp(18px,4vw,30px);text-align:center;min-height:130px;display:grid;place-items:center}.question-card h2{font-size:clamp(21px,4vw,30px);line-height:1.6;margin:0}.answers{display:grid;grid-template-columns:1fr;gap:9px}.answer{width:100%;text-align:right;display:flex;align-items:center;gap:12px;min-height:60px;background:#142b4b;border:2px solid #536b8b;font-size:clamp(17px,3vw,21px)}.answer .letter{color:var(--gold2);font-weight:900;min-width:34px}.answer[aria-pressed=true]{border-color:var(--gold);background:#35435b}.answer.correct{background:#14583f;border-color:#59d5a0}.answer.wrong{background:#762b3b;border-color:#f08b9b}.answer.eliminated-option{visibility:hidden}.status{min-height:52px;padding:10px 12px;background:#0b1a30;border:1px solid #3d5576;border-radius:12px}.actions{display:flex;gap:10px;flex-wrap:wrap}.actions button{flex:1}.teamline{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.modal{position:fixed;inset:0;background:#000c;z-index:20;display:grid;place-items:center;padding:16px}.modal-card{width:min(560px,100%);max-height:85svh;overflow:auto;background:#142641;border:2px solid var(--gold);border-radius:18px;padding:18px}.bars{display:grid;gap:10px}.barrow{display:grid;grid-template-columns:28px 1fr 48px;gap:8px;align-items:center}.bar{height:16px;border-radius:99px;background:#0a1527;overflow:hidden}.bar>span{display:block;height:100%;background:linear-gradient(90deg,#b68b36,#ffe19a)}.player-list{display:grid;gap:8px;padding:0;list-style:none}.player-list li{background:#0c1b30;border:1px solid #3e5575;border-radius:10px;padding:8px 12px}.small{font-size:14px}.footer-note{text-align:center;color:#9eabc0;font-size:13px;padding:12px}
+@media(min-width:650px){.answers{grid-template-columns:1fr 1fr}.game-screen{justify-content:flex-start}.question-card{min-height:160px}}
+@media(max-width:390px){body{font-size:16px}.wrap{padding:9px}.panel{padding:13px}.topbar{padding:8px}.lifelines button{padding:9px 7px;font-size:15px}.answer{min-height:56px;padding:9px}.menu-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar"><div class="brand">من سيربح المليون؟</div><button id="topOptions" type="button" aria-expanded="false" aria-controls="optionsPanel">الخيارات الإضافية</button></header>
+<main class="wrap">
+<div id="optionsPanel" class="panel stack hidden">
+<h2>خيارات اللعبة</h2>
+<button id="startFromOptions" class="primary">بدء اللعبة</button>
+<button id="howBtn">كيفية اللعب</button>
+<button id="saveBtn">احفظ اللعبة</button>
+<button id="resumeBtn" class="hidden">استعادة اللعبة المحفوظة</button>
+<button id="removeBtn" class="danger">إزالة / إعادة ضبط اللعبة</button>
+<button id="botBtn" disabled aria-describedby="botHelp">إضافة مساعد — غير متاحة</button>
+<p id="botHelp" class="small muted">هذه المسابقة لا تدعم اللعب ضد مساعد؛ يمكن اللعب فرديًا أو مع لاعبين حقيقيين.</p>
+<button id="leaveBtn">مغادرة شاشة اللعبة</button>
+</div>
+<section id="setupScreen" class="panel stack" aria-labelledby="setupTitle">
+<h1 id="setupTitle">مرحبًا بك في المسابقة</h1>
+<p class="muted">مسابقة عربية متعددة اللاعبين والفرق. حدّد عدد المشاركين والفرق المتساوية، وحدّث بنك الأسئلة عبر الإنترنت لمنع تكرار الأسئلة.</p>
+
+<label for="playerCount">عدد اللاعبين (من 1 إلى 20)</label>
+<select id="playerCount">
+<label for="teamCount">عدد الفرق (يجب أن يتوزع اللاعبون بالتساوي)</label>
+<select id="teamCount"><option value="0">بدون فرق — منافسة فردية</option></select>
+<p id="teamHelp" class="muted small" aria-live="polite">يمكنك اختيار منافسة فردية أو عدد فرق يقسم اللاعبين بالتساوي.</p>
+<label for="playerNames">أسماء اللاعبين (اسم في كل سطر، بالترتيب الذي تريدونه)</label>
+<textarea id="playerNames" placeholder="اللاعب الأول&#10;اللاعب الثاني&#10;اللاعب الثالث"></textarea>
+<p id="modeHelp" class="muted small">في الفرق: يتوزع اللاعبون بالتناوب على الفرق بالتساوي. عند استبعاد لاعب يتم تخطيه تلقائيًا، وتفوز آخر مجموعة يبقى فيها لاعبون.</p>
+<div class="row"><button id="startBtn" class="primary gold">بدء المسابقة</button><button id="refreshQuestions">تحديث الأسئلة عبر الإنترنت</button></div>
+<div id="bankInfo" class="status" role="status" aria-live="polite">يمكنك تحديث بنك الأسئلة عبر الإنترنت قبل بدء المسابقة.</div>
+</section>
+<section id="gameScreen" class="game-screen hidden" aria-label="شاشة المسابقة">
+<div class="game-header"><span id="turnBadge" class="pill">دور اللاعب</span><span id="progressBadge" class="pill">السؤال 1</span><button id="backSetup" type="button">إنهاء والعودة</button></div>
+<div class="teamline"><span id="teamScore" class="pill"></span><span id="activeCount" class="pill"></span></div>
+<div class="lifelines"><button id="fiftyBtn" type="button">حذف إجابتين · متاحة</button><button id="audienceBtn" type="button">الاستعانة بالجمهور · متاحة</button></div>
+<div class="question-card"><h2 id="questionText" tabindex="-1" aria-live="assertive"></h2></div>
+<div id="answers" class="answers" role="group" aria-label="الخيارات الأربعة"></div>
+<div id="status" class="status" role="status" aria-live="polite">اختر إجابة واحدة.</div>
+<div class="actions"><button id="confirmBtn" class="primary" disabled>تأكيد الإجابة</button><button id="nextBtn" class="gold" disabled>التالي</button></div>
+<div id="turnLog" class="small muted" aria-live="polite"></div>
+</section>
+</main>
+<footer class="footer-note">نسخة مستقلة قابلة للدمج لاحقًا في واجهة المنصة الموحدة.</footer>
+</div>
+<div id="audienceModal" class="modal hidden" role="presentation">
+<div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="audTitle">
+<h2 id="audTitle">نتيجة تصويت الجمهور</h2><p id="audIntro">هذه نسب تقديرية للمساعدة وليست ضمانًا لصحة الإجابة.</p><div id="audBars" class="bars"></div><button id="closeAudience" class="primary" style="margin-top:16px;width:100%">إغلاق والعودة للسؤال</button>
+</div></div>
+<div id="infoModal" class="modal hidden" role="presentation"><div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="infoTitle"><h2 id="infoTitle">معلومات</h2><div id="infoBody"></div><button id="closeInfo" class="primary" style="margin-top:14px;width:100%">إغلاق</button></div></div>
+<script>
+"use strict";
+const LOCAL_QUESTIONS = [["ما عاصمة فلسطين؟", ["القدس", "جنين", "رام الله", "طولكرم"], 0, "جغرافيا"], ["ما أكبر كواكب المجموعة الشمسية؟", ["الأرض", "المشتري", "المريخ", "الزهرة"], 1, "علوم"], ["كم عدد قارات العالم وفق التقسيم الشائع؟", ["5", "6", "7", "8"], 2, "جغرافيا"], ["ما الغاز الذي تمتصه النباتات في البناء الضوئي؟", ["الأكسجين", "النيتروجين", "ثاني أكسيد الكربون", "الهيدروجين"], 2, "علوم"], ["ما الحيوان المعروف بسفينة الصحراء؟", ["الحصان", "الجمل", "الغزال", "الفيل"], 1, "معلومات عامة"], ["كم ضلعًا للمثلث؟", ["2", "3", "4", "5"], 1, "رياضيات"], ["ما اللغة الرسمية في البرازيل؟", ["الإسبانية", "البرتغالية", "الفرنسية", "الإنجليزية"], 1, "جغرافيا"], ["ما الكوكب المعروف بالكوكب الأحمر؟", ["عطارد", "زحل", "المريخ", "نبتون"], 2, "علوم"], ["ما عاصمة اليابان؟", ["بكين", "سيول", "طوكيو", "بانكوك"], 2, "جغرافيا"], ["كم دقيقة في الساعة؟", ["15", "30", "60", "90"], 2, "رياضيات"], ["ما العضو الذي يضخ الدم في جسم الإنسان؟", ["الرئة", "القلب", "الكبد", "المعدة"], 1, "علوم"], ["أي محيط هو الأكبر مساحة؟", ["الأطلسي", "الهندي", "المتجمد الشمالي", "الهادئ"], 3, "جغرافيا"], ["ما ناتج 9 × 7؟", ["56", "63", "72", "79"], 1, "رياضيات"], ["ما اسم صغير الضفدع؟", ["شرغوف", "فرخ", "جرو", "حمل"], 0, "علوم"], ["ما عاصمة مصر؟", ["الإسكندرية", "القاهرة", "الأقصر", "أسوان"], 1, "جغرافيا"], ["كم عدد أيام السنة الكبيسة؟", ["364", "365", "366", "367"], 2, "معلومات عامة"], ["ما وحدة قياس الطاقة في النظام الدولي؟", ["النيوتن", "الجول", "الباسكال", "الكلفن"], 1, "علوم"], ["أي شهر يأتي بعد سبتمبر؟", ["أغسطس", "أكتوبر", "نوفمبر", "ديسمبر"], 1, "معلومات عامة"], ["كم عدد أضلاع الشكل السداسي؟", ["5", "6", "7", "8"], 1, "رياضيات"], ["ما عاصمة لبنان؟", ["طرابلس", "صيدا", "بيروت", "صور"], 2, "جغرافيا"], ["أي كائن يصنع غذاءه غالبًا باستخدام ضوء الشمس؟", ["النبات الأخضر", "الفطر", "الأسد", "الإنسان"], 0, "علوم"], ["ما أقرب نجم إلى الأرض؟", ["الشمس", "الشعرى اليمانية", "سيريوس", "النجم القطبي"], 0, "علوم"], ["ما عاصمة الأردن؟", ["إربد", "العقبة", "عمّان", "الزرقاء"], 2, "جغرافيا"], ["كم يساوي 12 × 8؟", ["86", "92", "96", "108"], 2, "رياضيات"], ["ما المعدن السائل في درجة حرارة الغرفة؟", ["الحديد", "الزئبق", "النحاس", "الألمنيوم"], 1, "علوم"], ["في أي قارة تقع الأرجنتين؟", ["أفريقيا", "آسيا", "أمريكا الجنوبية", "أوروبا"], 2, "جغرافيا"], ["ما اسم العملية التي يتحول فيها الماء إلى بخار؟", ["التكاثف", "التجمد", "التبخر", "الانصهار"], 2, "علوم"], ["كم عدد حروف اللغة العربية؟", ["26", "27", "28", "29"], 2, "لغة"], ["ما عاصمة فرنسا؟", ["ليون", "باريس", "مرسيليا", "نيس"], 1, "جغرافيا"], ["ما الحيوان الأسرع على اليابسة؟", ["الأسد", "الفهد", "الحصان", "الغزال"], 1, "علوم"], ["ما ناتج 144 ÷ 12؟", ["10", "11", "12", "14"], 2, "رياضيات"], ["أي كوكب يشتهر بحلقاته الواضحة؟", ["المريخ", "زحل", "عطارد", "الأرض"], 1, "علوم"], ["ما أكبر عضو في جسم الإنسان؟", ["القلب", "الكبد", "الجلد", "الرئة"], 2, "علوم"], ["ما عاصمة تركيا؟", ["إسطنبول", "أنقرة", "إزمير", "بورصة"], 1, "جغرافيا"], ["كم عدد ألوان قوس قزح التقليدية؟", ["5", "6", "7", "8"], 2, "علوم"], ["ما اسم البحر الذي يفصل شبه الجزيرة العربية عن أفريقيا؟", ["البحر الأسود", "البحر الأحمر", "بحر قزوين", "بحر العرب"], 1, "جغرافيا"], ["ما ناتج 15 + 27؟", ["40", "41", "42", "43"], 2, "رياضيات"], ["أي غاز تحتاجه معظم الكائنات البشرية للتنفس؟", ["الهيليوم", "الأكسجين", "الأوزون", "الميثان"], 1, "علوم"], ["ما عاصمة إيطاليا؟", ["ميلانو", "روما", "البندقية", "فلورنسا"], 1, "جغرافيا"], ["ما اسم الجهاز الذي يقيس درجة الحرارة؟", ["البارومتر", "الترمومتر", "الأنيمومتر", "الفولتميتر"], 1, "علوم"], ["كم عدد لاعبي فريق كرة القدم داخل الملعب؟", ["9", "10", "11", "12"], 2, "رياضة"], ["ما أكبر قارة من حيث المساحة؟", ["أفريقيا", "آسيا", "أوروبا", "أستراليا"], 1, "جغرافيا"], ["ما ناتج 4 × 4؟", ["8", "12", "16", "20"], 2, "رياضيات"], ["ما اسم صوت الأسد؟", ["نهيق", "زئير", "صهيل", "مواء"], 1, "معلومات عامة"], ["ما عاصمة السعودية؟", ["جدة", "مكة", "الرياض", "الدمام"], 2, "جغرافيا"], ["ما الجزء المسؤول عن التحكم بمعظم أنشطة الجسم؟", ["القلب", "الدماغ", "المعدة", "الكلى"], 1, "علوم"], ["كم ثانية في الدقيقة؟", ["30", "45", "60", "90"], 2, "رياضيات"], ["ما اسم أقرب كوكب إلى الشمس؟", ["الزهرة", "الأرض", "عطارد", "المريخ"], 2, "علوم"], ["في أي دولة يقع برج بيزا المائل؟", ["إسبانيا", "إيطاليا", "اليونان", "فرنسا"], 1, "جغرافيا"], ["ما عاصمة ألمانيا؟", ["ميونخ", "هامبورغ", "برلين", "فرانكفورت"], 2, "جغرافيا"], ["ما اسم تحول المادة من الحالة الصلبة إلى السائلة؟", ["التجمد", "الانصهار", "التكاثف", "التسامي"], 1, "علوم"], ["كم يساوي 7 تربيع؟", ["14", "21", "49", "56"], 2, "رياضيات"], ["أي حاسة يرتبط بها الأنف؟", ["السمع", "الشم", "اللمس", "البصر"], 1, "علوم"], ["ما عاصمة المغرب؟", ["الدار البيضاء", "مراكش", "الرباط", "فاس"], 2, "جغرافيا"], ["أي طائر لا يستطيع الطيران ويعيش في القطب الجنوبي؟", ["النسر", "البطريق", "الصقر", "اللقلق"], 1, "علوم"], ["ما اسم أكبر صحراء حارة في العالم؟", ["جوبي", "الصحراء الكبرى", "كالاهاري", "الربع الخالي"], 1, "جغرافيا"], ["كم عدد أضلاع المربع؟", ["3", "4", "5", "6"], 1, "رياضيات"], ["ما العنصر الكيميائي الذي رمزه O؟", ["الذهب", "الأكسجين", "الحديد", "الفضة"], 1, "علوم"], ["ما عاصمة العراق؟", ["البصرة", "أربيل", "بغداد", "الموصل"], 2, "جغرافيا"], ["أي آلة موسيقية لها مفاتيح سوداء وبيضاء؟", ["الكمان", "العود", "البيانو", "الناي"], 2, "ثقافة"], ["ما ناتج 100 − 37؟", ["53", "63", "67", "73"], 1, "رياضيات"], ["أي كوكب هو الأبعد عن الشمس بين الكواكب الثمانية؟", ["أورانوس", "نبتون", "زحل", "المشتري"], 1, "علوم"], ["ما عاصمة تونس؟", ["صفاقس", "سوسة", "تونس", "القيروان"], 2, "جغرافيا"], ["ما اسم صغير الحصان؟", ["مهر", "جرو", "عجل", "حمل"], 0, "معلومات عامة"], ["ما العضو الذي يساعد على تنقية الدم وإنتاج البول؟", ["الرئة", "الكلى", "المعدة", "الطحال"], 1, "علوم"], ["كم ضلعًا للمكعب؟", ["6", "8", "10", "12"], 3, "رياضيات"], ["في أي قارة تقع النرويج؟", ["آسيا", "أوروبا", "أفريقيا", "أمريكا الشمالية"], 1, "جغرافيا"], ["ما عاصمة الإمارات؟", ["دبي", "الشارقة", "أبوظبي", "العين"], 2, "جغرافيا"], ["ما وحدة قياس شدة التيار الكهربائي؟", ["الفولت", "الأمبير", "الواط", "الأوم"], 1, "علوم"], ["ما ناتج 8 × 8؟", ["56", "62", "64", "72"], 2, "رياضيات"], ["أي حيوان يُعرف بامتلاكه خرطومًا؟", ["وحيد القرن", "الفيل", "فرس النهر", "الزرافة"], 1, "علوم"], ["ما اسم القمر الطبيعي للأرض؟", ["فوبوس", "القمر", "تيتان", "أوروبا"], 1, "علوم"], ["ما عاصمة قطر؟", ["الدوحة", "الريان", "الوكرة", "الخور"], 0, "جغرافيا"], ["أي محيط يقع بين أفريقيا وأستراليا؟", ["الأطلسي", "الهادئ", "الهندي", "المتجمد الجنوبي"], 2, "جغرافيا"], ["كم يساوي نصف 90؟", ["35", "40", "45", "50"], 2, "رياضيات"], ["ما اسم الكتابة التي تستخدم نقاطًا بارزة للمكفوفين؟", ["اللاتينية", "برايل", "المسمارية", "الهيروغليفية"], 1, "ثقافة"], ["أي معدن يُستخدم كثيرًا في صناعة الأسلاك الكهربائية؟", ["النحاس", "الرصاص", "القصدير", "الزنك"], 0, "علوم"], ["ما عاصمة الجزائر؟", ["وهران", "قسنطينة", "الجزائر", "عنابة"], 2, "جغرافيا"], ["أي حيوان من الثدييات يضع البيض؟", ["الخفاش", "خلد الماء", "الدلفين", "الكنغر"], 1, "علوم"], ["كم عدد أشهر السنة؟", ["10", "11", "12", "13"], 2, "معلومات عامة"], ["ما ناتج 5 × 13؟", ["55", "60", "65", "70"], 2, "رياضيات"], ["ما اسم أعلى جبل في العالم فوق مستوى سطح البحر؟", ["كليمنجارو", "إيفرست", "مون بلان", "K2"], 1, "جغرافيا"], ["ما عاصمة الصين؟", ["شنغهاي", "بكين", "ووهان", "قوانغتشو"], 1, "جغرافيا"], ["أي جزء من النبات يمتص الماء من التربة؟", ["الأوراق", "الساق", "الجذور", "الأزهار"], 2, "علوم"], ["ما اسم العلم الذي يدرس الزلازل؟", ["الأرصاد", "علم الزلازل", "الفلك", "الأحياء"], 1, "علوم"], ["كم يساوي 3/4 من 100؟", ["25", "50", "75", "80"], 2, "رياضيات"], ["أي دولة تشتهر بأهرامات الجيزة؟", ["السودان", "مصر", "المكسيك", "العراق"], 1, "تاريخ"], ["ما عاصمة إسبانيا؟", ["برشلونة", "إشبيلية", "مدريد", "فالنسيا"], 2, "جغرافيا"], ["أي حيوان بحري يمتلك ثمانية أذرع؟", ["الحبار", "الأخطبوط", "قنديل البحر", "السلطعون"], 1, "علوم"], ["ما اسم صوت النحل؟", ["طنين", "زقزقة", "نقيق", "هدير"], 0, "معلومات عامة"], ["كم عدد أصفار العدد ألف؟", ["2", "3", "4", "5"], 1, "رياضيات"], ["أي غاز يشكل النسبة الأكبر من الغلاف الجوي للأرض؟", ["الأكسجين", "النيتروجين", "ثاني أكسيد الكربون", "الهيدروجين"], 1, "علوم"], ["ما عاصمة الكويت؟", ["حولي", "الكويت", "الجهراء", "الأحمدي"], 1, "جغرافيا"], ["أي أداة تُستخدم لمعرفة الاتجاهات؟", ["المجهر", "البوصلة", "الميزان", "الساعة"], 1, "علوم"], ["ما اسم الخط الوهمي الذي يقسم الأرض إلى نصفين شمالي وجنوبي؟", ["مدار السرطان", "خط الاستواء", "خط غرينتش", "مدار الجدي"], 1, "جغرافيا"], ["كم يساوي 11 × 11؟", ["111", "121", "131", "141"], 1, "رياضيات"], ["ما عاصمة سلطنة عُمان؟", ["صلالة", "مسقط", "نزوى", "صحار"], 1, "جغرافيا"], ["أي مادة تمنح النباتات لونها الأخضر غالبًا؟", ["الهيموغلوبين", "الكلوروفيل", "الكيراتين", "الميلانين"], 1, "علوم"], ["ما اسم أصغر وحدة في العنصر تحتفظ بخواصه الكيميائية؟", ["الجزيء", "الذرة", "الخلية", "النواة"], 1, "علوم"], ["أي قارة تُعرف بالقارة المتجمدة الجنوبية؟", ["أنتاركتيكا", "أوروبا", "آسيا", "أستراليا"], 0, "جغرافيا"]];
+const QUESTION_FEED_URL = "https://raw.githubusercontent.com/akorwash/QuizBattle/master/data/question-bank/questions.ar.jsonl";
+const $ = id => document.getElementById(id);
+const STORE = {extra:"million_extra_questions_v2",used:"million_used_questions_v2",setup:"million_saved_setup_v2",match:"million_saved_match_v2"};
+let state = null, selected = null, pendingNext = false, audioCtx = null;
+const letters = ["أ","ب","ج","د"];
+function norm(s){return String(s||"").trim().replace(/\s+/g," ").toLocaleLowerCase("ar");}
+function validQ(q){
+  return q && typeof q.prompt==="string" && q.prompt.trim().length>8 &&
+    Array.isArray(q.options) && q.options.length===4 &&
+    q.options.every(x=>typeof x==="string" && x.trim()) &&
+    new Set(q.options.map(norm)).size===4 &&
+    Number.isInteger(q.correctOptionIndex) && q.correctOptionIndex>=0 && q.correctOptionIndex<4;
+}
+function localAsObjects(){return LOCAL_QUESTIONS.map((x,i)=>({id:"local-"+i,prompt:x[0],options:x[1],correctOptionIndex:x[2],category:x[3]||"عام"}));}
+function getExtra(){try{return JSON.parse(localStorage.getItem(STORE.extra)||"[]").filter(validQ)}catch{return[]}}
+function setExtra(arr){try{localStorage.setItem(STORE.extra,JSON.stringify(arr))}catch{}}
+function getUsed(){try{return new Set(JSON.parse(localStorage.getItem(STORE.used)||"[]"))}catch{return new Set()}}
+function setUsed(set){try{localStorage.setItem(STORE.used,JSON.stringify([...set].slice(-6000)))}catch{}}
+function qid(q){return q.id || norm(q.prompt);}
+function allQuestions(){const map=new Map();[...localAsObjects(),...getExtra()].forEach(q=>{const key=norm(q.prompt);if(!map.has(key))map.set(key,q)});return [...map.values()];}
+function shuffle(a){const x=[...a];for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x;}
+function makePlayers(n,names,teamCount=0){
+ const arr=[];for(let i=0;i<n;i++){const name=(names[i]||"").trim()||("اللاعب "+(i+1));arr.push({id:i,name,team:teamCount>0?(i%teamCount):null,eliminated:false});}return arr;
+}
+function validateCount(n){return Number.isInteger(n)&&n>=1&&n<=20;}
+function validTeamCounts(n){const out=[0];for(let t=2;t<=n;t++)if(n%t===0)out.push(t);return out;}
+function refreshTeamChoices(preserve=true){
+ const playerSel=$("playerCount");
+ if(!playerSel.options.length){for(let n=1;n<=20;n++){const o=document.createElement('option');o.value=String(n);o.textContent=n+' — '+(n===1?'تحدٍ فردي':'لاعبون');playerSel.append(o);}playerSel.value='1';}
+ const n=Number(playerSel.value)||1,sel=$("teamCount"),old=preserve?Number(sel.value):0,choices=validTeamCounts(n);
+ sel.replaceChildren();const free=document.createElement('option');free.value='0';free.textContent='بدون فرق — منافسة فردية';sel.append(free);
+ choices.filter(x=>x>0).forEach(t=>{const o=document.createElement('option');o.value=String(t);o.textContent=t+' فرق — '+(n/t)+' لاعبين في كل فريق';sel.append(o);});
+ sel.value=choices.includes(old)?String(old):String(choices.includes(2)?2:0);
+ $("teamHelp").textContent=Number(sel.value)>0?'سيتم توزيع اللاعبين بالتناوب بالتساوي على '+sel.value+' فرق.':'كل لاعب ينافس بشكل فردي.';
+}
+function teamName(index){return 'الفريق '+['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر','الثالث عشر','الرابع عشر','الخامس عشر','السادس عشر','السابع عشر','الثامن عشر','التاسع عشر','العشرون'][index]||String(index+1); }
+function nextEligible(from){
+ if(!state)return -1;
+ const n=state.players.length;
+ for(let step=1;step<=n;step++){const i=(from+step)%n;if(!state.players[i].eliminated)return i;}
+ return -1;
+}
+function teamStatus(){
+ if(!state || state.players[0].team===null)return null;
+ const count=Math.max(...state.players.map(p=>p.team))+1;
+ return Array.from({length:count},(_,team)=>({team,count:state.players.filter(p=>p.team===team&&!p.eliminated).length}));
+}
+function winner(){
+ if(!state)return null;
+ const ts=teamStatus();
+ if(ts){const alive=ts.filter(t=>t.count>0);return alive.length===1?teamName(alive[0].team):null;}
+ if(state.players.length===1)return state.players[0].eliminated?"انتهى التحدي الفردي":null;
+ const alive=state.players.filter(p=>!p.eliminated);
+ return alive.length===1?alive[0].name:null;
+}
+function sound(kind){
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  if(!audioCtx)audioCtx=new AC();if(audioCtx.state==="suspended")audioCtx.resume();
+  const now=audioCtx.currentTime;
+  const tones={
+   own:[[660,0,.13],[880,.14,.17],[990,.33,.2]],
+   other:[[440,0,.12],[587,.14,.16]],
+   correct:[[523,0,.12],[659,.12,.12],[784,.24,.22]],
+   wrong:[[392,0,.15],[330,.16,.18],[220,.36,.32]],
+   click:[[720,0,.07]]
+  }[kind]||[[500,0,.1]];
+  tones.forEach(([freq,delay,dur],idx)=>{
+   const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+   osc.type=kind==="wrong"?"triangle":"sine";osc.frequency.setValueAtTime(freq,now+delay);
+   gain.gain.setValueAtTime(.0001,now+delay);gain.gain.exponentialRampToValueAtTime(.075,now+delay+.025);
+   gain.gain.exponentialRampToValueAtTime(.0001,now+delay+dur);
+   osc.connect(gain);gain.connect(audioCtx.destination);osc.start(now+delay);osc.stop(now+delay+dur+.02);
+  });
+ }catch(e){/* الصوت تحسين اختياري؛ لا يؤثر في اللعب */}
+}
+function announce(text){$("turnLog").textContent=text;}
+function sayTurn(){
+ const p=state.players[state.turn], team=p.team===null?"":("، "+teamName(p.team));
+ const msg="الآن دور "+p.name+team+". السؤال التالي.";
+ $("turnBadge").textContent="دور: "+p.name;
+ $("questionText").textContent=state.current.prompt;
+ $("questionText").setAttribute("aria-label","السؤال: "+state.current.prompt);
+ $("status").textContent=msg+" اقرأ السؤال ثم اختر إجابة.";
+ announce(msg);
+ sound(state.turn===0?"own":"other");
+ requestAnimationFrame(()=>{ $("questionText").focus({preventScroll:false}); });
+}
+function drawQuestion(){
+ const used=getUsed();
+ let pool=allQuestions().filter(q=>!used.has(norm(q.prompt)));
+ if(!pool.length){endGame("نفدت الأسئلة غير المستخدمة على هذا الجهاز. اتصل بالإنترنت واضغط تحديث الأسئلة لإضافة أسئلة جديدة قبل متابعة اللعب.");return false;}
+ state.current=shuffle(pool)[0];used.add(norm(state.current.prompt));setUsed(used);
+ state.questionNo++;selected=null;state.answered=false;state.hidden=[];
+ $("progressBadge").textContent="السؤال "+state.questionNo+" من "+allQuestions().length;
+ $("questionText").textContent=state.current.prompt;
+ $("answers").innerHTML="";
+ state.current.options.forEach((opt,i)=>{
+  const b=document.createElement("button");b.type="button";b.className="answer";b.setAttribute("aria-pressed","false");
+  const letter=document.createElement("span");letter.className="letter";letter.textContent=letters[i]+".";
+  const txt=document.createElement("span");txt.textContent=opt;b.append(letter,txt);
+  b.addEventListener("click",()=>{if(state.answered||state.hidden.includes(i))return;selected=i;[...$("answers").children].forEach((el,j)=>el.setAttribute("aria-pressed",String(j===i)));$("confirmBtn").disabled=false;$("status").textContent="تم تحديد "+letters[i]+": "+opt+". اضغط تأكيد الإجابة."});
+  $("answers").append(b);
+ });
+ $("confirmBtn").disabled=true;$("nextBtn").disabled=true;
+ $("fiftyBtn").disabled=state.usedFifty;$("audienceBtn").disabled=state.usedAudience;
+ $("fiftyBtn").textContent=state.usedFifty?"حذف إجابتين · استُخدمت":"حذف إجابتين · متاحة";
+ $("audienceBtn").textContent=state.usedAudience?"الاستعانة بالجمهور · استُخدمت":"الاستعانة بالجمهور · متاحة";
+ $("teamScore").textContent=teamStatus()?("الفريق الأول: "+teamStatus().a+" · الفريق الثاني: "+teamStatus().b):"منافسة فردية";
+ $("activeCount").textContent="المشاركون: "+state.players.filter(p=>!p.eliminated).length+" / "+state.players.length;
+ sayTurn();return true;
+}
+function renderTeams(){
+ const alive=state.players.filter(p=>!p.eliminated);
+ $("activeCount").textContent="المتبقون: "+alive.length+" / "+state.players.length;
+ const ts=teamStatus();$("teamScore").textContent=ts?ts.map(t=>teamName(t.team)+": "+t.count).join(" · "):"منافسة فردية";
+}
+function startGame(){
+ if(state && !confirm("بدء مسابقة جديدة؟ ستنتهي المسابقة الحالية."))return;
+ const n=Number($("playerCount").value);if(!validateCount(n)){alert("عدد اللاعبين يجب أن يكون بين 1 و20.");return}
+ const teamCount=Number($("teamCount").value);if(!validTeamCounts(n).includes(teamCount)){alert("عدد الفرق لا يقسم اللاعبين بالتساوي.");return}
+ const names=$("playerNames").value.split(/\r?\n/);
+ const qs=allQuestions();if(qs.length<1){alert("لا توجد أسئلة.");return}
+ const used=getUsed();let pool=qs.filter(q=>!used.has(norm(q.prompt)));
+ if(!pool.length){alert("استُخدمت جميع الأسئلة المتاحة سابقًا. اتصل بالإنترنت واضغط تحديث الأسئلة لإضافة أسئلة جديدة؛ لن نكرر الأسئلة تلقائيًا.");return;}
+ state={players:makePlayers(n,names,teamCount),teamCount,turn:0,questionNo:0,current:null,answered:false,hidden:[],usedFifty:false,usedAudience:false,phase:"playing"};
+ $("setupScreen").classList.add("hidden");$("gameScreen").classList.remove("hidden");drawQuestion();
+}
+function confirmAnswer(){
+ if(!state||state.answered||selected===null)return;
+ const p=state.players[state.turn],correct=selected===state.current.correctOptionIndex;
+ state.answered=true;
+ [...$("answers").children].forEach((b,i)=>{b.disabled=true;if(i===state.current.correctOptionIndex)b.classList.add("correct");if(i===selected&&!correct)b.classList.add("wrong")});
+ if(correct){$("status").textContent="إجابة صحيحة يا "+p.name+"! أحسنت.";sound("correct");}
+ else{
+  p.eliminated=true;sound("wrong");
+  $("status").textContent="إجابة خاطئة. "+p.name+" خسر وخرج من المنافسة، لكنه ما زال في الطاولة.";
+ }
+ $("confirmBtn").disabled=true;$("nextBtn").disabled=false;
+ const w=winner();
+ if(w!==null){$("nextBtn").textContent="إنهاء المسابقة";$("status").textContent+=w==="انتهى التحدي الفردي"?" انتهى التحدي الفردي.":(" "+w+" هو الفائز!");}
+ else $("nextBtn").textContent="التالي";
+ renderTeams();
+ announce(correct?(p.name+" أجاب إجابة صحيحة."):(p.name+" خسر. تم استبعاده من المنافسة. لم يغادر الطاولة."));
+}
+function nextTurn(){
+ if(!state||!state.answered)return;
+ const w=winner();if(w!==null){endGame(w==="انتهى التحدي الفردي"?"انتهى التحدي الفردي.": "الفائز: "+w);return}
+ const prev=state.turn;state.turn=nextEligible(prev);
+ if(state.turn<0){endGame("انتهت المسابقة.");return}
+ drawQuestion();
+}
+function endGame(message){
+ localStorage.removeItem(STORE.match);$("resumeBtn").classList.add("hidden");
+ $("status").textContent=message;$("turnBadge").textContent="انتهت المسابقة";
+ $("questionText").textContent=message;$("answers").innerHTML="";
+ $("confirmBtn").disabled=true;$("nextBtn").disabled=true;
+ $("fiftyBtn").disabled=true;$("audienceBtn").disabled=true;
+ $("questionText").focus();announce(message);
+}
+function fifty(){
+ if(!state||state.answered||state.usedFifty)return;
+ state.usedFifty=true;
+ const wrong=[0,1,2,3].filter(i=>i!==state.current.correctOptionIndex);
+ const hide=shuffle(wrong).slice(0,2);state.hidden=hide;
+ hide.forEach(i=>{const b=$("answers").children[i];b.classList.add("eliminated-option");b.disabled=true;b.setAttribute("aria-label","خيار محذوف بواسطة وسيلة المساعدة")});
+ $("fiftyBtn").disabled=true;$("fiftyBtn").textContent="حذف إجابتين · استُخدمت";
+ $("status").textContent="تم حذف إجابتين خاطئتين. اختر من الخيارين المتبقيين.";
+ sound("click");
+}
+function audience(){
+ if(!state||state.answered||state.usedAudience)return;
+ state.usedAudience=true;$("audienceBtn").disabled=true;$("audienceBtn").textContent="الاستعانة بالجمهور · استُخدمت";
+ const correct=state.current.correctOptionIndex;
+ let weights=[0,0,0,0];weights[correct]=52;
+ const wrong=[0,1,2,3].filter(i=>i!==correct);
+ const a= Math.floor(Math.random()*17)+7, b=Math.floor(Math.random()*Math.max(1,25-a))+5;
+ weights[wrong[0]]=a;weights[wrong[1]]=b;weights[wrong[2]]=100-weights[correct]-a-b;
+ const diff=100-weights.reduce((a,b)=>a+b,0);weights[correct]+=diff;
+ $("audBars").innerHTML="";
+ state.current.options.forEach((opt,i)=>{
+  const row=document.createElement("div");row.className="barrow";
+  const l=document.createElement("strong");l.textContent=letters[i];
+  const bar=document.createElement("div");bar.className="bar";const fill=document.createElement("span");fill.style.width=weights[i]+"%";bar.append(fill);
+  const pct=document.createElement("strong");pct.textContent=weights[i]+"%";
+  const text=document.createElement("div");text.style.gridColumn="1 / -1";text.className="small";text.textContent=opt;
+  row.append(l,bar,pct,text);$("audBars").append(row);
+ });
+ $("audienceModal").classList.remove("hidden");$("closeAudience").focus();sound("click");
+}
+async function refreshOnline(){
+ $("bankInfo").textContent="جارٍ الاتصال بمصدر الأسئلة العربية…";
+ try{
+  const res=await fetch(QUESTION_FEED_URL,{cache:"no-store",mode:"cors"});
+  if(!res.ok)throw new Error("HTTP "+res.status);
+  const body=await res.text(),lines=body.split(/\r?\n/).filter(Boolean);
+  const parsed=[];
+  for(const line of lines){try{const x=JSON.parse(line);const q={
+   id:x.id||x.contentHash||"remote-"+norm(x.prompt||x.question),
+   prompt:x.prompt||x.question,
+   options:x.options||x.choices,
+   correctOptionIndex:Number.isInteger(x.correctOptionIndex)?x.correctOptionIndex:
+     (Number.isInteger(x.answerIndex)?x.answerIndex:-1),
+   category:x.category||"معلومات عامة"
+  };if(x.language==="ar"||!x.language){if(validQ(q))parsed.push(q)}}catch{}}
+  const old=getExtra(),map=new Map([...old,...parsed].map(q=>[norm(q.prompt),q]));
+  const merged=[...map.values()];setExtra(merged);
+  $("bankInfo").textContent="تم تحديث بنك الأسئلة: "+parsed.length+" سؤالًا عربيًا صالحًا من المصدر. إجمالي المتاح محليًا: "+allQuestions().length+". الأسئلة المضافة محفوظة على هذا الجهاز.";
+  if(state){$("progressBadge").textContent="السؤال "+state.questionNo+" · البنك "+allQuestions().length}
+ }catch(e){
+  $("bankInfo").textContent="تعذر الاتصال بمصدر الأسئلة الآن. ستبقى الأسئلة المحفوظة على هذا الجهاز متاحة، لكن يُفضّل تحديث البنك للحصول على أسئلة جديدة.";
+ }
+}
+$("playerCount").addEventListener("change",()=>refreshTeamChoices(false));$("teamCount").addEventListener("change",()=>{$("teamHelp").textContent=Number($("teamCount").value)>0?"سيتم توزيع اللاعبين بالتناوب بالتساوي على "+$("teamCount").value+" فرق.":"كل لاعب ينافس بشكل فردي.";});
+$("startBtn").addEventListener("click",startGame);$("startFromOptions").addEventListener("click",startGame);
+$("confirmBtn").addEventListener("click",confirmAnswer);$("nextBtn").addEventListener("click",nextTurn);
+$("fiftyBtn").addEventListener("click",fifty);$("audienceBtn").addEventListener("click",audience);
+$("closeAudience").addEventListener("click",()=>{$("audienceModal").classList.add("hidden");$("questionText").focus()});
+$("closeInfo").addEventListener("click",()=>{$("infoModal").classList.add("hidden");$("howBtn").focus()});
+$("topOptions").addEventListener("click",()=>{const open=$("optionsPanel").classList.toggle("hidden")===false;$("topOptions").setAttribute("aria-expanded",String(open));});
+$("howBtn").addEventListener("click",()=>{
+ $("infoTitle").textContent="كيفية اللعب";
+ $("infoBody").innerHTML="<ol><li>يبدأ الدور باللاعب الأول ثم ينتقل بالتتابع بين اللاعبين.</li><li>في أعداد الفرق، يتوزع اللاعبون بالتناوب: الأول من الفريق الأول، الأول من الفريق الثاني، ثم الثاني من الأول، ثم الثاني من الثاني.</li><li>يقرأ قارئ الشاشة السؤال عند بداية كل دور، ويمكن التنقل بين أربعة خيارات مستقلة.</li><li>اختر الإجابة ثم اضغط تأكيد الإجابة. بعدها اضغط التالي لتمرير الدور.</li><li>الإجابة الخاطئة تستبعد اللاعب من المنافسة فقط، ويبقى اسمه في الطاولة، ويتخطاه النظام تلقائيًا في الأدوار التالية.</li><li>كل وسيلة مساعدة متاحة مرة واحدة في المسابقة كلها.</li><li>اللعب ضد المساعد غير متاح.</li></ol>";
+ $("infoModal").classList.remove("hidden");$("closeInfo").focus();
+});
+$("saveBtn").addEventListener("click",()=>{
+ if(state){
+  try{localStorage.setItem(STORE.match,JSON.stringify({...state,selected, statusText:$("status").textContent}));$("bankInfo").textContent="تم حفظ حالة المسابقة الحالية على هذا الجهاز.";$("resumeBtn").classList.remove("hidden");$("optionsPanel").classList.add("hidden");$("topOptions").setAttribute("aria-expanded","false");}
+  catch{$("bankInfo").textContent="تعذر حفظ المسابقة؛ مساحة التخزين غير متاحة.";}
+ }else{
+  localStorage.setItem(STORE.setup,JSON.stringify({count:$("playerCount").value,teamCount:$("teamCount").value,names:$("playerNames").value}));$("bankInfo").textContent="تم حفظ إعدادات اللاعبين على هذا الجهاز.";
+ }
+});
+function resumeGame(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(STORE.match)||"null");if(!saved||!saved.players||!saved.current)return;
+  state=saved;selected=saved.selected===undefined?null:saved.selected;
+  $("setupScreen").classList.add("hidden");$("gameScreen").classList.remove("hidden");
+  const p=state.players[state.turn];$("turnBadge").textContent="دور: "+p.name;$("progressBadge").textContent="السؤال "+state.questionNo;
+  $("questionText").textContent=state.current.prompt;$("questionText").setAttribute("aria-label","السؤال: "+state.current.prompt);
+  $("answers").innerHTML="";
+  state.current.options.forEach((opt,i)=>{const b=document.createElement("button");b.type="button";b.className="answer";b.setAttribute("aria-pressed",String(selected===i));const l=document.createElement("span");l.className="letter";l.textContent=letters[i]+".";const t=document.createElement("span");t.textContent=opt;b.append(l,t);if(state.hidden.includes(i))b.classList.add("eliminated-option");if(state.answered){b.disabled=true;if(i===state.current.correctOptionIndex)b.classList.add("correct");if(i===selected&&selected!==state.current.correctOptionIndex)b.classList.add("wrong");}else if(state.hidden.includes(i))b.disabled=true;else b.addEventListener("click",()=>{selected=i;[...$("answers").children].forEach((el,j)=>el.setAttribute("aria-pressed",String(j===i)));$("confirmBtn").disabled=false;$("status").textContent="تم تحديد "+letters[i]+": "+opt+". اضغط تأكيد الإجابة."});$("answers").append(b);});
+  $("status").textContent=saved.statusText||"تمت استعادة المسابقة.";$("confirmBtn").disabled=!!state.answered||selected===null;$("nextBtn").disabled=!state.answered;
+  $("fiftyBtn").disabled=!!state.usedFifty||!!state.answered;$("audienceBtn").disabled=!!state.usedAudience||!!state.answered;
+  $("fiftyBtn").textContent=state.usedFifty?"حذف إجابتين · استُخدمت":"حذف إجابتين · متاحة";$("audienceBtn").textContent=state.usedAudience?"الاستعانة بالجمهور · استُخدمت":"الاستعانة بالجمهور · متاحة";
+  renderTeams();requestAnimationFrame(()=>$("questionText").focus());
+ }catch{$("bankInfo").textContent="تعذر استعادة المسابقة المحفوظة.";}
+}
+$("resumeBtn").addEventListener("click",resumeGame);
+$("removeBtn").addEventListener("click",()=>{if(!confirm("إعادة ضبط إعدادات اللعبة؟ لن تُحذف الأسئلة المحفوظة."))return;state=null;localStorage.removeItem(STORE.match);$("resumeBtn").classList.add("hidden");$("playerCount").value="1";refreshTeamChoices(false);$("teamCount").value="0";$("playerNames").value="";$("gameScreen").classList.add("hidden");$("setupScreen").classList.remove("hidden");$("bankInfo").textContent="تمت إعادة ضبط إعدادات اللعبة."});
+$("botBtn").addEventListener("click",()=>{alert("هذه اللعبة لا تدعم المساعد. يمكنك اللعب فرديًا أو مع لاعبين حقيقيين.")});
+$("leaveBtn").addEventListener("click",()=>{if(confirm("العودة إلى شاشة البداية؟")){$("optionsPanel").classList.add("hidden");$("topOptions").setAttribute("aria-expanded","false")}});
+$("backSetup").addEventListener("click",()=>{if(confirm("إنهاء المسابقة والعودة إلى الإعدادات؟")){state=null;$("gameScreen").classList.add("hidden");$("setupScreen").classList.remove("hidden");$("startBtn").focus()}});
+$("refreshQuestions").addEventListener("click",refreshOnline);
+(function restore(){
+ try{const v=JSON.parse(localStorage.getItem(STORE.setup)||"null");if(v){refreshTeamChoices(false);$("playerCount").value=v.count||"1";$("playerNames").value=v.names||"";refreshTeamChoices(false);if(v.teamCount!==undefined&&validTeamCounts(Number(v.count||1)).includes(Number(v.teamCount)))$("teamCount").value=String(v.teamCount)} else refreshTeamChoices(false); if(localStorage.getItem(STORE.match))$("resumeBtn").classList.remove("hidden");}catch{}
+ $("bankInfo").textContent="بنك محلي جاهز: "+LOCAL_QUESTIONS.length+" سؤالًا. سيُحاول التطبيق تحديث الأسئلة تلقائيًا عند توفر الإنترنت.";
+ if(navigator.onLine)refreshOnline();
+ window.addEventListener("online",refreshOnline); setInterval(()=>{if(navigator.onLine)refreshOnline()},30*60*1000);
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("audienceModal").classList.add("hidden");$("infoModal").classList.add("hidden")}});
+})();
+</script>
+</body></html>
