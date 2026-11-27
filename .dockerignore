@@ -1,0 +1,12 @@
+.git
+node_modules
+server/palesocial_server/node_modules
+.env
+.env.*
+server/palesocial_server/.env
+server/palesocial_server/.env.*
+server/palesocial_server/_smtp.env
+*.apk
+*.log
+server/palesocial_server/public_uploads
+server/palesocial_server/logs

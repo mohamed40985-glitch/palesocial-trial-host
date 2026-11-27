@@ -1,5 +1,5 @@
 {
-  "apiBase": "https://regions-beneath-const-generation.trycloudflare.com",
+  "apiBase": "https://palesocial-production.up.railway.app",
   "healthPath": "/health/ready",
   "socketPath": "/socket.io"
 }
