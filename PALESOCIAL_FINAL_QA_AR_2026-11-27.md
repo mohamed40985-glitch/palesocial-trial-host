@@ -198,4 +198,12 @@
 - الرابط القديم `https://palesocial-work.ethiodeploy.app` ما زال نسخة قديمة (`/health` يعمل لكن `/api/platform/config` مع Origin يُرجع 502 و`games/CityShadows/index.html` يُرجع 404). استُبدل مسار التجربة برابط Railway المذكور أعلاه. `public/palesocial-server.json` وقوائم السماح حُدِّثت إلى رابط Railway، مع الإبقاء على الرابط المؤقت في قوائم السماح فقط لتوافق التجربة القديمة.
 - أُصلح خطأ كان يُسقط `/api/platform/config` ويُوقف الخادم: استدعاء `pool.query(...,['brand','games'])` أصبح `pool.query(...,[['brand','games']])` مع معالجة خطأ صريحة. أُضيف `app.set('trust proxy',1)` حتى يعمل تحديد المعدل خلف الـ proxy دون تحذير `ERR_ERL_UNEXPECTED_X_FORWARDED_FOR`. `npm.cmd run check` نجح بعد التعديل بـ `CHECK_EXIT=0`.
 - بعد تصريح المستخدم بحساب `mohamed40985@gmail.com` وبيانات الدخول، أُنشئ مستودع GitHub `mohamed40985-glitch/palesocial-trial-host` ونُشر الكود بعد إزالة الأسرار من التاريخ،ثم نُشرت الخدمة على Railway المجاني بحساب Gmail نفسه. المفتاح Gemini وكل الأسرار موجودة فقط في متغيرات بيئة الخادم ولا تظهر في الواجهة أو المستودع.
-- لا يزال لا يوجد إثبات حيّ على جهازين فعليّين أو شبكتين أو TURN حقيقي، لذلك لا يُصنّف المشروع `100%`.
+- لا يزال لا يوجد إثبات حيّ على جهازين فعليّين أو شبكتين، لذلك لا يُصنّف المشروع `100%`.
+
+### التحديث النهائي بعد النشر (2026-11-28)
+
+- **قاعدة البيانات انتقلت بالفعل إلى السحابة:** الخدمة تقرأ من Neon PostgreSQL (`ep-shiny-field-bew1q6tr-pooler.c-9.us-east-2.aws.neon.tech`) ولا تعتمد على أي قاعدة بيانات محلية على اللابتوب. فُحصت مباشرة: 37 جدولاً، 32 مستخدماً، 214 رسالة محادثة، و7 مفاتيح في `platform_settings` (منها إعدادات SMTP). `/health` على Railway يُجيب `database:"connected"`.
+- **TURN حقيقي مُفعّل:** أُنشئ حساب Metered مجاني (خطة Trial Global 500 MB بلا بطاقة) وcredential باسم `palesocial-trial`، وضُبطت متغيرات `TURN_URLS` و`TURN_USERNAME` و`TURN_CREDENTIAL` في بيئة الخادم فقط. `/health/ready` يُجيب الآن `"turn":true`. فُحص `/api/rtc-config` بحساب اختبار مؤقت فأعاد `turnConfigured:true` مع خوادم `stun:` و`turn:` و`turns:` وبيانات الاعتماد الصحيحة، ثم حُذف حساب الاختبار من قاعدة البيانات (`QA_DELETED=1`، `REMAINING_QA=0`).
+- **OAuth:** بيانات Google موجودة لكن عنوان callback الخاص بـ Railway غير مسجّل في Google Cloud Console، ولا يمكن تسجيله لأن الدخول يحتاج كلمة المرور الحقيقية والتحقق بجهاز الهاتف؛ Facebook وApple بلا بيانات تطبيق. لذلك تسجيل الدخول عبر Google/Facebook/Apple يبقى غير مفعّل، وتسجيل الدخول بالبريد وكلمة المرور يعمل بشكل طبيعي. لا يُظهر الخادم زرّاً معطوباً لهؤلاء المزوّدين ما داموا غير جاهزين.
+- **الجاهزية المعلنة:** `/health/ready` يُجيب `productionReady:false` فقط بسبب `oauth.*`؛ كل من `database` و`smtp` و`turn` يعمل. لا يُدّعى `100%` قبل اختبار مكالمة صوتية فعلية بين جهازين/شبكتين.
+- الرابط النهائي للتجربة: `https://palesocial-production.up.railway.app`.
