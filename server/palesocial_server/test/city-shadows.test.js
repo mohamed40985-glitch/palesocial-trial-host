@@ -33,7 +33,7 @@ assert.match(html,/window\.PS_CITY_API_URL=apiUrl;window\.PS_CITY_TOKEN=\(\)=>to
 assert.match(html,/Promise\.resolve\(document\.exitFullscreen/,'fullscreen exit rejections must not surface as page errors');
 
 // First city screen and full-screen panels.
-for(const label of ['اللعب مع الأصدقاء','خيارات اللعبة','الإعدادات','ابدء اللعبة','مغادرة اللعبة','اللعب انلاين الكل','اللاعبون المنضمون','الأعمال','المساعد الصوتي','ملء الشاشة','المايك','تعبئة السلاح','تبديل السلاح'])assert.ok(cityHtml.includes(label),'missing city label: '+label);
+for(const label of ['اللعب مع الأصدقاء','خيارات اللعبة','الإعدادات','ابدء اللعبة','مغادرة اللعبة','اللعب انلاين الكل','اللاعبون المنضمون','الأعمال','الريبوت الصوتي','ملء الشاشة','المايك','تعبئة السلاح','تبديل السلاح'])assert.ok(cityHtml.includes(label),'missing city label: '+label);
 assert.equal((cityHtml.match(/class="fullscreen-panel/g)||[]).length,5,'start/settings/players/jobs/assistant panels must all be full-screen');
 assert.match(cityHtml,/id="cityAnnouncer"[^>]*aria-live="polite"/);
 assert.match(cityHtml,/id="gameFrame"[^>]*src="engine\/index\.html"/);

@@ -1,59 +1,9 @@
 {
   "schema_version": 1,
   "generated_on": "2026-11-12",
-  "policy": "The project owner explicitly confirms that all existing bundled audio files were downloaded from libraries whose licenses permit commercial use. Attribution is not required for most files; per-file attribution obligations are not asserted as universally absent. This is an owner attestation, not an independent re-verification of each original download record.",
-  "assets_total": 494,
+  "policy": "Evidence-based ledger of audio files still bundled in Palesocial. commercial_cleared means a specific license was checked from a local license document/source record (MIT, CC0 1.0, or public domain). owner_attested_commercial only records the project owner's 2026-11-12 confirmation; it is not independent per-file license verification. Base64 audio embedded inside HTML data URIs is not inventoried here and is not covered by any clearance claim. Five Table X APK-extracted distance MP3s were removed in the 2026-11-28 audit; see removed_unverified_audio.",
+  "assets_total": 489,
   "assets": [
-    {
-      "path": "games/AlfMile/sounds/100_miles.mp3",
-      "bytes": 97802,
-      "sha256": "0e8e0da9d4d46e0faf199e85dd9e964916d4ab4f30f22141c8b8537d0c45f365",
-      "license_status": "unverified_source",
-      "license": "Not verified from supplied archive; extracted from user-provided Table X APK for requested integration.",
-      "source": "User-provided tableEx-3.4.2-split-apks.zip / base.apk / Flutter assets / sounds/1000_miles.",
-      "commercial_use": "not_verified",
-      "attribution": "unknown; verify the app publisher/item terms before commercial distribution"
-    },
-    {
-      "path": "games/AlfMile/sounds/200_miles.mp3",
-      "bytes": 151719,
-      "sha256": "28def9dd3e6e10febf6dd2286fce0a52291b931a20a2a7085d5ca6839f6e2cc2",
-      "license_status": "unverified_source",
-      "license": "Not verified from supplied archive; extracted from user-provided Table X APK for requested integration.",
-      "source": "User-provided tableEx-3.4.2-split-apks.zip / base.apk / Flutter assets / sounds/1000_miles.",
-      "commercial_use": "not_verified",
-      "attribution": "unknown; verify the app publisher/item terms before commercial distribution"
-    },
-    {
-      "path": "games/AlfMile/sounds/25_miles.mp3",
-      "bytes": 97802,
-      "sha256": "015dece96b91c265b1baa0ebcff6ecb85910b531929c38f27923ce055f7910ab",
-      "license_status": "unverified_source",
-      "license": "Not verified from supplied archive; extracted from user-provided Table X APK for requested integration.",
-      "source": "User-provided tableEx-3.4.2-split-apks.zip / base.apk / Flutter assets / sounds/1000_miles.",
-      "commercial_use": "not_verified",
-      "attribution": "unknown; verify the app publisher/item terms before commercial distribution"
-    },
-    {
-      "path": "games/AlfMile/sounds/50_miles.mp3",
-      "bytes": 89652,
-      "sha256": "12f6c4a57b441aafa4ec5036de97244e5bbea213bff180e34b4323d99139b6e2",
-      "license_status": "unverified_source",
-      "license": "Not verified from supplied archive; extracted from user-provided Table X APK for requested integration.",
-      "source": "User-provided tableEx-3.4.2-split-apks.zip / base.apk / Flutter assets / sounds/1000_miles.",
-      "commercial_use": "not_verified",
-      "attribution": "unknown; verify the app publisher/item terms before commercial distribution"
-    },
-    {
-      "path": "games/AlfMile/sounds/75_miles.mp3",
-      "bytes": 113475,
-      "sha256": "39f8e3937f07b5da0abf2c118a2387c81d3c6475fb2253dac18f76ca0a461c4e",
-      "license_status": "unverified_source",
-      "license": "Not verified from supplied archive; extracted from user-provided Table X APK for requested integration.",
-      "source": "User-provided tableEx-3.4.2-split-apks.zip / base.apk / Flutter assets / sounds/1000_miles.",
-      "commercial_use": "not_verified",
-      "attribution": "unknown; verify the app publisher/item terms before commercial distribution"
-    },
     {
       "path": "games/AlfMile/sounds/accident.mp3",
       "bytes": 463532,
@@ -4768,51 +4718,56 @@
       "path": "games/CityShadows/engine/sound/crash.wav",
       "bytes": 17684,
       "sha256": "d864eb285b05b867bc873047c4684b0caecdc8211a71b047a57f1a72d44f7347",
-      "license_status": "unverified_source",
-      "license": "MIT License per source repository LICENSE; attribution preserved in games/CityShadows/LICENSES.md",
+      "license_status": "commercial_cleared",
+      "license": "MIT License (per games/CityShadows/engine/LICENSE, copyright 2026 0xbabyalien)",
       "source": "https://github.com/0xbabyalien/Gangster2D branch 0xBabyAlien / sound/crash.wav",
-      "commercial_use": "not_verified",
-      "attribution": "0xbabyalien — Gangster2D (MIT)"
+      "commercial_use": "permitted",
+      "attribution": "MIT notice preserved in games/CityShadows/engine/LICENSE; source documented in games/CityShadows/LICENSES.md",
+      "evidence_file": "games/CityShadows/engine/LICENSE"
     },
     {
       "path": "games/CityShadows/engine/sound/door.wav",
       "bytes": 5336,
       "sha256": "7dc572dca21aa082993fa2cdaa0f06b7e480167c62026df8b87b0d49aedc551d",
-      "license_status": "unverified_source",
-      "license": "MIT License per source repository LICENSE; attribution preserved in games/CityShadows/LICENSES.md",
+      "license_status": "commercial_cleared",
+      "license": "MIT License (per games/CityShadows/engine/LICENSE, copyright 2026 0xbabyalien)",
       "source": "https://github.com/0xbabyalien/Gangster2D branch 0xBabyAlien / sound/door.wav",
-      "commercial_use": "not_verified",
-      "attribution": "0xbabyalien — Gangster2D (MIT)"
+      "commercial_use": "permitted",
+      "attribution": "MIT notice preserved in games/CityShadows/engine/LICENSE; source documented in games/CityShadows/LICENSES.md",
+      "evidence_file": "games/CityShadows/engine/LICENSE"
     },
     {
       "path": "games/CityShadows/engine/sound/engine.wav",
       "bytes": 22094,
       "sha256": "f98fae708c616acf502fae2878630ac4ff480caab7aabfe47e0487e92e44efb0",
-      "license_status": "unverified_source",
-      "license": "MIT License per source repository LICENSE; attribution preserved in games/CityShadows/LICENSES.md",
+      "license_status": "commercial_cleared",
+      "license": "MIT License (per games/CityShadows/engine/LICENSE, copyright 2026 0xbabyalien)",
       "source": "https://github.com/0xbabyalien/Gangster2D branch 0xBabyAlien / sound/engine.wav",
-      "commercial_use": "not_verified",
-      "attribution": "0xbabyalien — Gangster2D (MIT)"
+      "commercial_use": "permitted",
+      "attribution": "MIT notice preserved in games/CityShadows/engine/LICENSE; source documented in games/CityShadows/LICENSES.md",
+      "evidence_file": "games/CityShadows/engine/LICENSE"
     },
     {
       "path": "games/CityShadows/engine/sound/hit.wav",
       "bytes": 13274,
       "sha256": "7ae9e81e52fb61be68ec64d7a9b0312ed1dce80e3a8093f35ded5f8d2ea80620",
-      "license_status": "unverified_source",
-      "license": "MIT License per source repository LICENSE; attribution preserved in games/CityShadows/LICENSES.md",
+      "license_status": "commercial_cleared",
+      "license": "MIT License (per games/CityShadows/engine/LICENSE, copyright 2026 0xbabyalien)",
       "source": "https://github.com/0xbabyalien/Gangster2D branch 0xBabyAlien / sound/hit.wav",
-      "commercial_use": "not_verified",
-      "attribution": "0xbabyalien — Gangster2D (MIT)"
+      "commercial_use": "permitted",
+      "attribution": "MIT notice preserved in games/CityShadows/engine/LICENSE; source documented in games/CityShadows/LICENSES.md",
+      "evidence_file": "games/CityShadows/engine/LICENSE"
     },
     {
       "path": "games/CityShadows/engine/sound/horn.wav",
       "bytes": 19888,
       "sha256": "0b86a005c9073d0fec5262b0de0538098d0fd3af1724544f3ceb649971b536b5",
-      "license_status": "unverified_source",
-      "license": "MIT License per source repository LICENSE; attribution preserved in games/CityShadows/LICENSES.md",
+      "license_status": "commercial_cleared",
+      "license": "MIT License (per games/CityShadows/engine/LICENSE, copyright 2026 0xbabyalien)",
       "source": "https://github.com/0xbabyalien/Gangster2D branch 0xBabyAlien / sound/horn.wav",
-      "commercial_use": "not_verified",
-      "attribution": "0xbabyalien — Gangster2D (MIT)"
+      "commercial_use": "permitted",
+      "attribution": "MIT notice preserved in games/CityShadows/engine/LICENSE; source documented in games/CityShadows/LICENSES.md",
+      "evidence_file": "games/CityShadows/engine/LICENSE"
     },
     {
       "path": "games/CityShadows/engine/sound/cc0/weapon-pistol.wav",
@@ -4822,7 +4777,9 @@
       "license": "CC0 1.0 / public domain dedication",
       "source": "https://raw.githubusercontent.com/petroulacl/fps-asset-kit/main/sfx/firearm_sfx/Prepared%20SFX%20Library/1911/A_34P.wav",
       "commercial_use": "permitted",
-      "attribution": "not required; source recorded in games/CityShadows/LICENSES.md"
+      "attribution": "not required; source recorded in games/CityShadows/LICENSES.md",
+      "modifications": "Locally trimmed to a short prefix for in-game use; recorded bytes/SHA-256 describe the trimmed local file, not the original upstream download.",
+      "evidence_file": "games/CityShadows/LICENSES.md"
     },
     {
       "path": "games/CityShadows/engine/sound/cc0/weapon-shotgun.wav",
@@ -4832,7 +4789,9 @@
       "license": "CC0 1.0 / public domain dedication",
       "source": "https://raw.githubusercontent.com/petroulacl/fps-asset-kit/main/sfx/firearm_sfx/Prepared%20SFX%20Library/Mossberg/N_26P.wav",
       "commercial_use": "permitted",
-      "attribution": "not required; source recorded in games/CityShadows/LICENSES.md"
+      "attribution": "not required; source recorded in games/CityShadows/LICENSES.md",
+      "modifications": "Locally trimmed to a short prefix for in-game use; recorded bytes/SHA-256 describe the trimmed local file, not the original upstream download.",
+      "evidence_file": "games/CityShadows/LICENSES.md"
     },
     {
       "path": "games/CityShadows/engine/sound/cc0/weapon-smg.wav",
@@ -4842,7 +4801,9 @@
       "license": "CC0 1.0 / public domain dedication",
       "source": "https://raw.githubusercontent.com/petroulacl/fps-asset-kit/main/sfx/firearm_sfx/Prepared%20SFX%20Library/PPSh/P_22P.wav",
       "commercial_use": "permitted",
-      "attribution": "not required; source recorded in games/CityShadows/LICENSES.md"
+      "attribution": "not required; source recorded in games/CityShadows/LICENSES.md",
+      "modifications": "Locally trimmed to a short prefix for in-game use; recorded bytes/SHA-256 describe the trimmed local file, not the original upstream download.",
+      "evidence_file": "games/CityShadows/LICENSES.md"
     },
     {
       "path": "games/CityShadows/engine/sound/cc0/weapon-rifle.wav",
@@ -4852,7 +4813,9 @@
       "license": "CC0 1.0 / public domain dedication",
       "source": "https://raw.githubusercontent.com/petroulacl/fps-asset-kit/main/sfx/firearm_sfx/Prepared%20SFX%20Library/AK-47/C_27P.wav",
       "commercial_use": "permitted",
-      "attribution": "not required; source recorded in games/CityShadows/LICENSES.md"
+      "attribution": "not required; source recorded in games/CityShadows/LICENSES.md",
+      "modifications": "Locally trimmed to a short prefix for in-game use; recorded bytes/SHA-256 describe the trimmed local file, not the original upstream download.",
+      "evidence_file": "games/CityShadows/LICENSES.md"
     },
     {
       "path": "games/CityShadows/engine/sound/cc0/weapon-sniper.wav",
@@ -4862,37 +4825,42 @@
       "license": "CC0 1.0 / public domain dedication",
       "source": "https://raw.githubusercontent.com/petroulacl/fps-asset-kit/main/sfx/firearm_sfx/Prepared%20SFX%20Library/Mosin%20Nagant/M_21P.wav",
       "commercial_use": "permitted",
-      "attribution": "not required; source recorded in games/CityShadows/LICENSES.md"
+      "attribution": "not required; source recorded in games/CityShadows/LICENSES.md",
+      "modifications": "Locally trimmed to a short prefix for in-game use; recorded bytes/SHA-256 describe the trimmed local file, not the original upstream download.",
+      "evidence_file": "games/CityShadows/LICENSES.md"
     },
     {
       "path": "games/CityShadows/engine/sound/cc0/car-idle.ogg",
       "bytes": 302615,
       "sha256": "4ca13fc882fc1ca34c47d8dc0e97048e74851c63eef133f31d204c132600af72",
       "license_status": "commercial_cleared",
-      "license": "CC0 1.0 / public domain dedication",
+      "license": "Public domain (Wikimedia Commons source file; no CC0 dedication asserted)",
       "source": "https://upload.wikimedia.org/wikipedia/commons/3/34/Rover-v8-rr79.ogg",
       "commercial_use": "permitted",
-      "attribution": "not required; source recorded in games/CityShadows/LICENSES.md"
+      "attribution": "not required for public-domain files; source URL recorded here and in games/CityShadows/LICENSES.md",
+      "evidence_file": "games/CityShadows/LICENSES.md"
     },
     {
       "path": "games/CityShadows/engine/sound/cc0/car-rev.ogg",
       "bytes": 67631,
       "sha256": "57e19ab69599ea400139949d3a67ab8b456c0fca9cee514055d0e9e37ffb1787",
       "license_status": "commercial_cleared",
-      "license": "CC0 1.0 / public domain dedication",
+      "license": "Public domain (Wikimedia Commons source file; no CC0 dedication asserted)",
       "source": "https://upload.wikimedia.org/wikipedia/commons/0/0a/NISSAN_VQ35HR_engine.ogg",
       "commercial_use": "permitted",
-      "attribution": "not required; source recorded in games/CityShadows/LICENSES.md"
+      "attribution": "not required for public-domain files; source URL recorded here and in games/CityShadows/LICENSES.md",
+      "evidence_file": "games/CityShadows/LICENSES.md"
     },
     {
       "path": "games/CityShadows/engine/sound/cc0/car-start.ogg",
       "bytes": 68675,
       "sha256": "7561830e56c94b2909734ff7b61b8783fa9f72be82e5981795f9c88e8e06b02a",
       "license_status": "commercial_cleared",
-      "license": "CC0 1.0 / public domain dedication",
+      "license": "Public domain (Wikimedia Commons source file; no CC0 dedication asserted)",
       "source": "https://upload.wikimedia.org/wikipedia/commons/3/38/Open_Corsa_E_model_2014_engine_startup_sound.ogg",
       "commercial_use": "permitted",
-      "attribution": "not required; source recorded in games/CityShadows/LICENSES.md"
+      "attribution": "not required for public-domain files; source URL recorded here and in games/CityShadows/LICENSES.md",
+      "evidence_file": "games/CityShadows/LICENSES.md"
     },
     {
       "path": "games/AlfMile/sounds/gearEngage.wav",
@@ -4984,10 +4952,81 @@
   ],
   "owner_attestation": {
     "date": "2026-11-12",
-    "statement": "The project owner confirms that all audio files already included in Palesocial were downloaded from libraries licensed for commercial use. Most do not require attribution; any item-specific attribution condition remains governed by its original license.",
+    "statement": "The project owner confirmed that most existing bundled audio came from libraries permitting commercial use and that attribution is generally not required. Item-specific terms were not re-checked for every file.",
     "basis": "Explicit confirmation supplied by the project owner in the conversation on 2026-11-12.",
     "verification_level": "owner_attested_not_independently_reverified",
-    "commercial_use": "owner_confirms_permitted_for_all_existing_project_audio",
+    "scope": "Only assets whose license_status is owner_attested_commercial; not a claim about the removed APK files, MIT/CC0/public-domain assets, or embedded data-URI audio.",
+    "narrowed_on": "2026-11-28",
+    "commercial_use": "owner_confirms_permitted_for_the_remaining_owner_attested_assets_only",
     "attribution": "not_required_for_most_assets; item_specific_terms_apply"
-  }
+  },
+  "last_audited_on": "2026-11-28",
+  "removed_unverified_audio": [
+    {
+      "path": "games/AlfMile/sounds/100_miles.mp3",
+      "removed_on": "2026-11-28",
+      "reason": "Prior ledger recorded no publisher license and identified the file as extracted from a user-provided Table X APK; no verified commercial-use evidence was supplied."
+    },
+    {
+      "path": "games/AlfMile/sounds/200_miles.mp3",
+      "removed_on": "2026-11-28",
+      "reason": "Prior ledger recorded no publisher license and identified the file as extracted from a user-provided Table X APK; no verified commercial-use evidence was supplied."
+    },
+    {
+      "path": "games/AlfMile/sounds/25_miles.mp3",
+      "removed_on": "2026-11-28",
+      "reason": "Prior ledger recorded no publisher license and identified the file as extracted from a user-provided Table X APK; no verified commercial-use evidence was supplied."
+    },
+    {
+      "path": "games/AlfMile/sounds/50_miles.mp3",
+      "removed_on": "2026-11-28",
+      "reason": "Prior ledger recorded no publisher license and identified the file as extracted from a user-provided Table X APK; no verified commercial-use evidence was supplied."
+    },
+    {
+      "path": "games/AlfMile/sounds/75_miles.mp3",
+      "removed_on": "2026-11-28",
+      "reason": "Prior ledger recorded no publisher license and identified the file as extracted from a user-provided Table X APK; no verified commercial-use evidence was supplied."
+    }
+  ],
+  "embedded_audio_not_cleared": [
+    {
+      "location": "index.html and public/index.html",
+      "identifiers": [
+        "SNAKE_SOUND_DATA"
+      ],
+      "status": "embedded_unverified",
+      "commercial_use": "not_verified",
+      "note": "Base64 data-URI audio embedded in the Snakes & Ladders iframe; no item-level license record and not part of the file ledger."
+    },
+    {
+      "location": "games/Battleship_UNMODIFIED/Battleship_Fullscreen_Voice_Update-2.html",
+      "identifiers": [
+        "recordedSfxData.normal",
+        "recordedSfxData.underwater"
+      ],
+      "status": "embedded_unverified",
+      "commercial_use": "not_verified",
+      "note": "Base64 data-URI sound effects embedded in the game HTML; no source or license record available."
+    },
+    {
+      "location": "games/Billiards/Billiardo-Test-v73.html",
+      "identifiers": [
+        "audioData.hit",
+        "audioData.pocket"
+      ],
+      "status": "embedded_unverified",
+      "commercial_use": "not_verified",
+      "note": "Base64 data-URI sound effects embedded in the game HTML; no source or license record available."
+    },
+    {
+      "location": "archive/legacy_games/Billiards.html",
+      "identifiers": [
+        "audioData.hit",
+        "audioData.pocket"
+      ],
+      "status": "embedded_unverified",
+      "commercial_use": "not_verified",
+      "note": "Legacy copy of the same embedded Billiards audio; unchanged and unverified."
+    }
+  ]
 }

@@ -26,8 +26,8 @@ body{font-size:18px;line-height:1.55}button,input,select,textarea{font:inherit}b
 <button id="saveBtn">احفظ اللعبة</button>
 <button id="resumeBtn" class="hidden">استعادة اللعبة المحفوظة</button>
 <button id="removeBtn" class="danger">إزالة / إعادة ضبط اللعبة</button>
-<button id="botBtn" disabled aria-describedby="botHelp">إضافة مساعد — غير متاحة</button>
-<p id="botHelp" class="small muted">هذه المسابقة لا تدعم اللعب ضد مساعد؛ يمكن اللعب فرديًا أو مع لاعبين حقيقيين.</p>
+<button id="botBtn" disabled aria-describedby="botHelp">إضافة ريبوت — غير متاحة</button>
+<p id="botHelp" class="small muted">هذه المسابقة لا تدعم اللعب ضد ريبوت؛ يمكن اللعب فرديًا أو مع لاعبين حقيقيين.</p>
 <button id="leaveBtn">مغادرة شاشة اللعبة</button>
 </div>
 <section id="setupScreen" class="panel stack" aria-labelledby="setupTitle">
@@ -288,7 +288,7 @@ $("closeInfo").addEventListener("click",()=>{$("infoModal").classList.add("hidde
 $("topOptions").addEventListener("click",()=>{const open=$("optionsPanel").classList.toggle("hidden")===false;$("topOptions").setAttribute("aria-expanded",String(open));});
 $("howBtn").addEventListener("click",()=>{
  $("infoTitle").textContent="كيفية اللعب";
- $("infoBody").innerHTML="<ol><li>يبدأ الدور باللاعب الأول ثم ينتقل بالتتابع بين اللاعبين.</li><li>في أعداد الفرق، يتوزع اللاعبون بالتناوب: الأول من الفريق الأول، الأول من الفريق الثاني، ثم الثاني من الأول، ثم الثاني من الثاني.</li><li>يقرأ قارئ الشاشة السؤال عند بداية كل دور، ويمكن التنقل بين أربعة خيارات مستقلة.</li><li>اختر الإجابة ثم اضغط تأكيد الإجابة. بعدها اضغط التالي لتمرير الدور.</li><li>الإجابة الخاطئة تستبعد اللاعب من المنافسة فقط، ويبقى اسمه في الطاولة، ويتخطاه النظام تلقائيًا في الأدوار التالية.</li><li>كل وسيلة مساعدة متاحة مرة واحدة في المسابقة كلها.</li><li>اللعب ضد المساعد غير متاح.</li></ol>";
+ $("infoBody").innerHTML="<ol><li>يبدأ الدور باللاعب الأول ثم ينتقل بالتتابع بين اللاعبين.</li><li>في أعداد الفرق، يتوزع اللاعبون بالتناوب: الأول من الفريق الأول، الأول من الفريق الثاني، ثم الثاني من الأول، ثم الثاني من الثاني.</li><li>يقرأ قارئ الشاشة السؤال عند بداية كل دور، ويمكن التنقل بين أربعة خيارات مستقلة.</li><li>اختر الإجابة ثم اضغط تأكيد الإجابة. بعدها اضغط التالي لتمرير الدور.</li><li>الإجابة الخاطئة تستبعد اللاعب من المنافسة فقط، ويبقى اسمه في الطاولة، ويتخطاه النظام تلقائيًا في الأدوار التالية.</li><li>كل وسيلة مساعدة متاحة مرة واحدة في المسابقة كلها.</li><li>اللعب ضد الريبوت غير متاح.</li></ol>";
  $("infoModal").classList.remove("hidden");$("closeInfo").focus();
 });
 $("saveBtn").addEventListener("click",()=>{
@@ -316,7 +316,7 @@ function resumeGame(){
 }
 $("resumeBtn").addEventListener("click",resumeGame);
 $("removeBtn").addEventListener("click",()=>{if(!confirm("إعادة ضبط إعدادات اللعبة؟ لن تُحذف الأسئلة المحفوظة."))return;state=null;localStorage.removeItem(STORE.match);$("resumeBtn").classList.add("hidden");$("playerCount").value="1";refreshTeamChoices(false);$("teamCount").value="0";$("playerNames").value="";$("gameScreen").classList.add("hidden");$("setupScreen").classList.remove("hidden");$("bankInfo").textContent="تمت إعادة ضبط إعدادات اللعبة."});
-$("botBtn").addEventListener("click",()=>{alert("هذه اللعبة لا تدعم المساعد. يمكنك اللعب فرديًا أو مع لاعبين حقيقيين.")});
+$("botBtn").addEventListener("click",()=>{alert("هذه اللعبة لا تدعم الريبوت. يمكنك اللعب فرديًا أو مع لاعبين حقيقيين.")});
 $("leaveBtn").addEventListener("click",()=>{if(confirm("العودة إلى شاشة البداية؟")){$("optionsPanel").classList.add("hidden");$("topOptions").setAttribute("aria-expanded","false")}});
 $("backSetup").addEventListener("click",()=>{if(confirm("إنهاء المسابقة والعودة إلى الإعدادات؟")){state=null;$("gameScreen").classList.add("hidden");$("setupScreen").classList.remove("hidden");$("startBtn").focus()}});
 $("refreshQuestions").addEventListener("click",refreshOnline);

@@ -36,6 +36,21 @@ function withRolls(values,fn){const restore=Math.random;let i=0;Math.random=()=>
   });
 }
 {
+  // After a consumed six, the extra roll starts a fresh sequence.
+  const fresh=ludoReady();
+  withRolls([6,4,2],()=>{
+    action(fresh,0,'u1',{type:'roll'});
+    action(fresh,0,'u1',{type:'roll'});
+    action(fresh,0,'u1',{type:'move',piece:0});
+    assert.equal(fresh.rolling,true,'extra roll pending');
+    assert.deepEqual(fresh.rollQueue,[]);
+    const extraRoll=action(fresh,0,'u1',{type:'roll'});
+    assert.equal(extraRoll.rolled,2);
+    assert.deepEqual(fresh.rollQueue,[],'extra roll must not replay previously consumed dice');
+    assert.equal(fresh.pieces[0][0],6);
+  });
+}
+{
   // 6 6 1: both sixes must be played before the 1.
   const ludo=ludoReady();
   withRolls([6,6,1],()=>{

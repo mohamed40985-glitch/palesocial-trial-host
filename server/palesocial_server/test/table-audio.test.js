@@ -56,11 +56,34 @@ for (const asset of ludoAssets) {
 }
 
 // Validate the already-integrated Mille/Alf Mile sound pack without duplicating its assets.
+// Only the core `sounds/...` entries under games/AlfMile are counted here; the five
+// licensed library substitutes below are documented and checked separately.
 const milleMap = fs.readFileSync(path.join(root, 'games', 'AlfMile', 'SOUND_MAP_AR.txt'), 'utf8');
 for (const line of milleMap.split(/\r?\n/)) {
   const match = line.match(/^\s*[^:]+:\s*(sounds\/\S+)\s*$/);
   if (!match) continue;
   assert.ok(fs.existsSync(path.join(root, 'games', 'AlfMile', match[1])), `missing Alf Mile audio asset ${match[1]}`);
+}
+
+// Distance cards use five distinct, already-inventoried library400 substitutes instead of deleted APK MP3s.
+const milleDistanceSubstitutes = [
+  ['distance25', 'sounds/library400/Musical Effects/8_bit_chime_positive.wav'],
+  ['distance50', 'sounds/library400/Musical Effects/brass_chime_quick.wav'],
+  ['distance75', 'sounds/library400/Musical Effects/xylophone_chime_quick.wav'],
+  ['distance100', 'sounds/library400/Machines/hydraulic_up.wav'],
+  ['distance200', 'sounds/library400/Machines/hydraulic_down.wav']
+];
+for (const [key, asset] of milleDistanceSubstitutes) {
+  const url = `/${asset.replaceAll(' ', '%20')}`;
+  assert.ok(html.includes(`"${key}": "${url}"`), `missing Mille distance substitute URL ${key} -> ${url}`);
+  const file = path.join(root, asset);
+  assert.ok(fs.existsSync(file), `missing Mille distance substitute asset ${asset}`);
+  assert.ok(fs.statSync(file).size > 1024, `empty Mille distance substitute asset ${asset}`);
+}
+for (const miles of [25, 50, 75, 100, 200]) {
+  const deletedUrl = `/games/AlfMile/sounds/${miles}_miles.mp3`;
+  assert.ok(!html.includes(deletedUrl), `deleted APK audio URL still mapped in HTML: ${deletedUrl}`);
+  assert.ok(!milleMap.includes(`${miles}_miles.mp3`), `deleted APK audio path still documented in sound map: ${miles}_miles.mp3`);
 }
 assert.ok(html.includes('function installMilleAudioPack()'), 'Mille audio integration must remain installed');
 assert.ok(html.includes('const originalPlay=window.playMille;'), 'Mille card outcome audio wrapper must remain installed');

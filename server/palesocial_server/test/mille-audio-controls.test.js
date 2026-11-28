@@ -7,7 +7,8 @@ const html = fs.readFileSync(path.join(root, 'public/index.html'), 'utf8');
 const client = fs.readFileSync(path.join(root, 'public/assets/palesocial-client.js'), 'utf8');
 const soundMap = fs.readFileSync(path.join(root, 'games/AlfMile/SOUND_MAP_AR.txt'), 'utf8');
 
-// Every declared Mille sound must exist and be non-empty.
+// Every core Mille sound must exist and be non-empty. Only the core `sounds/...`
+// entries are counted here; the five distance-card substitutes are checked separately.
 let mapped = 0;
 for (const line of soundMap.split(/\r?\n/)) {
   const m = line.match(/^\s*[^:]+:\s*(sounds\/\S+)\s*$/);
@@ -17,14 +18,28 @@ for (const line of soundMap.split(/\r?\n/)) {
   assert.ok(fs.statSync(file).size > 1024, `empty Mille sound: ${m[1]}`);
   mapped++;
 }
-assert.ok(mapped >= 20, `expected a complete Mille sound map, found ${mapped}`);
+assert.ok(mapped >= 20, `expected a complete core Mille sound map, found ${mapped}`);
 
-// Each of the five distance-card values must have its own dedicated audio asset and route.
+// Each distance-card value now maps to a distinct, already-inventoried library400
+// substitute. These are licensed-library effects, not copied APK audio.
+const distanceSubstitutes = [
+  [25, 'sounds/library400/Musical Effects/8_bit_chime_positive.wav'],
+  [50, 'sounds/library400/Musical Effects/brass_chime_quick.wav'],
+  [75, 'sounds/library400/Musical Effects/xylophone_chime_quick.wav'],
+  [100, 'sounds/library400/Machines/hydraulic_up.wav'],
+  [200, 'sounds/library400/Machines/hydraulic_down.wav']
+];
+for (const [miles, asset] of distanceSubstitutes) {
+  const url = `/${asset.replaceAll(' ', '%20')}`;
+  const file = path.join(root, asset);
+  assert.ok(fs.existsSync(file), `missing ${miles}-mile library substitute: ${asset}`);
+  assert.ok(fs.statSync(file).size > 1024, `invalid ${miles}-mile library substitute: ${asset}`);
+  assert.ok(html.includes(`"distance${miles}": "${url}"`), `missing ${miles}-mile substitute URL: ${url}`);
+}
 for (const miles of [25, 50, 75, 100, 200]) {
-  const asset = path.join(root, `games/AlfMile/sounds/${miles}_miles.mp3`);
-  assert.ok(fs.existsSync(asset), `missing ${miles}-mile sound`);
-  assert.ok(fs.statSync(asset).size > 10000, `invalid ${miles}-mile sound`);
-  assert.ok(html.includes(`\"distance${miles}\": \"/games/AlfMile/sounds/${miles}_miles.mp3\"`), `missing ${miles}-mile sound URL`);
+  const deletedUrl = `/games/AlfMile/sounds/${miles}_miles.mp3`;
+  assert.ok(!html.includes(deletedUrl), `deleted APK distance URL still mapped: ${deletedUrl}`);
+  assert.ok(!soundMap.includes(`${miles}_miles.mp3`), `deleted APK distance path still documented: ${miles}_miles.mp3`);
 }
 assert.ok(html.includes("play('distance'+v,vol,1)"), 'distance cards must play their matching dedicated sound');
 
@@ -94,4 +109,4 @@ for (const marker of [
   "/sounds/library400/Items/air_pump.wav",
   "/sounds/library400/Materials/metal_clang.wav"
 ]) assert.ok(html.includes(marker), `missing required Mille audio route: ${marker}`);
-console.log(`Mille audio controls tests passed (${mapped} mapped sounds; automatic gear, exact discard prompt and dedicated draw sound verified)`);
+console.log(`Mille audio controls tests passed (${mapped} core mapped sounds; 5 licensed distance substitutes; automatic gear, exact discard prompt and dedicated draw sound verified)`);

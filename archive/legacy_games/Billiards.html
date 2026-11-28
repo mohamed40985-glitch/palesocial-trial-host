@@ -106,11 +106,11 @@ html:fullscreen body.playing #board{display:block;width:100vw;max-width:100vw;he
 <h3>اللاعبون</h3>
 <select id="activeCount" class="hidden" aria-label="عدد اللاعبين"><option value="2">لاعبان</option><option value="4">أربعة لاعبين — فريقان</option></select>
 <div id="rosterList" class="panel" aria-label="اللاعبون على الطاولة"></div>
-<p id="limitInfo" class="status" aria-live="polite">أضف لاعبًا أو مساعداً ثانيًا لبدء المباراة.</p>
+<p id="limitInfo" class="status" aria-live="polite">أضف لاعبًا أو ريبوتاً ثانيًا لبدء المباراة.</p>
 <div class="row"><button id="begin">بدء اللعبة</button></div>
 <div class="row"><button class="secondary" id="openHelp">كيفية اللعب</button></div>
-<div class="row"><button id="addPlayer">إضافة مساعد</button></div>
-<div class="row"><button class="secondary" id="removeRobot">إزالة مساعد</button></div>
+<div class="row"><button id="addPlayer">إضافة ريبوت</button></div>
+<div class="row"><button class="secondary" id="removeRobot">إزالة ريبوت</button></div>
 <div class="row"><button class="secondary" id="leaveLobby">مغادرة الطاولة</button></div>
 </details></section>
 
@@ -165,10 +165,10 @@ html:fullscreen body.playing #board{display:block;width:100vw;max-width:100vw;he
 <h3>أدوات التحكم</h3>
 <ul>
 <li>اسحب من قرب الكرة البيضاء إلى الخلف بعكس اتجاه الضربة لتحديد اتجاه التصويب، واسحب مسافة أطول لزيادة القوة؛ أو استخدم منزلقَي الاتجاه والقوة ثم زر «سدّد».</li>
-<li>لقارئ الشاشة: استخدم منزلق الاتجاه والقوة والأزرار. يعلن قارئ الشاشة المدمج في الهاتف اسم اللاعب أو المساعد، واتجاه الضربة وقوتها، وأول كرة اصطدمت بها البيضاء، والكرات التي دخلت الجيوب أو خرجت من الطاولة، ونتيجة الضربة والدور التالي. هذه الإعلانات نصوص مخفية بصريًا ويقرأها قارئ الشاشة في الهاتف؛ لا تستخدم صوتًا مولدًا من اللعبة.</li>
+<li>لقارئ الشاشة: استخدم منزلق الاتجاه والقوة والأزرار. يعلن قارئ الشاشة المدمج في الهاتف اسم اللاعب أو الريبوت، واتجاه الضربة وقوتها، وأول كرة اصطدمت بها البيضاء، والكرات التي دخلت الجيوب أو خرجت من الطاولة، ونتيجة الضربة والدور التالي. هذه الإعلانات نصوص مخفية بصريًا ويقرأها قارئ الشاشة في الهاتف؛ لا تستخدم صوتًا مولدًا من اللعبة.</li>
 <li>على لوحة المفاتيح: الأسهم لتعديل الاتجاه، و+ و- لتعديل القوة، وEnter للتسديد.</li>
 </ul>
-<h3>ملاحظات النسخة</h3><p><b>تحسين v72 لقارئ الشاشة:</b> أصبحت أحداث اللعب تُرسل كنصوص مخفية بصريًا إلى قارئ الشاشة الموجود في الهاتف: اسم اللاعب أو المساعد، اتجاه الضربة وقوتها، الكرة المستهدفة وأول اصطدام، الكرات التي دخلت الجيوب أو خرجت من الطاولة، ومناطق استقرار الكرات ونتيجة الضربة. لا تضيف اللعبة تعليقًا صوتيًا ولا تستخدم تحويل النص إلى كلام؛ الهاتف نفسه يقرأ الإعلانات.</p><p><b>إصلاح سابق:</b> عند إعلان ضربة أمان في 8-Ball أو 10-Ball أو 14.1، لا يتوقف التسديد بسبب اختيار كرة معلنة قد دخلت سابقًا؛ لأن ضربة الأمان لا تتطلب اختيار كرة/جيب للتسجيل.</p><p>المحرك المختار هو 2.5D: حركة الكرات وتصادماتها على سطح الطاولة مع محور ارتفاع حقيقي للضربات القافزة. هذا أنسب للبلياردو من فرض محرك 3D كامل على لعبة تعتمد أساسًا على سطح مستوٍ، ويحافظ على خفة التشغيل على الهاتف.</p><ul><li>احتساب أول كرة تُلمس، والفاول عند عدم لمس كرة هدف أو عدم دخول كرة/ملامسة حاجز بعد التصادم.</li><li>الكرة 9 والكرة 10 تعادان إلى الطاولة عند دخولهما أثناء الفاول؛ والكرة 10 تُعاد أيضًا إذا دخلت على ضربة البداية أو لم تكن هي الكرة المعلنة في الجيب المعلن.</li><li>الكرة 8 تُعاد إذا دخلت على ضربة البداية، ويُحتسب إدخالها المبكر أو مع فاول خسارة.</li><li>في 14.1 لا تُحتسب النقطة إلا للكرة والجيب المعلنين، مع خصم نقاط الفاول وإعادة ترتيب الكرات عند بقاء كرة واحدة أو عدم بقاء كرات.</li><li>تحسين تصويب المساعد باستخدام نقطة تصادم تقديرية بدل التصويب إلى مركز الكرة مباشرة.</li><li>استكمال عقوبة الفاول الثالث في 14.1: خصم 15 نقطة إضافية، إعادة رصّ الكرات الخمس عشرة، وإلزام اللاعب المخطئ بضربة البداية.</li><li>إضافة ضربة حرة تليها زيارة كاملة بعد فاول Blackball، مع تعليق شرط أول كرة في الضربة الحرة وعدم تعيين المجموعات منها.</li><li>تقييد وضع البيضاء خلف خط البداية بعد فاول ضربة البداية في 8-Ball، وإبقاء كرات الهدف التي تخرج في ضربة البداية خارج اللعب مع إعادة السوداء فقط.</li><li>في 14.1 يتطلب كسر البداية وصول البيضاء وكرتين من كرات الهدف إلى الحواجز ما لم تدخل الكرة المعلنة في جيبها.</li><li>في 14.1 تُحتسب كل كرة إضافية تدخل مع الكرة المعلنة قانونيًا، وتُعاد الكرات التي تدخل دون نجاح الكرة والجيب المعلنين.</li></ul><p><b>تنبيه مهم:</b> هذه نسخة لعب تفاعلية وليست برنامج تحكيم معتمدًا من WPA. رغم تطبيق قواعد أساسية واختبارها، ما زالت النسخة لا تمثل كل حالات التحكيم الرسمي؛ لا تزال هذه النسخة محاكاة لعب وليست حكمًا رسميًا معتمدًا. ضربة البداية في 14.1 تتحقق الآن من وصول البيضاء وكرتين مختلفتين من كرات الهدف إلى الحواجز (وتُحسب الكرة المُدخلة ضمن تعريف الوصول إلى الحاجز حسب WPA)، أو إدخال الكرة والجيب المعلنين. اللمس اليدوي والضربة الدافعة والضربة المزدوجة بالعصا لا يمكن أن تنتج من واجهة التسديد الحالية لأنها تطبق دفعة واحدة ولا تحاكي تماس العصا المستمر؛ لذلك لا تُسجّل كفاولات وهمية. أضيف إعلان ضربة الأمان في 8-Ball و10-Ball و14.1. تبقى هذه اللعبة محاكاة تفاعلية وليست برنامج تحكيم معتمدًا، ولا تتضمن نمط Snooker أو مخالفات قدم/لمس يدوي مادي لأن اللعب يتم عبر واجهة رقمية.</p>
+<h3>ملاحظات النسخة</h3><p><b>تحسين v72 لقارئ الشاشة:</b> أصبحت أحداث اللعب تُرسل كنصوص مخفية بصريًا إلى قارئ الشاشة الموجود في الهاتف: اسم اللاعب أو الريبوت، اتجاه الضربة وقوتها، الكرة المستهدفة وأول اصطدام، الكرات التي دخلت الجيوب أو خرجت من الطاولة، ومناطق استقرار الكرات ونتيجة الضربة. لا تضيف اللعبة تعليقًا صوتيًا ولا تستخدم تحويل النص إلى كلام؛ الهاتف نفسه يقرأ الإعلانات.</p><p><b>إصلاح سابق:</b> عند إعلان ضربة أمان في 8-Ball أو 10-Ball أو 14.1، لا يتوقف التسديد بسبب اختيار كرة معلنة قد دخلت سابقًا؛ لأن ضربة الأمان لا تتطلب اختيار كرة/جيب للتسجيل.</p><p>المحرك المختار هو 2.5D: حركة الكرات وتصادماتها على سطح الطاولة مع محور ارتفاع حقيقي للضربات القافزة. هذا أنسب للبلياردو من فرض محرك 3D كامل على لعبة تعتمد أساسًا على سطح مستوٍ، ويحافظ على خفة التشغيل على الهاتف.</p><ul><li>احتساب أول كرة تُلمس، والفاول عند عدم لمس كرة هدف أو عدم دخول كرة/ملامسة حاجز بعد التصادم.</li><li>الكرة 9 والكرة 10 تعادان إلى الطاولة عند دخولهما أثناء الفاول؛ والكرة 10 تُعاد أيضًا إذا دخلت على ضربة البداية أو لم تكن هي الكرة المعلنة في الجيب المعلن.</li><li>الكرة 8 تُعاد إذا دخلت على ضربة البداية، ويُحتسب إدخالها المبكر أو مع فاول خسارة.</li><li>في 14.1 لا تُحتسب النقطة إلا للكرة والجيب المعلنين، مع خصم نقاط الفاول وإعادة ترتيب الكرات عند بقاء كرة واحدة أو عدم بقاء كرات.</li><li>تحسين تصويب الريبوت باستخدام نقطة تصادم تقديرية بدل التصويب إلى مركز الكرة مباشرة.</li><li>استكمال عقوبة الفاول الثالث في 14.1: خصم 15 نقطة إضافية، إعادة رصّ الكرات الخمس عشرة، وإلزام اللاعب المخطئ بضربة البداية.</li><li>إضافة ضربة حرة تليها زيارة كاملة بعد فاول Blackball، مع تعليق شرط أول كرة في الضربة الحرة وعدم تعيين المجموعات منها.</li><li>تقييد وضع البيضاء خلف خط البداية بعد فاول ضربة البداية في 8-Ball، وإبقاء كرات الهدف التي تخرج في ضربة البداية خارج اللعب مع إعادة السوداء فقط.</li><li>في 14.1 يتطلب كسر البداية وصول البيضاء وكرتين من كرات الهدف إلى الحواجز ما لم تدخل الكرة المعلنة في جيبها.</li><li>في 14.1 تُحتسب كل كرة إضافية تدخل مع الكرة المعلنة قانونيًا، وتُعاد الكرات التي تدخل دون نجاح الكرة والجيب المعلنين.</li></ul><p><b>تنبيه مهم:</b> هذه نسخة لعب تفاعلية وليست برنامج تحكيم معتمدًا من WPA. رغم تطبيق قواعد أساسية واختبارها، ما زالت النسخة لا تمثل كل حالات التحكيم الرسمي؛ لا تزال هذه النسخة محاكاة لعب وليست حكمًا رسميًا معتمدًا. ضربة البداية في 14.1 تتحقق الآن من وصول البيضاء وكرتين مختلفتين من كرات الهدف إلى الحواجز (وتُحسب الكرة المُدخلة ضمن تعريف الوصول إلى الحاجز حسب WPA)، أو إدخال الكرة والجيب المعلنين. اللمس اليدوي والضربة الدافعة والضربة المزدوجة بالعصا لا يمكن أن تنتج من واجهة التسديد الحالية لأنها تطبق دفعة واحدة ولا تحاكي تماس العصا المستمر؛ لذلك لا تُسجّل كفاولات وهمية. أضيف إعلان ضربة الأمان في 8-Ball و10-Ball و14.1. تبقى هذه اللعبة محاكاة تفاعلية وليست برنامج تحكيم معتمدًا، ولا تتضمن نمط Snooker أو مخالفات قدم/لمس يدوي مادي لأن اللعب يتم عبر واجهة رقمية.</p>
 <button class="secondary" id="closeHelp">إغلاق</button>
 </section>
 
@@ -178,8 +178,8 @@ html:fullscreen body.playing #board{display:block;width:100vw;max-width:100vw;he
 <summary id="gameOptionsSummary">إيقاف اللعبة</summary>
 <div class="row"><strong>اللاعبون</strong><span id="gameRosterList" class="muted" aria-live="polite"></span></div>
 <div class="row"><button class="secondary" id="gameHelp">كيفية اللعب</button>
-<button class="secondary" id="gameAddRobot">إضافة مساعد للمباراة القادمة</button>
-<button class="secondary" id="gameRemoveRobot">إزالة مساعد من المباراة القادمة</button>
+<button class="secondary" id="gameAddRobot">إضافة ريبوت للمباراة القادمة</button>
+<button class="secondary" id="gameRemoveRobot">إزالة ريبوت من المباراة القادمة</button>
 <button class="danger" id="backHome">مغادرة الطاولة</button></div>
 <p id="pauseStatus" class="status" role="status" aria-live="polite"></p>
 </details>
@@ -344,7 +344,7 @@ function info(){
    const meta=document.createElement('div');meta.className='match-meta';
    const name=document.createElement('div');name.className='match-name';name.textContent=pl.name||('اللاعب '+(seat+1));
    const sub=document.createElement('div');sub.className='match-sub';const side=seat%2;
-   sub.textContent=(pl.type==='bot'?'🤖 مساعد':'لاعب')+(activeIds.length===4?' · '+(side===0?'الفريق 1':'الفريق 2'):'');
+   sub.textContent=(pl.type==='bot'?'🤖 ريبوت':'لاعب')+(activeIds.length===4?' · '+(side===0?'الفريق 1':'الفريق 2'):'');
    const dots=document.createElement('div');dots.className='match-balls';const group=groups[side]||0;
    balls.filter(b=>b.n>0&&b.alive&&(group===0||((b.n<=7?1:2)===group))).slice(0,15).forEach(b=>{const dot=document.createElement('i');dot.className='match-dot';dot.style.background=mode==='blackball'?(b.n===8?'#111':(b.n<=7?'#c52e32':'#e5c52f')):(b.n===8?'#111':(b.n<=7?'#e6bd42':'#e9e9e9'));dots.append(dot);});
    meta.append(name,sub,dots);card.append(avatar,meta);if(seat===turn){const mark=document.createElement('span');mark.className='turn-mark';mark.textContent='دورك';card.append(mark);}hud.append(card);
@@ -871,9 +871,9 @@ function endShot(){
 }
 function shoot(){
  if(paused){say('المباراة متوقفة مؤقتًا. اضغط متابعة اللعبة أولًا.');return;}
- if(current()?.type==='bot'&&!botActing){say('دور المساعد الآن؛ انتظر حتى ينتهي من اللعب.');return;}
+ if(current()?.type==='bot'&&!botActing){say('دور الريبوت الآن؛ انتظر حتى ينتهي من اللعب.');return;}
  if(moving||over||ballInHand||pushOutDecision)return;
- if(current()?.type!=='bot'&&botActing){say('انتظر انتهاء حركة المساعد.');return;}
+ if(current()?.type!=='bot'&&botActing){say('انتظر انتهاء حركة الريبوت.');return;}
  if(!pushOutShot&&!safetyShot&&(mode==='10ball'||mode==='straight')&&!breakShot&&!liveObjects().some(b=>b.n===+$('calledBall').value)){say('اختر رقم كرة موجودة على الطاولة قبل التسديد.');return;}
  if(mode==='8ball'&&!breakShot&&!safetyShot){const called=+$('calledBall').value;if(groups[team()]===0&&called===8){say('الطاولة مفتوحة: لا يمكن إعلان الكرة 8 قبل تحديد مجموعتك.');return;}const calledExists=liveObjects().some(b=>b.n===called);if(!calledExists){say('اختر كرة موجودة على الطاولة لإعلانها.');return;}if(groups[team()]!==0&&called!==8&&!ownGroupBall({n:called},team())){say('في 8-Ball يجب إعلان كرة من مجموعتك.');return;}if(called===8&&remainingGroup(team())){say('لا يمكنك إعلان السوداء قبل إنهاء كرات مجموعتك.');return;}}
  if(pushOutAvailable&&!pushOutShot)pushOutAvailable=false;
@@ -905,7 +905,7 @@ function shoot(){
  safetyShot=false;draw();
  q.z=0;q.vz=0;q.bounces=0;q.vx=0;q.vy=0;q.spin=q.spin||0;
  moving=true;
- const shooter=current()?.name||'اللاعب',actor=current()?.type==='bot'?'المساعد':'اللاعب';
+ const shooter=current()?.name||'اللاعب',actor=current()?.type==='bot'?'الريبوت':'اللاعب';
  const calledInfo=(mode==='8ball'||mode==='10ball'||mode==='straight')&&!breakShot&&!shot.safety&&!shot.pushOut?' الكرة المعلنة '+$('calledBall').value+' والجيب '+$('calledPocket').options[$('calledPocket').selectedIndex].text+'.':'';
  const targetInfo=shot.targetAtStart!==null&&shot.targetAtStart!==undefined?' الهدف الذي استهدفه هو الكرة رقم '+shot.targetAtStart+'.':'';
  const intent=shot.safety?' أعلن ضربة أمان.':shot.pushOut?' أعلن ضربة Push-out.':'';
@@ -1049,10 +1049,10 @@ function animate(runId=animationEpoch,timestamp=0){
   pushOutDecision=false;pushOutAvailable=false;pendingDecisionType='pushout';
   if(decisionType==='eightBallLegal8Break'){
    if(options&&options.clearance>0.55){
-    pushOutDecision=false;pendingDecisionType='pushout';draw();say('المساعد قبل وضع الطاولة بعد إعادة السوداء إلى موضعها.');
+    pushOutDecision=false;pendingDecisionType='pushout';draw();say('الريبوت قبل وضع الطاولة بعد إعادة السوداء إلى موضعها.');
    }else{
     rack();turn=pushOutShooter;breakShot=true;ballInHand=false;ballInHandHeadString=false;
-    pushOutDecision=false;pendingDecisionType='pushout';draw();say('المساعد اختار إعادة ترتيب الكرات والكسر مجددًا.');
+    pushOutDecision=false;pendingDecisionType='pushout';draw();say('الريبوت اختار إعادة ترتيب الكرات والكسر مجددًا.');
     if(current()?.type==='bot')scheduleBot(500);return;
    }
   }
@@ -1060,21 +1060,21 @@ function animate(runId=animationEpoch,timestamp=0){
    // A good-looking layout is accepted; otherwise the robot takes the
    // already-awarded cue-ball-in-hand option and places it below.
    if(options&&options.clearance>0.55)ballInHand=false;
-   pushOutDecision=false;pendingDecisionType='pushout';draw();say(ballInHand?'المساعد اختار البيضاء باليد بعد فاول الكسر.':'المساعد قبل وضع الطاولة بعد فاول الكسر.');
+   pushOutDecision=false;pendingDecisionType='pushout';draw();say(ballInHand?'الريبوت اختار البيضاء باليد بعد فاول الكسر.':'الريبوت قبل وضع الطاولة بعد فاول الكسر.');
   }else if(decisionType==='eightBallScratchBreak'&&options&&options.clearance>0.55){
-   pushOutDecision=false;pendingDecisionType='pushout';draw();say('المساعد قبل الوضع مع البيضاء باليد بعد فاول الكسر.');
+   pushOutDecision=false;pendingDecisionType='pushout';draw();say('الريبوت قبل الوضع مع البيضاء باليد بعد فاول الكسر.');
   }else if(options&&options.clearance>0.55&&decisionType!=='eightBallBreak'&&decisionType!=='eightBallScratchBreak'){
-   draw();say('المساعد قبل وضع الطاولة بعد Push-out.');
+   draw();say('الريبوت قبل وضع الطاولة بعد Push-out.');
   }else {
    if(decisionType==='straightBreak'){rack();turn=pushOutShooter;breakShot=true;ballInHand=false;ballInHandHeadString=false;pushOutAvailable=false;}
    else if(decisionType==='eightBallBreak'){rack();turn=(pushOutShooter+1)%activeIds.length;breakShot=true;ballInHand=false;ballInHandHeadString=false;pushOutAvailable=false;}
    else if(decisionType==='eightBallScratchBreak'){rack();turn=(pushOutShooter+1)%activeIds.length;breakShot=true;ballInHand=false;ballInHandHeadString=false;pushOutAvailable=false;}
    else {turn=pushOutShooter;if(decisionType==='threeBallBreak')pushOutAvailable=true;}
-   pushOutDecision=false;pendingDecisionType='pushout';draw();say(['eightBallBreak','eightBallScratchBreak'].includes(decisionType)?'المساعد اختار إعادة رصّ الكرات والكسر من جديد.':decisionType==='straightBreak'?'المساعد طلب إعادة ضربة البداية؛ أُعيد رصّ الكرات.':'المساعد أعاد الدور بعد الاختيار.');if(current()?.type==='bot'){scheduleBot(500)};return;
+   pushOutDecision=false;pendingDecisionType='pushout';draw();say(['eightBallBreak','eightBallScratchBreak'].includes(decisionType)?'الريبوت اختار إعادة رصّ الكرات والكسر من جديد.':decisionType==='straightBreak'?'الريبوت طلب إعادة ضربة البداية؛ أُعيد رصّ الكرات.':'الريبوت أعاد الدور بعد الاختيار.');if(current()?.type==='bot'){scheduleBot(500)};return;
   }
  }
  if(ballInHand){
-  const q=balls[0];if(!q){say('تعذّر على المساعد تحديد الكرة البيضاء؛ أوقف دوره بدل تنفيذ وضع غير قانوني.');return;}
+  const q=balls[0];if(!q){say('تعذّر على الريبوت تحديد الكرة البيضاء؛ أوقف دوره بدل تنفيذ وضع غير قانوني.');return;}
   q.alive=true;q.vx=q.vy=q.vz=q.z=0;
   const restrictedPlacement=mode==='blackball'||(mode==='straight'&&ballInHand)||(mode==='8ball'&&ballInHandHeadString);
   const minX=restrictedPlacement?85:90;
@@ -1087,7 +1087,7 @@ function animate(runId=animationEpoch,timestamp=0){
    const near=balls.filter(b=>b!==q&&b.alive&&b.n).reduce((m,b)=>Math.min(m,Math.hypot(b.x-x,b.y-y)),Infinity);
    if(near>bestClear){bestClear=near;best=[x,y];}
   }
-  if(!best){say('لم يجد المساعد مكانًا قانونيًا لوضع الكرة البيضاء؛ بقيت الكرة باليد ولم ينفّذ ضربة مخالفة.');draw();return;}
+  if(!best){say('لم يجد الريبوت مكانًا قانونيًا لوضع الكرة البيضاء؛ بقيت الكرة باليد ولم ينفّذ ضربة مخالفة.');draw();return;}
   q.x=best[0];q.y=best[1];ballInHand=false;ballInHandHeadString=false;
  }
  const plan=botPlan(false);
@@ -1186,7 +1186,7 @@ function botPlan(forPushOut=false){
  return best;
 }
 function placeCue(x,y){
- if(current()?.type==='bot'&&!botActing){say('دور المساعد الآن؛ لا يمكن نقل الكرة أثناء دوره.');return;}
+ if(current()?.type==='bot'&&!botActing){say('دور الريبوت الآن؛ لا يمكن نقل الكرة أثناء دوره.');return;}
  const freePlacement=mode==='blackball'&&blackballFreeShot;if(!ballInHand&&!freePlacement)return;let q=balls[0];
  if(pockets.some(([px,py])=>Math.hypot(px-x,py-y)<38)){say('لا يمكن وضع الكرة البيضاء قرب فتحة الجيب. اختر مكانًا أبعد.');return;}
  if(balls.some(b=>b!==q&&b.alive&&Math.hypot(b.x-x,b.y-y)<28)){say('المكان مشغول بكرة أخرى. اختر مكانًا فارغًا.');return;}
@@ -1200,25 +1200,25 @@ function renderRoster(){
  $('activeCount').value=selected===4?'4':'2';
  activeIds=players.map((p,i)=>i).slice(0,selected);
  $('rosterList').replaceChildren();
- players.forEach((p,i)=>{const row=document.createElement('div');row.className='player';const label=document.createElement('strong');label.textContent=(i+1)+'. '+p.name+' — '+(p.type==='bot'?'مساعد':'لاعب')+(i>=selected?' · احتياطي':'');row.append(label);$('rosterList').append(row);});
+ players.forEach((p,i)=>{const row=document.createElement('div');row.className='player';const label=document.createElement('strong');label.textContent=(i+1)+'. '+p.name+' — '+(p.type==='bot'?'ريبوت':'لاعب')+(i>=selected?' · احتياطي':'');row.append(label);$('rosterList').append(row);});
  const enough=(players.length===2||players.length===4)&&activeIds.length===selected&&activeIds.some(i=>players[i]?.type==='human');
- $('limitInfo').textContent=enough?(selected===4?'جاهزون: أربعة لاعبين، فريقان إجباريًا (1+3 ضد 2+4).':'جاهزون: لاعبان في مواجهة فردية.'):(players.length===3?'بقي لاعب واحد ليكتمل عدد الأربعة؛ اللعب بأربعة يكون فريقين إجباريًا.':'لا يمكن بدء اللعبة بلاعب واحد. أضف مساعداً واحدًا على الأقل.');
+ $('limitInfo').textContent=enough?(selected===4?'جاهزون: أربعة لاعبين، فريقان إجباريًا (1+3 ضد 2+4).':'جاهزون: لاعبان في مواجهة فردية.'):(players.length===3?'بقي لاعب واحد ليكتمل عدد الأربعة؛ اللعب بأربعة يكون فريقين إجباريًا.':'لا يمكن بدء اللعبة بلاعب واحد. أضف ريبوتاً واحدًا على الأقل.');
  $('begin').disabled=!enough;$('removeRobot').disabled=!players.some(p=>p.type==='bot');
  const gr=$('gameRosterList');if(gr)gr.textContent=activeIds.map(i=>players[i].name+(players[i].type==='bot'?' 🤖':'')).join('، ')||'لا يوجد لاعبون بعد.';
 }
 function addHumanPlayer(){if(players.length>=4){$('limitInfo').textContent='الطاولة تستوعب أربعة لاعبين كحد أقصى.';return;}const n=players.filter(p=>p.type==='human').length+1;players.push({name:'اللاعب '+n,type:'human'});renderRoster();}
 function addRobotPlayer(count=1){
- if(!Number.isInteger(count)||count<1||players.length+count>4){$('limitInfo').textContent='يمكن أن تضم الطاولة لاعبين اثنين أو أربعة فقط. اختر مساعداً واحدًا أو ثلاثة مساعدين.';return false;}
- for(let j=0;j<count;j++)players.push({name:'مساعد '+(players.filter(p=>p.type==='bot').length+1),type:'bot'});
+ if(!Number.isInteger(count)||count<1||players.length+count>4){$('limitInfo').textContent='يمكن أن تضم الطاولة لاعبين اثنين أو أربعة فقط. اختر ريبوتاً واحدًا أو ثلاثة ريبوتات.';return false;}
+ for(let j=0;j<count;j++)players.push({name:'ريبوت '+(players.filter(p=>p.type==='bot').length+1),type:'bot'});
  renderRoster();return true;
 }
 function requestRobots(){
  const remaining=4-players.length;
  if(remaining<1){$('limitInfo').textContent='اكتمل عدد اللاعبين الأربعة.';return;}
- const raw=window.prompt('كم مساعداً تريد إضافته؟\nاكتب 1 للعب بلاعبين، أو 3 للعب بأربعة لاعبين (فريقين إجباريًا).',remaining===3?'3':'1');
+ const raw=window.prompt('كم ريبوتاً تريد إضافته؟\nاكتب 1 للعب بلاعبين، أو 3 للعب بأربعة لاعبين (فريقين إجباريًا).',remaining===3?'3':'1');
  if(raw===null)return;
  const count=Number(raw.trim());
- if(![1,3].includes(count)||players.length+count>4){$('limitInfo').textContent='العدد الصحيح هنا هو مساعد واحد أو ثلاثة مساعدين، وبحد أقصى أربعة لاعبين إجمالًا.';return;}
+ if(![1,3].includes(count)||players.length+count>4){$('limitInfo').textContent='العدد الصحيح هنا هو ريبوت واحد أو ثلاثة ريبوتات، وبحد أقصى أربعة لاعبين إجمالًا.';return;}
  addRobotPlayer(count);
 }
 function removeLastRobot(){const i=players.map(p=>p.type).lastIndexOf('bot');if(i>=0)players.splice(i,1);renderRoster();}
@@ -1259,8 +1259,8 @@ function togglePause(){
 }
 $('gameOptionsSummary').onclick=e=>{e.preventDefault();togglePause();};
 $('gameHelp').onclick=()=>{helpReturnSection='game';paused=true;cancelBot();$('gameOptionsSummary').textContent='متابعة اللعبة';$('pauseStatus').textContent='المباراة متوقفة أثناء عرض القواعد.';show('help');};
-$('gameAddRobot').onclick=()=>{const seats=activeIds.slice();const before=players.length;requestRobots();activeIds=seats;$('gameRosterList').textContent=activeIds.map(i=>players[i].name+(players[i].type==='bot'?' 🤖':'')).join('، ');if(players.length>before)say('أُضيف المساعد إلى قائمة المباراة القادمة؛ بقي ترتيب المباراة الحالية كما هو.');};
-$('gameRemoveRobot').onclick=()=>{const seats=activeIds.slice();const i=players.map((p,idx)=>p.type==='bot'&&!seats.includes(idx)?idx:-1).filter(idx=>idx>=0).pop();if(i===undefined){say('لا يوجد مساعد احتياطي يمكن إزالته أثناء المباراة الحالية.');return;}players.splice(i,1);renderRoster();activeIds=seats;$('gameRosterList').textContent=activeIds.map(i=>players[i].name+(players[i].type==='bot'?' 🤖':'')).join('، ');say('تمت إزالة المساعد الاحتياطي من قائمة المباراة القادمة.');};
+$('gameAddRobot').onclick=()=>{const seats=activeIds.slice();const before=players.length;requestRobots();activeIds=seats;$('gameRosterList').textContent=activeIds.map(i=>players[i].name+(players[i].type==='bot'?' 🤖':'')).join('، ');if(players.length>before)say('أُضيف الريبوت إلى قائمة المباراة القادمة؛ بقي ترتيب المباراة الحالية كما هو.');};
+$('gameRemoveRobot').onclick=()=>{const seats=activeIds.slice();const i=players.map((p,idx)=>p.type==='bot'&&!seats.includes(idx)?idx:-1).filter(idx=>idx>=0).pop();if(i===undefined){say('لا يوجد ريبوت احتياطي يمكن إزالته أثناء المباراة الحالية.');return;}players.splice(i,1);renderRoster();activeIds=seats;$('gameRosterList').textContent=activeIds.map(i=>players[i].name+(players[i].type==='bot'?' 🤖':'')).join('، ');say('تمت إزالة الريبوت الاحتياطي من قائمة المباراة القادمة.');};
  $('soundToggle').onclick=()=>{if(!audioReady){unlockAudio();$('soundToggle').textContent='الصوت يعمل';$('soundToggle').setAttribute('aria-pressed','true');}else{audioReady=false;$('soundToggle').textContent='تشغيل الصوت';$('soundToggle').setAttribute('aria-pressed','false');}};
 
 $('safetyShot').onclick=()=>{if(current()?.type==='bot'||moving||over||breakShot||pushOutDecision||!['8ball','10ball','straight'].includes(mode))return;safetyShot=!safetyShot;draw();say(safetyShot?'أُعلنت ضربة أمان: ستنتهي زيارتك بعد هذه الضربة وفق قواعد النمط.':'تم إلغاء إعلان ضربة الأمان.');};
@@ -1273,7 +1273,7 @@ $('angle').oninput=e=>{angle=+e.target.value;draw()};$('power').oninput=e=>{powe
 $('placeCue').onclick=()=>placeCue(+$('cueX').value,+$('cueY').value);
 $('cueX').oninput=e=>{$('cueX').value=e.target.value};$('cueY').oninput=e=>{$('cueY').value=e.target.value};
 let drag=false,start=null,last=null,c=$('board');
-c.addEventListener('pointerdown',e=>{let r=c.getBoundingClientRect(),x=(e.clientX-r.left)*900/r.width,y=(e.clientY-r.top)*500/r.height;if(ballInHand){placeCue(x,y);return;}if(moving||over||current()?.type==='bot'){if(current()?.type==='bot')say('دور المساعد الآن؛ انتظر حتى ينتهي من اللعب.');return;}const cue=balls[0];if(!cue?.alive||Math.hypot(cue.x-x,cue.y-y)>105)return;try{c.setPointerCapture(e.pointerId);}catch(_){}start={x,y};last=start;drag=true;});
+c.addEventListener('pointerdown',e=>{let r=c.getBoundingClientRect(),x=(e.clientX-r.left)*900/r.width,y=(e.clientY-r.top)*500/r.height;if(ballInHand){placeCue(x,y);return;}if(moving||over||current()?.type==='bot'){if(current()?.type==='bot')say('دور الريبوت الآن؛ انتظر حتى ينتهي من اللعب.');return;}const cue=balls[0];if(!cue?.alive||Math.hypot(cue.x-x,cue.y-y)>105)return;try{c.setPointerCapture(e.pointerId);}catch(_){}start={x,y};last=start;drag=true;});
 c.addEventListener('pointermove',e=>{if(!drag)return;let r=c.getBoundingClientRect();last={x:(e.clientX-r.left)*900/r.width,y:(e.clientY-r.top)*500/r.height};let q=balls[0];if(!q?.alive)return;
  // Pool-style pull-back aiming: drag away from the cue ball; the shot travels in the opposite direction.
  angle=(Math.atan2(start.y-last.y,start.x-last.x)*180/Math.PI+360)%360;

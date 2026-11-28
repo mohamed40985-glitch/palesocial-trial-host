@@ -14,7 +14,7 @@ const {base}=require('../src/game-engine');
 
 // Per-table bot visibility: platform controls and the bot panel are gated by supported games.
 assert.match(html,/const BOT_TABLE_GAMES=new Set\(\['mille','ludo','farkle','domino','scopa','survival','cards','snakes','snakes_ladders','uno','monopoly','billiards'\]\);/,'Billiards must allow adding Tala as a table companion');
-assert.match(html,/named=\[\.\.\]\.find\(|named=bots\.find\(|يلزم اختيار المساعد بالاسم/,'voice must wake by bot name');
+assert.match(html,/named=\[\.\.\]\.find\(|named=bots\.find\(|يلزم اختيار الريبوت بالاسم/,'voice must wake by bot name');
 assert.equal((html.match(/if\(!BOT_TABLE_GAMES\.has\(t\.gameKey\)\)/g)||[]).length,2,'both bot buttons must reject unsupported tables');
 assert.match(html,/b\.hidden=!owner\|\|\(id==='gameOptionsToggle'&&table\.gameKey==='billiards'\)/);
 assert.match(robotChat,/const BOT_TABLE_GAMES=new Set\(\['mille','ludo','farkle','domino','scopa','survival','cards','snakes','snakes_ladders','uno','monopoly','billiards'\]\);/,'Tala and the other table bots must be available on Billiards');
@@ -45,15 +45,18 @@ assert.doesNotMatch(html,/async async function/,'client must parse without doubl
 // Standalone Billiards: two humans can start with no robot, while robots remain optional.
 assert.match(billiards,/<button id="addHuman">إضافة لاعب<\/button>/);
 assert.match(billiards,/\$\('addHuman'\)\.onclick=\(\)=>\{if\(typeof serverBacked!=='undefined'&&serverBacked\)return say\('لإضافة لاعب حقيقي، أرسل له دعوة للانضمام إلى الطاولة من المنصة\.'\);addHumanPlayer\(\);\}/);
-assert.doesNotMatch(billiards,/أضف مساعداً واحدًا على الأقل/);
+assert.doesNotMatch(billiards,/أضف ريبوتاً واحدًا على الأقل/);
 assert.match(billiards,/humanCount>=2/);
 assert.match(billiards,/id="orientationBack" class="secondary hidden"|class="secondary hidden" id="orientationBack"/);
 
-// Authoritative start and engine state keep only registered humans and apply wizard settings.
+// Authoritative start seats every participant: humans and server-owned robots.
 assert.match(multiplayer,/function billiardsStartOptions\(options\)/);
-assert.match(multiplayer,/\.filter\(p=>!p\.is_bot&&p\.user_id\)/);
+assert.match(multiplayer,/const \{driveBots\}=require\('\.\/bot-driver'\)/);
+assert.match(multiplayer,/const humans=participants\.filter\(p=>!p\.is_bot&&p\.user_id\)/);
+assert.match(multiplayer,/if\(!humans\.length\|\|participants\.length<2\)/);
+assert.match(multiplayer,/engine\.base\(t\.rows\[0\]\.game_key,participants,settings\)/);
+assert.match(multiplayer,/يلزم لاعب حقيقي واحد على الأقل وريبوت/);
 assert.match(tables,/const BOT_GAMES=new Set\(\['mille','ludo','farkle','domino','scopa','survival','cards','snakes','snakes_ladders','uno','monopoly','billiards'\]\);/,'server must accept bots on Billiards tables');
-assert.match(multiplayer,/يلزم لاعبان حقيقيان/);
 assert.match(multiplayer,/Object\.assign\(settings,billiardsStartOptions\(settings\)\)/);
 const players=[{seat:0,user_id:'u1',display_name:'A'},{seat:1,user_id:'u2',display_name:'B'}];
 const state=base('billiards',players,{billiardsMode:'blackball',billiardsFelt:'#145b9a',billiardsOrientation:'portrait'});
@@ -62,6 +65,9 @@ assert.equal(state.mode,'blackball');
 assert.equal(state.felt,'#145b9a');
 assert.equal(state.orientation,'portrait');
 assert.equal(state.tableLayout,'standard-blackball');
+const botState=base('ludo',[{seat:0,user_id:'u1',display_name:'A'},{seat:1,user_id:null,is_bot:true,display_name:'ريبوت 1'}],{});
+assert.equal(botState.players[1].isBot,true,'robot must own a real engine seat');
+assert.equal(botState.players[1].userId,'bot:1','robot actions must use a server-owned identity');
 
 // Named bots speak; they never claim to be text-only.
 assert.match(tables,/if\(!BOT_GAMES\.has\(t\.rows\[0\]\.game_key\)\)/);
@@ -70,7 +76,7 @@ assert.match(tables,/أسمعك وأرد عليك بالصوت/);
 assert.doesNotMatch(tables,/أجيب هنا بالنصوص المكتوبة فقط/);
 assert.doesNotMatch(tables,/لا أتوفر على ميزة التحدث الصوتي/);
 assert.match(tables,/gameKey==='billiards'[\s\S]{0,400}لا تستخدم كلمات النرد أو الحجر أو البيت أو قطع اللودو/, 'billiards bot prompt must forbid Ludo wording');
-assert.match(tables,/gameContext\+' أنت مساعد ذكي/, 'game context must reach the AI system prompt');
+assert.match(tables,/gameContext\+' أنت ريبوت ذكي/, 'game context must reach the AI system prompt');
 
 // Table microphone speech reaches a bot and its answer is spoken; remote audio is unlocked on mobile.
 assert.match(html,/function replyTableBotByVoice\(text\)/);

@@ -59,7 +59,7 @@ function ludoFinishQueue(s,seat,captured){
  if(s.phase==='finished')return {finished:true,winnerSeat:s.winnerSeat};
  if(s.rollQueue?.length)return {continueTurn:true};
  const extra=!!s.extraRoll;s.rolling=false;
- if(extra){s.rolling=true;s.extraRoll=false;s.turnHadSix=false;return {extraTurn:true,turnSeat:seat};}
+ if(extra){s.rolling=true;s.extraRoll=false;s.turnHadSix=false;s.rolls=[];s.dice=null;return {extraTurn:true,turnSeat:seat};}
  s.turnSeat=ludoNextSeat(s,seat);s.sixStreak[seat]=0;s.turnHadSix=false;s.extraRoll=false;s.rolls=[];s.lastRoll=null;s.dice=null;
  return {turnPassed:true,turnSeat:s.turnSeat};
 }
@@ -145,7 +145,7 @@ function monopolyDrawCard(s,seat,kind,roll,depth=0){
 function base(gameKey, players, options={}){
  // Keep compatibility with tables created under the earlier short key.
  if(gameKey==='snakes')gameKey='snakes_ladders';
- const seats=players.map(p=>({seat:Number(p.seat),userId:p.user_id,username:p.display_name||p.username||'لاعب'}));
+ const seats=players.map(p=>({seat:Number(p.seat),userId:p.user_id||(p.is_bot?'bot:'+p.seat:null),username:p.display_name||p.username||'لاعب',isBot:!!p.is_bot,displayName:p.display_name||p.username||'لاعب'}));
  if(seats.length<1) throw fail('لا يوجد لاعبون في الطاولة');
  const state={engine:'ps-mp-1',gameKey,phase:'playing',turnSeat:seats[0].seat,round:1,players:seats,createdAt:new Date().toISOString(),settings:options||{},private:{}};
  const deal=(deck,n)=>seats.forEach(p=>{state.private[p.seat]={hand:deck.splice(0,n)};});

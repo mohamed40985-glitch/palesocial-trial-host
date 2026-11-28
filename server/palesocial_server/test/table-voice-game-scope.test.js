@@ -31,10 +31,10 @@ assert.match(html,/window\.PS_APPLY_GAME_UI\?\.\(\);window\.PS_BOTS_CHANGED\?\.\
 assert.match(html,/window\.PS_APPLY_GAME_UI\?\.\(\);}window\.PS_ACTIVATE_GAME_UI/);
 
 // The table microphone never announces that a robot is listening, and never restarts listening by itself.
-assert.doesNotMatch(html,/سيستمع مساعد الطاولة لسؤالك/);
-assert.doesNotMatch(html,/تحدث الآن؛ سيسمعك المساعد/);
+assert.doesNotMatch(html,/سيستمع ريبوت الطاولة لسؤالك/);
+assert.doesNotMatch(html,/تحدث الآن؛ سيسمعك الريبوت/);
 assert.doesNotMatch(html,/setTimeout\(startTableBotListening/);
-assert.doesNotMatch(html,/aria-label','المايك مفعّل؛ تحدث ليسمعك مساعد الطاولة/);
+assert.doesNotMatch(html,/aria-label','المايك مفعّل؛ تحدث ليسمعك ريبوت الطاولة/);
 assert.match(html,/if\(!SR\|\|tableBotRecognition\|\|!activeTableVoiceId\|\|tableVoiceMuted\|\|!tableChatBot\(\)\)return;/);
 assert.match(html,/function recordSpoken\(text\)/);
 assert.doesNotMatch(html,/id="dice"[^>]*aria-live/);
@@ -63,7 +63,7 @@ assert.match(robotChat,/window\.PS_BOT_SUBMIT=async\(text,seat\)=>/);
 assert.match(robotChat,/window\.PS_SELECTED_BOT_SEAT=activeSeat/);
 assert.match(robotChat,/raw===''\?null:Number\(raw\)/);
 assert.match(robotChat,/botRows\.length>1\?kept:botRows\[0\]\.seat/);
-assert.match(robotChat,/اختر المساعد بالاسم/);
+assert.match(robotChat,/اختر الريبوت بالاسم/);
 assert.match(robotChat,/window\.PS_TABLE_MIC_SPEAK\?\.\(\)/);
 assert.doesNotMatch(robotChat,/الصوت يعمل/);
 assert.doesNotMatch(robotChat,/مايك الطاولة/);
@@ -73,17 +73,19 @@ assert.doesNotMatch(robotChat,/new SR\(\)/);
 
 // A robot seat can be replaced by a real player during an active game; presence events carry a name.
 assert.match(tables,/router\.post\('\/:id\/replace-bot'/);
-assert.doesNotMatch(tables,/طوال الجولة|طوال الجلسة|قلت مساعد|يا مساعد/,'bot replies must not claim session-long name/robot triggering');
+assert.doesNotMatch(tables,/طوال الجولة|طوال الجلسة|قلت ريبوت|يا ريبوت/,'bot replies must not claim session-long name/robot triggering');
 assert.match(tables,/event:'replace',username:u\.rows\[0\]\.username/);
 assert.match(tables,/event:'join',username:req\.user\.username/);
 assert.match(tables,/event:'leave',username:req\.user\.username/);
 assert.match(tables,/notice=\{event:'owner',username:newOwner\.rows\[0\]\?\.username/);
 assert.match(html,/\/api\/tables\/'\+table\.id\+'\/replace-bot'/);
-assert.match(html,/استبدال المساعد بـ /);
+assert.match(html,/استبدال الريبوت بـ /);
 
-// Two humans can play every authoritative game; four-seat card variants fall back to Concan.
-assert.match(multiplayer,/if\(humans\.length===2\)settings\.cardVariant='concan'/);
-assert.match(multiplayer,/هذا النوع من الشدة يحتاج أربعة لاعبين/);
+// Two seats (humans and/or robots) can play every authoritative game; four-seat card variants fall back to Concan.
+assert.match(multiplayer,/if\(participants\.length===2\)settings\.cardVariant='concan'/);
+assert.match(multiplayer,/هذا النوع من الشدة يحتاج أربعة مقاعد/);
+assert.match(multiplayer,/engine\.base\(t\.rows\[0\]\.game_key,participants,settings\)/);
+assert.match(multiplayer,/if\(!humans\.length\|\|participants\.length<2\)/);
 
 // Join directory: public tables only, real counts, one-line rows, long-press names and TalkBack-safe back.
 assert.match(tables,/player_names/,'table list must expose player names for the long-press screen');

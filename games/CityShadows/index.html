@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d1626">
-<title>ظلال المدينة — Palesocial</title>
+<title>ظلال المدينة</title>
 <style>
 :root{color-scheme:dark;--bg:#0d1626;--panel:#16243a;--line:#4d6482;--text:#f4f7fb;--muted:#c4d1e2;--gold:#ffd166;--green:#38c98b;--red:#ff626e}
 *{box-sizing:border-box}html,body{height:100%}body{margin:0;background:radial-gradient(circle at 50% 0%,#203454,#0d1626 70%);color:var(--text);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;overflow:hidden}
@@ -36,7 +36,7 @@ input[type=range]{width:min(60vw,320px);accent-color:var(--green)}input[type=tex
     <button id="backToPlatform" type="button">رجوع للمنصة</button>
     <button id="playersBtn" type="button">اللاعبون المنضمون</button>
     <button id="micBtn" type="button" aria-pressed="false">المايك</button>
-    <button id="assistantBtn" type="button">المساعد الصوتي</button>
+    <button id="assistantBtn" type="button">الريبوت الصوتي</button>
     <button id="jobsBtn" type="button">الأعمال</button>
     <button id="settingsBtn" type="button">خيارات اللعبة</button>
     <button id="fullscreenBtn" type="button">ملء الشاشة</button>
@@ -56,7 +56,7 @@ input[type=range]{width:min(60vw,320px);accent-color:var(--green)}input[type=tex
     <div class="modes">
       <button type="button" class="primary" data-mode="online">اللعب انلاين الكل — الجميع معاً، قتال ولعب جماعي</button>
       <button type="button" data-mode="friends">اللعب مع الأصدقاء — الأصدقاء فقط</button>
-      <button type="button" data-mode="bots">العب مع المساعدين — أسماء وأصوات مختلفة</button>
+      <button type="button" data-mode="bots">العب مع الريبوتات — أسماء وأصوات مختلفة</button>
     </div>
     <div class="row"><button type="button" id="startSettings">الإعدادات</button><button type="button" id="startJobs">الأعمال</button></div>
     <div id="startHint" class="cs-muted" role="status" aria-live="polite"></div>
@@ -70,9 +70,9 @@ input[type=range]{width:min(60vw,320px);accent-color:var(--green)}input[type=tex
     <h2 id="settingsTitle">الإعدادات التفصيلية</h2>
     <label class="setting"><span>التعليق الصوتي الواقعي أثناء اللعب</span><input id="commentaryToggle" type="checkbox" checked></label>
     <label class="setting"><span>قراءة الأحداث لقارئ الشاشة</span><input id="readerToggle" type="checkbox" checked></label>
-    <label class="setting"><span>أصوات المساعدين والرسائل</span><input id="playerVoicesToggle" type="checkbox" checked></label>
+    <label class="setting"><span>أصوات الريبوتات والرسائل</span><input id="playerVoicesToggle" type="checkbox" checked></label>
     <label class="setting"><span>شدة الأصوات <b id="volumeValue">90%</b></span><input id="volumeRange" type="range" min="80" max="100" value="90"></label>
-    <label class="setting"><span>إظهار المساعدين على الخريطة</span><input id="botsVisibleToggle" type="checkbox" checked></label>
+    <label class="setting"><span>إظهار الريبوتات على الخريطة</span><input id="botsVisibleToggle" type="checkbox" checked></label>
     <div id="botList"></div>
     <div class="row"><button type="button" data-close="settingsPanel">رجوع</button></div>
   </div>
@@ -91,7 +91,7 @@ input[type=range]{width:min(60vw,320px);accent-color:var(--green)}input[type=tex
 <section id="jobsPanel" class="fullscreen-panel hidden" aria-labelledby="jobsTitle">
   <div class="card">
     <h2 id="jobsTitle">الأعمال</h2>
-    <p>اختر عملاً وسيُعرض هدفه داخل اللعبة، ويمكنك طلب تنفيذه من المساعد الصوتي.</p>
+    <p>اختر عملاً وسيُعرض هدفه داخل اللعبة، ويمكنك طلب تنفيذه من الريبوت الصوتي.</p>
     <div id="jobList" class="modes"></div>
     <div id="jobStatus" class="cs-muted" role="status" aria-live="polite"></div>
     <div class="row"><button type="button" data-close="jobsPanel">رجوع</button></div>
@@ -100,7 +100,7 @@ input[type=range]{width:min(60vw,320px);accent-color:var(--green)}input[type=tex
 
 <section id="assistantPanel" class="fullscreen-panel hidden" aria-labelledby="assistantTitle">
   <div class="card">
-    <h2 id="assistantTitle">المساعد الصوتي</h2>
+    <h2 id="assistantTitle">الريبوت الصوتي</h2>
     <p>قل أو اكتب: «ادخل السيارة»، «أطلق النار»، «عبّئ السلاح»، «بدّل السلاح»، «ابوقّر»، «اهرب من الشرطة»، «اللاعبون»، «افتح الأعمال».</p>
     <div class="modes">
       <button type="button" data-command="enter-car">ادخل السيارة</button>
@@ -112,7 +112,7 @@ input[type=range]{width:min(60vw,320px);accent-color:var(--green)}input[type=tex
       <button type="button" data-command="next-weapon">تبديل السلاح</button>
       <button type="button" data-command="status">وصف الحالة</button>
     </div>
-    <div class="row"><input id="assistantInput" type="search" placeholder="اكتب أمراً للمساعد" aria-label="أمر للمساعد"><button type="button" id="assistantSend" class="primary">نفّذ</button></div>
+    <div class="row"><input id="assistantInput" type="search" placeholder="اكتب أمراً للريبوت" aria-label="أمر للريبوت"><button type="button" id="assistantSend" class="primary">نفّذ</button></div>
     <div id="assistantLog" class="cs-muted" role="status" aria-live="polite"></div>
     <div class="row"><button type="button" data-close="assistantPanel">رجوع</button></div>
   </div>

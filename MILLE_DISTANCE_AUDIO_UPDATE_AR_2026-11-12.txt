@@ -1,32 +1,31 @@
 تحديث أصوات بطاقات المسافة — ألف ميل
-التاريخ: 12-11-2026
+التاريخ الأصلي: 12-11-2026 — تصحيح مُلزم: 28-11-2026
 
-تم تحديث نسخة Palesocial الأساسية فقط. لم يتم إدراج أو استبدال أي ملفات من نسخة Palesocial الموجودة داخل الأرشيف الثاني.
+حُذفت المقاطع الخمسة التي كانت منسوبة إلى حزمة APK قدّمها المستخدم (`tableEx-3.4.2-split-apks.zip`) لعدم وجود رخصة ناشر مُثبتة، ولم تعد تُستخدم في اللعبة.
 
-الأصوات الجديدة:
-- 25 ميل: games/AlfMile/sounds/25_miles.mp3
-- 50 ميل: games/AlfMile/sounds/50_miles.mp3
-- 75 ميل: games/AlfMile/sounds/75_miles.mp3
-- 100 ميل: games/AlfMile/sounds/100_miles.mp3
-- 200 ميل: games/AlfMile/sounds/200_miles.mp3
+البدائل المعتمدة (ملفات موجودة ومُجردة في `sounds/ASSET_LICENSE_MANIFEST.json` من مكتبة `sounds/library400`، وليست نسخاً من APK):
+- 25 ميل: /sounds/library400/Musical%20Effects/8_bit_chime_positive.wav
+- 50 ميل: /sounds/library400/Musical%20Effects/brass_chime_quick.wav
+- 75 ميل: /sounds/library400/Musical%20Effects/xylophone_chime_quick.wav
+- 100 ميل: /sounds/library400/Machines/hydraulic_up.wav
+- 200 ميل: /sounds/library400/Machines/hydraulic_down.wav
 
-تم ربط كل بطاقة بمقطعها المنفصل؛ لم تعد بطاقات المسافة تعتمد على صوتي oldCar أو fastDrive العامّين. بقيت أصوات المحرك والزمور والفرامل وباقي مؤثرات ألف ميل دون تغيير.
+ربط الواجهة المطلوب (يُطبَّق في `public/index.html` و`index.html` بتحديث منفصل للواجهة):
+"distance25": "/sounds/library400/Musical%20Effects/8_bit_chime_positive.wav"
+"distance50": "/sounds/library400/Musical%20Effects/brass_chime_quick.wav"
+"distance75": "/sounds/library400/Musical%20Effects/xylophone_chime_quick.wav"
+"distance100": "/sounds/library400/Machines/hydraulic_up.wav"
+"distance200": "/sounds/library400/Machines/hydraulic_down.wav"
 
-ملاحظة مصدر مهمة:
-ملف QC Playroom المرفق هو Chrome Trusted Web Activity (غلاف WebAPK) ولا يحتوي على أصول صوتية للعبة أو ملفات 25/50 ميل. لذلك استُخدمت المقاطع الخمسة المطابقة الموجودة في Table X، بما فيها 25 و50 ميل، بدلاً من نسبة أصوات غير موجودة إلى Playroom. إذا توفرت ملفات Playroom الصوتية الأصلية لاحقاً يمكن استبدال هذين المقطعين بها مباشرة.
+كل بطاقة تحتفظ بمؤثر منفصل عبر `play('distance'+v,vol,1)`. بقيت أصوات المحرك والزمور والفرامل وباقي مؤثرات ألف ميل دون تغيير، ولا تُحسب البدائل الخمسة ضمن أصوات النواة الـ32 في `games/AlfMile/SOUND_MAP_AR.txt`؛ بل تُوثَّق في قسم منفصل هناك.
 
 حالة الترخيص:
-أُضيفت الملفات الخمسة إلى سجل الأصول مع بصمات SHA-256 وأحجامها، وحالة الترخيص محددة بوضوح على أنها غير متحققة من الأرشيف المرفق. لم تُسجّل على أنها مرخصة تجارياً. يلزم التحقق من شروط ناشر Table X قبل التوزيع التجاري.
+البدائل الخمسة ضمن الـ476 ملفاً المصنّفة `owner_attested_commercial` بإفادة المالك بتاريخ 12-11-2026. الإفادة ليست تحققاً مستقلاً من رخصة كل ملف على حدة، ولا يُدعى أن المشروع حاصل على موافقة قانونية كاملة أو تغطية 100%. لا يُستخدم أي مقطع APK غير محقق لبطاقات المسافة.
 
 التحقق المحلي:
-- npm run check: PASS.
-- 24 مجموعة اختبار/تحقق ضمن أمر check: PASS.
-- فحص صياغة JavaScript: PASS.
-- فحص وجود وصحة حاويات الصوت: PASS (476 ملفاً صوتياً).
-- سلامة روابط الصوت: PASS (76 رابطاً مرجعياً).
-- سجل الأصول وبصمات SHA-256: PASS (476 أصلاً؛ 5 أصول جديدة بحالة ترخيص غير متحقق).
-- index.html وpublic/index.html متطابقان: PASS.
-- اختبارات بطاقات ألف ميل 25/50/75/100/200 وأعدادها وتسمياتها: PASS.
+- `node server/palesocial_server/test/audio-license-ledger.test.js`: PASS (489 ملفاً، منها 13 محدد الترخيص و476 بإفادة المالك، وخمسة ملفات APK غير محققة ما زالت محذوفة).
+- `node server/palesocial_server/test/table-audio.test.js` و`node server/palesocial_server/test/mille-audio-controls.test.js`: يتحققان من وجود البدائل الخمسة وروابطها، ويرفضان بقاء أي رابط `*_miles.mp3` في HTML أو في خريطة الصوت. يفشلان حالياً فقط عند روابط HTML القديمة إلى حين تطبيق تعديل الواجهة المذكور أعلاه.
+- `games/AlfMile/SOUND_MAP_AR.txt`: 32 صوتاً أساسياً محسوباً في الاختبار، والبدائل الخمسة موثقة منفصلة.
 
 حدود الفحص:
-هذه فحوص محلية آلية للملفات والكود. لم يتم اختبار النشر على الاستضافة الفعلية أو تشغيل اللعبة على أجهزة Android/iOS، ولم يتم إجراء استماع يدوي لكل مقطع داخل اللعبة. كما لا تثبت الاختبارات سلامة إعدادات PostgreSQL أو OAuth أو SMTP أو TURN في بيئة الإنتاج.
+هذه فحوص محلية آلية للملفات والكود. لم يتم اختبار النشر على الاستضافة الفعلية أو تشغيل اللعبة على أجهزة Android/iOS، ولم يتم استماع بشري لكل بديل داخل اللعبة. لا تثبت الفحوص سلامة إعدادات PostgreSQL أو OAuth أو SMTP أو TURN في بيئة الإنتاج، ولا تمنح ترخيصاً قانونياً بنسبة 100%.

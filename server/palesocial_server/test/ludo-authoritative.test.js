@@ -8,11 +8,12 @@ const client=fs.readFileSync(path.join(root,'..','..','public','assets','palesoc
 const tables=fs.readFileSync(path.join(root,'src','tables.js'),'utf8');
 assert.match(engine,/gameKey==='ludo'/);assert.match(engine,/a\.type==='roll'/);assert.match(engine,/a\.type==='move'/);assert.match(engine,/a\.type==='chooseColor'/);assert.match(engine,/function ludoRollQueue/);assert.match(engine,/function ludoResolveQueue/);assert.match(engine,/if\(roll===6\|\|s\.rollQueue\.length!==1\|\|legal\.length!==1\)break;/);
 assert.match(mp,/new Set\(\['ludo'/);assert.match(client,/PS_LUDO_AUTHORITATIVE v2/);assert.match(client,/psLudoAction\('roll'\)/);assert.match(client,/psLudoAction\('move'/);assert.match(client,/psLudoAction\('chooseColor'/);assert.match(client,/rollQueue/);assert.match(client,/lastAnnouncement/);assert.match(client,/d\.result\?\.announcement/);
-assert.match(tables,/تم إيقاف مزامنة لودو القديمة/);assert.doesNotMatch(client,/sendLudoSnapshot|ludoSnapshot\(/);
+assert.match(tables,/تم إيقاف المزامنة القديمة التي تقبل لقطة من العميل/);assert.doesNotMatch(client,/sendLudoSnapshot|ludoSnapshot\(/);
 const html=fs.readFileSync(path.join(root,'..','..','public','index.html'),'utf8');
 for(const marker of ['PS_LUDO_LOCAL_v2','function ludoOrderedDice','function ludoSkipUnusable','function ludoAutoSingle','function ludoAssignColors','function renderDiceChoices','function finishPendingOrTurn','if(pregame){const a=1+Math.floor(Math.random()*6)'])assert.ok(html.includes(marker),'local Ludo must contain '+marker);
 assert.match(html,/renderBoard=ludoWrappedRenderBoard;window\.renderBoard=ludoWrappedRenderBoard/,'board override must not recurse through the window wrapper');
 assert.doesNotMatch(html,/sendLudoSnapshot|ludoSnapshot\(/,'active HTML must not use the retired Ludo snapshot path');
 assert.match(html,/id="gameAnnouncer"[^>]*aria-live="polite"/,'Ludo events must be exposed to TalkBack through an aria-live region');
 assert.match(html,/menuLabel='خيارات اللعبة'/,'in-game options must be labelled خيارات اللعبة');
+assert.match(html,/\$\('rollDice'\)\.disabled=\!\(canRoll&&mine&&\(!queue\.length\|\|state\.rolling\)\)/,'a pending extra roll must stay enabled so the dice sequence can finish');
 console.log('authoritative Ludo bridge tests passed');

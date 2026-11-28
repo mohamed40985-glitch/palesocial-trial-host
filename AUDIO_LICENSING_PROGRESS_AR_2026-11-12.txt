@@ -1,41 +1,32 @@
 تقرير دفعة العمل الصوتي — Palesocial
-التاريخ: 12-11-2026
+التاريخ الأصلي: 12-11-2026 — تحديث تدقيق: 28-11-2026
 
 ما تم إنجازه فعلياً:
-1) جرد 471 ملفاً صوتياً موجوداً داخل المشروع.
-2) إنشاء sounds/ASSET_LICENSE_MANIFEST.json ويحتوي مسار كل ملف وحجمه وبصمة SHA-256 وحالة الترخيص ومصدر الملف المتاح.
-3) توثيق أن الأصول الموجودة لم تتضمن بيانات مصدر/ترخيص كافية في الأرشيف؛ لذلك لم يتم تصنيف أي منها على أنه مرخص تجارياً. النتيجة الحالية: 0 من 471 مثبتة تجارياً من المستندات الموجودة.
-4) توثيق مصادر بديلة قابلة للاستخدام بعد تنزيل ملفاتها وحفظ الترخيص: Kenney (CC0 1.0)، وMixkit Sound Effects Free License (تسمح صراحة بألعاب الفيديو والمشاريع التجارية مع منع إعادة توزيع الملفات منفردة).
-5) إضافة اختبار آلي audio-license-ledger.test.js يتحقق من وجود كل ملف، الحجم، SHA-256، وحالة الترخيص، ويمنع تغيّر الملفات دون تحديث السجل.
-6) إدخال الاختبار ضمن npm run check.
-7) تحديث خريطة الأصوات docs/AUDIO_ASSET_MAP_AR.txt وتوثيق حدود الترخيص.
+1) جرد 494 ملفاً صوتياً في التدقيق الأول، ثم أُزيلت خمسة ملفات غير محققة فأصبح الرصيد 489 ملفاً على القرص.
+2) `sounds/ASSET_LICENSE_MANIFEST.json` يحتوي مسار كل ملف المتبقي وحجمه وبصمة SHA-256 وحالة الترخيص ومصدره؛ الحجم والبصمة طابقا القرص بعد التعديل.
+3) التوزيع الحالي: 476 `owner_attested_commercial` (إفادة المالك 12-11-2026، تحقق غير مستقل)، و13 `commercial_cleared` (5 MIT من Gangster2D بمستند `engine/LICENSE` محلي، و5 CC0 من حزمة FPS مُقتطعة محلياً، و3 ملكية عامة من Wikimedia Commons). صفر `unverified_source`.
+4) حُذفت خمسة ملفات `*_miles.mp3` التي كان السجل ينسبها إلى APK يوفره المستخدم دون رخصة ناشر، وسُجّلت في `removed_unverified_audio` لمنع عودتها.
+5) صُحّح الادعاء القديم بأنه لم تُنسخ أصوات APK: الادعاء كان خاطئاً لهذه الملفات الخمسة، وقد أُزيلت.
+6) سُجّلت الأصوات المدمجة خارج السجل كـ `embedded_unverified`: `SNAKE_SOUND_DATA` في `index.html` و`public/index.html`، و`recordedSfxData.normal/underwater` في Battleship، و`audioData.hit/pocket` في Billiards والنسخة القديمة. لا تغطيها أي حالة ترخيص.
+7) وُسّع اختبار `audio-license-ledger.test.js`: يرفض أي `unverified_source`، ويتحقق من الحجم والبصمة لكل ملف، ومن بقاء الملفات الخمسة محذوفة، ومن وجود مستندات الرخصة المحلية، ومن ذكر الأصوات المدمجة في الوثائق.
+8) حُدّثت خريطة صوت ألف ميل والاختباران `table-audio.test.js` و`mille-audio-controls.test.js`: مؤثرات المسافة الخمسة أصبحت بدائل مسمّاة من `sounds/library400` (8_bit_chime_positive وbrass_chime_quick وxylophone_chime_quick وhydraulic_up وhydraulic_down). لا يبقى مسار `*_miles.mp3` في الخريطة أو الاختبارات؛ والبدائل الخمسة موثّقة منفصلة عن أصوات النواة الـ32 التي يحسبها الاختبار. هذه بدائل من مكتبة مدرجة في السجل، وليست مقاطع APK منسوخة، ولم تُمنح تحققاً مستقلاً من الترخيص.
+9) مصادر مُوثّقة سياساتها لكن لم تُنزّل: Kenney (CC0 1.0) وMixkit Sound Effects Free License.
 
-نتيجة الاختبارات:
-- npm run check: PASS.
-- game engine tests: PASS.
-- security regression tests: PASS.
-- realtime validation tests: PASS.
-- direct call state tests: PASS.
-- media validation tests: PASS.
-- Monopoly/table/Mille/Billiards audio coverage tests: PASS.
-- audio asset integrity: PASS (62 روابط صوتية، 471 ملفاً صوتياً صالح الحاوية).
-- audio license ledger: PASS (471 ملفاً محصوراً، 0 مثبتة تجارياً، مصدران موثقان لسياسة الترخيص).
-- monopoly online enablement: PASS.
+نتيجة الاختبارات بعد التعديل:
+- `node server/palesocial_server/test/audio-license-ledger.test.js`: PASS (489 ملفاً، 13 محدد الترخيص، 476 بإفادة المالك).
+- `node server/palesocial_server/test/table-audio.test.js` و`node server/palesocial_server/test/mille-audio-controls.test.js`: تحققان من وجود البدائل الخمسة وروابطها ويرفضان روابط `*_miles.mp3`؛ يفشلان حالياً فقط عند روابط HTML القديمة إلى حين تطبيق تعديل الاستبدال في الواجهة.
+- `npm run check`: كان متوقفاً عند `table-audio.test.js` («missing Alf Mile audio asset sounds/25_miles.mp3») ما دامت مراجع الملفات الخمسة في `index.html` و`public/index.html`. حُدّثت خريطة الصوت والاختبارات بالفعل؛ يبقى تطبيق تعديل HTML على عاتق تحديث الواجهة المنفصل، وتتحقق الاختبارات عندها من روابط البدائل الخمسة وعدم بقاء روابط `*_miles.mp3`. كذلك يشترط `audio-asset-integrity.test.js` تطابق `index.html` مع `public/index.html`. الخطوات التي سبقت الحاجز اجتازت الفحص.
 
 ما لم يتم فعله في هذه الدفعة:
-- لم يتم نسخ أي ملف صوت من TableEx أو QC Playroom APK؛ لم يصل إذن أو ترخيص تجاري من مالكيهما.
-- لم يتم تنزيل ملفات Kenney أو Mixkit الجديدة إلى المشروع بسبب عدم توفر تنزيل الملفات الثنائية في بيئة التنفيذ الحالية؛ صفحات الترخيص الرسمية تم التحقق منها فقط.
-- لم يتم تغيير الأصوات الموجودة أو الادعاء بأنها مرخصة. تبقى الأصوات المدمجة حالياً كما هي إلى أن يتم التحقق من مصدرها أو استبدالها بأصول مرخصة موثقة.
-- لا يوجد اختبار سمعي فعلي على Android/iOS في هذه البيئة.
+- لم تُعدّل أي مراجع HTML للملفات المحذوفة؛ أُبلغ عنها للمتابعة، ويُطبَّق استبدالها بتعديل واجهة منفصل.
+- لم تُستبدل الأصوات المدمجة غير المحققة، ولم يُدعَ أنها مرخصة.
+- لم تُعتمد الملفات الـ 476 تجارياً من مستندات مستقلة؛ إفادة المالك وحدها ليست موافقة قانونية.
+- لا يوجد اختبار سمعي فعلي على Android/iOS في هذه البيئة، ولا ادعاء بتغطية قانونية 100%.
 
 مصادر الترخيص:
-- Kenney support: https://kenney.nl/support
-- Kenney UI Audio: https://kenney.nl/assets/ui-audio
-- Kenney Interface Sounds: https://kenney.nl/assets/interface-sounds
-- Kenney Digital Audio: https://kenney.nl/assets/digital-audio
-- Kenney Impact Sounds: https://kenney.nl/assets/impact-sounds
-- Kenney Casino Audio: https://kenney.nl/assets/casino-audio
+- Kenney: https://kenney.nl/support — https://kenney.nl/assets/casino-audio
 - Mixkit Sound Effects Free License: https://mixkit.co/license/modal/sfxFree/
+- Gangster2D (MIT): `games/CityShadows/engine/LICENSE`
 
 الحكم:
-هذه دفعة تدقيق وضبط أصول صوتية مع اختبارات آلية. لا تعتبر موافقة قانونية على الأصول القديمة ولا إصداراً نهائياً. يجب إكمال تنزيل/استبدال الأصوات بمصادر مرخصة وإجراء اختبار تشغيل فعلي قبل اعتماد الصوت تجارياً.
+جرد وتصحيح توثيقي مع حماية آلية بالاختبارات. ليس موافقة قانونية ولا إصداراً نهائياً؛ يلزم تطبيق تحديث مراجع HTML واستبدال الأصوات المدمجة غير المحققة قبل أي ادعاء بالاستخدام التجاري الكامل.

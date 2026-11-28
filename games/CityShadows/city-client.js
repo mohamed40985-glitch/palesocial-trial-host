@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id);
 const frame=$('gameFrame'),canvas=$('remoteCanvas'),ctx=canvas.getContext('2d');
 const params=new URLSearchParams(location.search);
-const MODES={online:'اللعب انلاين الكل — الجميع معاً',friends:'اللعب مع الأصدقاء — الأصدقاء فقط',bots:'مع المساعدين'};
+const MODES={online:'اللعب انلاين الكل — الجميع معاً',friends:'اللعب مع الأصدقاء — الأصدقاء فقط',bots:'مع الريبوتات'};
 const BOT_PERSONAS=[
   {name:'ليلى',gender:'female',rate:1.02,pitch:1.08,style:'هادئة وواثقة',phrases:['الطريق أمامنا هادئ، خذ نفساً عميقاً.','أنا ليلى، سأراقب الشارع من جهة اليمين.','ممتاز، أنت تقود بثبات.']},
   {name:'فارس',gender:'male',rate:.94,pitch:.86,style:'سريع وحماسي',phrases:['يتحرك! لوّح يميناً الآن!','أنا فارس، عندي عين على المطاردين.','لا تتوقف، خلينا نكمل الانطلاق!']},
@@ -83,10 +83,10 @@ function renderPlayers(){
   const rows=[];
   if(local?.username)rows.push([local.username,'أنت — '+(local.role||'مشي')+' — '+local.vehicle]);
   remotes.forEach(p=>rows.push([p.username||'لاعب',(p.role?p.role+' — ':'')+(p.vehicle||'مشي')+(p.stars?' — '+p.stars+' نجوم':'')]));
-  if(activeMode==='bots'||activeMode==='online'||!socket?.connected)bots.forEach(b=>rows.push([b.name,b.style+' — مساعد']));
+  if(activeMode==='bots'||activeMode==='online'||!socket?.connected)bots.forEach(b=>rows.push([b.name,b.style+' — ريبوت']));
   if(!rows.length)rows.push(['لا يوجد لاعبون آخرون بعد','شارك رمز الغرفة مع أصدقائك']);
   rows.forEach(([name,info])=>{const d=document.createElement('div');d.className='person';const a=document.createElement('strong');a.textContent=name;const b=document.createElement('span');b.className='cs-badge';b.textContent=info;d.append(a,b);list.append(d);});
-  $('roomInfo').textContent=room?('رمز الغرفة: '+room.id+' — '+MODES[activeMode]):(activeMode==='bots'?'غرفة محلية مع مساعدين':'اللعب المحلي متاح الآن');
+  $('roomInfo').textContent=room?('رمز الغرفة: '+room.id+' — '+MODES[activeMode]):(activeMode==='bots'?'غرفة محلية مع ريبوتات':'اللعب المحلي متاح الآن');
 }
 function renderBots(){
   const list=$('botList');list.replaceChildren();
@@ -103,7 +103,7 @@ function renderJobs(){
 }
 function selectMode(mode){
   activeMode=mode;sessionStorage.setItem('ps_city_mode',mode);
-  $('startHint').textContent=mode==='friends'?'الأصدقاء المقبولون فقط هم من يستطيع الدخول إلى غرفتك.':mode==='online'?'غرفة عامة: أي لاعب مسجل يستطيع الانضمام والمشاركة.':'مساعدون محليون بأسماء وأصوات وطرق كلام مختلفة.';
+  $('startHint').textContent=mode==='friends'?'الأصدقاء المقبولون فقط هم من يستطيع الدخول إلى غرفتك.':mode==='online'?'غرفة عامة: أي لاعب مسجل يستطيع الانضمام والمشاركة.':'ريبوتات محلية بأسماء وأصوات وطرق كلام مختلفة.';
   document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('primary',b.dataset.mode===mode));
   $('startGame').disabled=false;
   if(mode==='bots'||mode==='online')startBots();
@@ -119,7 +119,7 @@ function startBots(){
 }
 async function startSession(){
   closePanels();setPanel('startPanel',false);enterLandscapeFullscreen();
-  if(activeMode==='bots'){startBots();comment('بدأت اللعبة مع المساعدين. '+bots.map(b=>b.name).join('، '));return;}
+  if(activeMode==='bots'){startBots();comment('بدأت اللعبة مع الريبوتات. '+bots.map(b=>b.name).join('، '));return;}
   if(!token){comment('سجّل الدخول من المنصة أولاً لتفعيل اللعب الجماعي.');setPanel('startPanel',true);return;}
   try{
     const res=await fetch(apiBase+'/api/city/rooms',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({mode:activeMode})});
@@ -127,7 +127,7 @@ async function startSession(){
     room=await res.json();
     connectSocket();renderPlayers();
     if(activeMode==='friends')loadFriends();
-    comment('بدأت الغرفة. '+MODES[activeMode]+'. رمز الغرفة '+room.id+(activeMode==='online'?'. المساعدون موجودون مع اللاعبين الحقيقيين، والقتال متاح للجميع.':''));
+    comment('بدأت الغرفة. '+MODES[activeMode]+'. رمز الغرفة '+room.id+(activeMode==='online'?'. الريبوتات موجودة مع اللاعبين الحقيقيين، والقتال متاح للجميع.':''));
   }catch(e){comment(e.message);setPanel('startPanel',true);}
 }
 async function loadFriends(){
@@ -241,11 +241,11 @@ async function toggleMic(){
 }
 function startBotListening(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){comment('هذا المتصفح لا يدعم الإملاء الصوتي؛ اكتب إلى المساعد من لوحة المساعد.');return;}
+  if(!SR){comment('هذا المتصفح لا يدعم الإملاء الصوتي؛ اكتب إلى الريبوت من لوحة الريبوت.');return;}
   recognition=new SR();recognition.lang='ar';recognition.interimResults=false;recognition.maxAlternatives=1;
   recognition.onresult=e=>{const text=String(e.results?.[0]?.[0]?.transcript||'').trim();if(text)askBot(text);};
   recognition.onerror=()=>say('تعذر الاستماع.');
-  try{recognition.start();comment('أنا أسمعك الآن، قل اسم المساعد ثم طلبك.');}catch(_){}
+  try{recognition.start();comment('أنا أسمعك الآن، قل اسم الريبوت ثم طلبك.');}catch(_){}
 }
 function askBot(text){
   const bot=BOT_PERSONAS.find(b=>text.includes(b.name))||BOT_PERSONAS.find(b=>b.name===currentBot)||BOT_PERSONAS[0];

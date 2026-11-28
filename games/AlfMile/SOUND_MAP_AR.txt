@@ -43,10 +43,10 @@ metalClang: ../../sounds/library400/Materials/metal_clang.wav
 - التعشيق تلقائي: gearEngage قبل انطلاق السيارة، وgearDisengage بعد توقفها؛ لا يوجد خيار ناقل حركة يدوي.
 - سحب البطاقة: cardDraw في كل مسار سحب، محلياً وعلى الخادم.
 
-أصوات بطاقات المسافة (مقاطع منفصلة لكل قيمة):
-25 ميل: sounds/25_miles.mp3
-50 ميل: sounds/50_miles.mp3
-75 ميل: sounds/75_miles.mp3
-100 ميل: sounds/100_miles.mp3
-200 ميل: sounds/200_miles.mp3
-المصدر: ملفات 1000_miles من Table X المرفق. ملف Playroom المرفق عبارة عن غلاف Chrome WebAPK ولا يحتوي على أصول صوتية للعبة؛ لذلك استُخدمت المقاطع المطابقة من Table X لبطاقتي 25 و50 أيضاً بدلاً من الادعاء بأنها من Playroom. حالة الترخيص التجاري لهذه المقاطع غير متحققة من ملفات الأرشيف.
+مؤثرات بطاقات المسافة — بدائل مسمّاة من مكتبة الأصول المرخّصة (ليست مقاطع APK منسوخة):
+25 ميل: ../../sounds/library400/Musical Effects/8_bit_chime_positive.wav
+50 ميل: ../../sounds/library400/Musical Effects/brass_chime_quick.wav
+75 ميل: ../../sounds/library400/Musical Effects/xylophone_chime_quick.wav
+100 ميل: ../../sounds/library400/Machines/hydraulic_up.wav
+200 ميل: ../../sounds/library400/Machines/hydraulic_down.wav
+هذه البدائل الخمسة ملفات موجودة ومُجردة في `sounds/ASSET_LICENSE_MANIFEST.json` بحالة `owner_attested_commercial` (إفادة المالك، ليست تحققاً مستقلاً من رخصة كل ملف). لا تُحسب ضمن عدّ أصوات النواة أعلاه؛ تُوثّق هنا بشكل منفصل. لا تُستخدم أي مقاطع APK غير محققة لبطاقات المسافة.
