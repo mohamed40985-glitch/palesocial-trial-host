@@ -49,7 +49,10 @@ app.post('/api/support/report',requireAuth,supportMailLimit,async(req,res)=>{
     return res.json({ok:true,message:'تم إرسال بلاغك إلى المطوّر عبر البريد الإلكتروني.'});
   }catch(e){console.error('Support report email failed:',e.message);return res.status(502).json({error:'تعذر إرسال البلاغ عبر البريد. تحقق من إعداد SMTP على Render.'});}
 });
-async function sendEmailCode(userId,email,tableName,subject,bodyLabel){if(!process.env.SMTP_HOST||!process.env.SMTP_USER||!process.env.SMTP_PASS||!process.env.SMTP_FROM)return false;const code=String(crypto.randomInt(100000,1000000)),hash=crypto.createHash('sha256').update(code).digest('hex');await pool.query(`INSERT INTO ${tableName}(user_id,token_hash,expires_at) VALUES($1,$2,now()+interval '15 minutes')`,[userId,hash]);const tx=nodemailer.createTransport({host:process.env.SMTP_HOST,port:Number(process.env.SMTP_PORT||587),secure:Number(process.env.SMTP_PORT)===465,auth:{user:process.env.SMTP_USER,pass:process.env.SMTP_PASS}});await tx.sendMail({from:process.env.SMTP_FROM,to:email,subject,text:bodyLabel+code+'\nينتهي الرمز خلال 15 دقيقة.'});return true;}
+// Some hosts block outbound SMTP entirely. When configured, a second Palesocial host with working SMTP
+// sends the code through its public auth endpoint; both hosts share the same database, so validation still works here.
+async function relayMail(path,body){const origin=String(process.env.MAIL_RELAY_ORIGIN||'').trim().replace(/\/$/,'');if(!/^https:\/\//i.test(origin))return false;try{const r=await fetch(origin+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(25000)});if(!r.ok)console.error('Mail relay failed:',path,r.status);return r.ok;}catch(e){console.error('Mail relay failed:',path,e.message);return false;}}
+async function sendEmailCode(userId,email,tableName,subject,bodyLabel){if(!process.env.SMTP_HOST||!process.env.SMTP_USER||!process.env.SMTP_PASS||!process.env.SMTP_FROM)return false;const code=String(crypto.randomInt(100000,1000000)),hash=crypto.createHash('sha256').update(code).digest('hex');await pool.query(`INSERT INTO ${tableName}(user_id,token_hash,expires_at) VALUES($1,$2,now()+interval '15 minutes')`,[userId,hash]);try{const tx=nodemailer.createTransport({host:process.env.SMTP_HOST,port:Number(process.env.SMTP_PORT||587),secure:Number(process.env.SMTP_PORT)===465,auth:{user:process.env.SMTP_USER,pass:process.env.SMTP_PASS}});await tx.sendMail({from:process.env.SMTP_FROM,to:email,subject,text:bodyLabel+code+'\nينتهي الرمز خلال 15 دقيقة.'});return true;}catch(e){await pool.query(`UPDATE ${tableName} SET used_at=now() WHERE user_id=$1 AND token_hash=$2 AND used_at IS NULL`,[userId,hash]).catch(()=>{});console.error('Verification email failed:',e.message);return tableName==='email_verification_tokens'?relayMail('/api/auth/resend-verification',{email}):false;}}
 app.post('/api/auth/register',authRegisterLimit,async(req,res)=>{
   const v=z.object({
     email:z.string().trim().email().max(254),
@@ -138,6 +141,7 @@ app.post('/api/auth/forgot-password',authRecoveryLimit,async(req,res)=>{
     }catch(e){
       console.error('Password reset email failed:',e.message);
       await pool.query('UPDATE password_reset_tokens SET used_at=now() WHERE user_id=$1 AND token_hash=$2 AND used_at IS NULL',[account.id,tokenHash]).catch(()=>{});
+      if(await relayMail('/api/auth/forgot-password',{email:v.data.email}))return res.json({message:'إذا كان البريد مسجلاً، فقد أُرسل رمز استعادة صالح لمدة 15 دقيقة.'});
       return res.status(502).json({error:'تعذر إرسال رسالة الاستعادة. حاول مرة أخرى لاحقاً.'});
     }
   }
