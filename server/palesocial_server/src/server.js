@@ -168,5 +168,18 @@ const server=http.createServer(app);const io=attach(server);city.attachRealtime(
 // __dirname = <project>/server/palesocial_server/src; go up exactly three levels.
 // Resolve PUBLIC_DIR from this stable project root, not from the process working directory.
 const projectRoot=path.resolve(__dirname,'../../..');
+// Serve the client's API base from the public host that delivered this page, so
+// Railway and EthioDeploy each use their own API/Socket.IO endpoint. Only hosts
+// explicitly listed in the allowlist are echoed back; anything else falls back
+// to the configured public origin.
+app.get('/palesocial-server.json',(req,res)=>{
+  const forwardedProto=String(req.headers['x-forwarded-proto']||'').split(',')[0].trim();
+  const forwardedHost=String(req.headers['x-forwarded-host']||'').split(',')[0].trim();
+  const host=forwardedHost||String(req.headers.host||'').split(',')[0].trim();
+  const requestOrigin=host?`${forwardedProto||req.protocol||'https'}://${host}`.replace(/\/$/,''):'';
+  const apiBase=allowedOrigins.has(requestOrigin)?requestOrigin:String(process.env.PUBLIC_ORIGIN||'https://palesocial-production.up.railway.app').trim().replace(/\/$/,'');
+  res.setHeader('Cache-Control','no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.json({apiBase});
+});
 const publicDir=path.resolve(projectRoot,process.env.PUBLIC_DIR||'public');app.use('/games',express.static(path.join(projectRoot,'games'),{fallthrough:false,dotfiles:'deny',maxAge:0}));app.use('/sounds',express.static(path.join(projectRoot,'sounds'),{fallthrough:false,dotfiles:'deny',maxAge:0}));app.use(express.static(publicDir,{index:'index.html',dotfiles:'deny',setHeaders:(res,filePath)=>{if(/\.(html|js|json)$/i.test(filePath)){res.setHeader('Cache-Control','no-store, no-cache, must-revalidate, proxy-revalidate');res.setHeader('Pragma','no-cache');res.setHeader('Expires','0');}}}));app.get('*',(req,res)=>res.sendFile(path.join(publicDir,'index.html')));server.listen(Number(process.env.PORT||3000),'0.0.0.0',()=>console.log('Palesocial server listening'));
 module.exports={app,server,io};

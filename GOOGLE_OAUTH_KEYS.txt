@@ -9,6 +9,8 @@ https://palesocial.com/api/auth/oauth/callback/google
 https://palesocial.com/App2/api/auth/oauth/callback/google
 https://palesocial-robots-ai-chat.onrender.com/api/auth/oauth/callback/google
 https://palesocial-work.ethiodeploy.app/api/auth/oauth/callback/google
+https://palesocial-trial-host.ethiodeploy.app/api/auth/oauth/callback/google
+https://palesocial-production.up.railway.app/api/auth/oauth/callback/google
 
 NOTE: OAuth app is in Testing mode. Added test users must be added in
 Google Auth Platform -> Audience -> Test users.

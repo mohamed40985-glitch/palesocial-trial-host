@@ -9,6 +9,8 @@ const oauth=fs.readFileSync(path.join(root,'server/palesocial_server/src/oauth.j
 const client=fs.readFileSync(path.join(root,'public/assets/palesocial-client.js'),'utf8');
 assert.match(server,/APP_BASE_PATH/,'HTTP server must support a configured public path prefix');
 assert.match(server,/req\.url=req\.url\.slice\(APP_BASE_PATH\.length\)/,'HTTP server must strip the prefix before Express route matching');
+assert.match(server,/app\.get\('\/palesocial-server\.json'[\s\S]*allowedOrigins\.has\(requestOrigin\)/,'client API config must resolve per public host from the allowlist');
+assert.match(realtime,/socketOrigins[\s\S]*ALLOWED_ORIGINS[\s\S]*callback\(null,true\)/,'Socket.IO must accept every allowlisted public host');
 assert.match(realtime,/path:process\.env\.SOCKET_PATH\|\|'\/socket\.io'/,'Socket.IO server path must be configurable');
 assert.match(oauth,/PUBLIC_ORIGIN[\s\S]*APP_BASE_PATH/,'OAuth callback origin must include the public path prefix');
 assert.match(client,/path:SOCKET_PATH/,'browser client must use matching Socket.IO path');

@@ -8,7 +8,7 @@ const publicHtml = fs.readFileSync(path.join(root, 'public/index.html'), 'utf8')
 const client = fs.readFileSync(path.join(root, 'public/assets/palesocial-client.js'), 'utf8');
 const server = fs.readFileSync(path.join(root, 'server/palesocial_server/src/server.js'), 'utf8');
 const serverConfig = JSON.parse(fs.readFileSync(path.join(root, 'public/palesocial-server.json'), 'utf8'));
-assert.ok(['https://palesocial-production.up.railway.app', 'https://palesocial-robots-ai-chat.onrender.com', 'https://palesocial-work.ethiodeploy.app', 'https://regions-beneath-const-generation.trycloudflare.com'].includes(serverConfig.apiBase), 'public client must target an approved HTTPS Palesocial trial API rather than a stale same-origin host');
+assert.ok(['https://palesocial-production.up.railway.app', 'https://palesocial-trial-host.ethiodeploy.app', 'https://palesocial-robots-ai-chat.onrender.com', 'https://palesocial-work.ethiodeploy.app', 'https://regions-beneath-const-generation.trycloudflare.com'].includes(serverConfig.apiBase), 'public client must target an approved HTTPS Palesocial trial API rather than a stale same-origin host');
 assert.equal(html, publicHtml, 'root and public index files must stay identical');
 assert.match(html, /<section id="login" class="panel stack">/, 'login page must exist');
 assert.match(html, /<section id="accessPage" class="hidden">/, 'accessibility setup must be a switchable page');

@@ -32,7 +32,7 @@ for(const [label,source] of [['embedded',html],['standalone',client]]){
   assert.match(source,/async function loadJoinDirectory\(\)\{if\(!await discoverServer\(\)\)/,label+' must gate the table list on server readiness even after restored sessions');
 }
 const cfg=JSON.parse(fs.readFileSync(path.join(root,'public/palesocial-server.json'),'utf8'));
-assert.ok(['https://palesocial-production.up.railway.app','https://palesocial-robots-ai-chat.onrender.com','https://palesocial-work.ethiodeploy.app','https://regions-beneath-const-generation.trycloudflare.com'].includes(cfg.apiBase),'must preserve an approved HTTPS Palesocial trial API endpoint');
+assert.ok(['https://palesocial-production.up.railway.app','https://palesocial-trial-host.ethiodeploy.app','https://palesocial-robots-ai-chat.onrender.com','https://palesocial-work.ethiodeploy.app','https://regions-beneath-const-generation.trycloudflare.com'].includes(cfg.apiBase),'must preserve an approved HTTPS Palesocial trial API endpoint');
 const notes=fs.readFileSync(path.join(root,'SETUP_RENDER_GAMES_CALLS_AR.md'),'utf8');
 assert.match(notes,/Google OAuth أُنشئ وربط بمفاتيح سرية في Render/,'existing Google OAuth setup documentation must be retained');
 assert.match(notes,/Facebook وApple غير مفعّلين/,'Facebook and Apple must remain explicitly unconfigured');

@@ -1,5 +1,6 @@
 # Runtime and local configuration
 node_modules/
+.ethiodeploy/
 server/palesocial_server/node_modules/
 .env
 .env.*
