@@ -67,7 +67,7 @@ router.post('/:tableId/start',async(req,res)=>{
   const ps=await c.query('SELECT p.seat,p.user_id,p.display_name,p.is_bot,u.username FROM table_players p LEFT JOIN users u ON u.id=p.user_id WHERE p.table_id=$1 ORDER BY p.seat',[req.params.tableId]);
   const participants=ps.rows;
   const humans=participants.filter(p=>!p.is_bot&&p.user_id);
-  if(!humans.length||participants.length<2){await c.query('ROLLBACK');return res.status(409).json({error:'يلزم لاعب حقيقي واحد على الأقل وريبوت أو لاعب ثانٍ لبدء اللعبة؛ أضف ريبوت أو ادعُ لاعباً آخر.'});}
+  if(!humans.length||(participants.length<2&&t.rows[0].game_key!=='millionaire')){await c.query('ROLLBACK');return res.status(409).json({error:'يلزم لاعب حقيقي واحد على الأقل وريبوت أو لاعب ثانٍ لبدء اللعبة؛ أضف ريبوت أو ادعُ لاعباً آخر.'});}
   const settings={...(t.rows[0].state?.settings||{}),...(sv.data.options||{})};
   if(t.rows[0].game_key==='billiards')Object.assign(settings,billiardsStartOptions(settings));
   if(t.rows[0].game_key==='cards'){

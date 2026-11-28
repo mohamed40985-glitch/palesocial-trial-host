@@ -210,6 +210,7 @@ class GameScene extends Phaser.Scene {
     all.forEach((c, i) => { const d = Math.hypot(P.x - c.x, P.y - c.y); if (d < dist) { dist = d; near = i; } });
     if (near === -1) return;
     this.sfx('door', 0.5);
+    Sfx.carStart?.();
     const nc = this.cars.length, nt = this.traffic.length;
     if (near < nc) P.inCar = near;
     else if (near < nc + nt) {

@@ -85,7 +85,7 @@ assert.match(html,/استبدال الريبوت بـ /);
 assert.match(multiplayer,/if\(participants\.length===2\)settings\.cardVariant='concan'/);
 assert.match(multiplayer,/هذا النوع من الشدة يحتاج أربعة مقاعد/);
 assert.match(multiplayer,/engine\.base\(t\.rows\[0\]\.game_key,participants,settings\)/);
-assert.match(multiplayer,/if\(!humans\.length\|\|participants\.length<2\)/);
+assert.match(multiplayer,/if\(!humans\.length\|\|\(participants\.length<2&&t\.rows\[0\]\.game_key!=='millionaire'\)\)/);
 
 // Join directory: public tables only, real counts, one-line rows, long-press names and TalkBack-safe back.
 assert.match(tables,/player_names/,'table list must expose player names for the long-press screen');

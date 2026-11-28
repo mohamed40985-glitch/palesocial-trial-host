@@ -53,7 +53,7 @@ assert.match(billiards,/id="orientationBack" class="secondary hidden"|class="sec
 assert.match(multiplayer,/function billiardsStartOptions\(options\)/);
 assert.match(multiplayer,/const \{driveBots\}=require\('\.\/bot-driver'\)/);
 assert.match(multiplayer,/const humans=participants\.filter\(p=>!p\.is_bot&&p\.user_id\)/);
-assert.match(multiplayer,/if\(!humans\.length\|\|participants\.length<2\)/);
+assert.match(multiplayer,/if\(!humans\.length\|\|\(participants\.length<2&&t\.rows\[0\]\.game_key!=='millionaire'\)\)/);
 assert.match(multiplayer,/engine\.base\(t\.rows\[0\]\.game_key,participants,settings\)/);
 assert.match(multiplayer,/يلزم لاعب حقيقي واحد على الأقل وريبوت/);
 assert.match(tables,/const BOT_GAMES=new Set\(\['mille','ludo','farkle','domino','scopa','survival','cards','snakes','snakes_ladders','uno','monopoly','billiards'\]\);/,'server must accept bots on Billiards tables');

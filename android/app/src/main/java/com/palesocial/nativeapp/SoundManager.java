@@ -140,12 +140,15 @@ final class SoundManager {
   void playForAction(String actionType) {
     if (actionType == null) { play(CLICK); return; }
     switch (actionType) {
-      case "roll": play(ROLL); break;
       case "move": case "placeShips": case "dominoPlace": play(MOVE); break;
       case "fire": case "shoot": play(BALL); break;
       case "draw": case "takeDiscard": case "dominoDraw": play(DRAW); break;
       case "play": case "playCard": case "select": case "answer": case "discard": case "dominoMatch": play(CARD); break;
-      case "bid": case "buy": case "decline": case "passAuction": play(CHIPS); break;
+      case "bid": case "buy": case "decline": case "passAuction":
+      case "offerTrade": case "acceptTrade": case "rejectTrade": case "cancelTrade":
+      case "build": case "sellBuilding": case "mortgage": case "unmortgage": play(CHIPS); break;
+      case "roll": case "continue": play(ROLL); break;
+      case "declareBankrupt": play(ERROR); break;
       case "bank": case "nextRound": case "nextQuestion": case "declare": case "dominoWin": play(COIN); break;
       case "pass": case "endTurn": case "callUno": case "dominoPass": play(PAGE); break;
       case "catchUno": case "chooseColor": case "chooseCharacter":
