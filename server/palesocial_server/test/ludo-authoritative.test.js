@@ -16,4 +16,16 @@ assert.doesNotMatch(html,/sendLudoSnapshot|ludoSnapshot\(/,'active HTML must not
 assert.match(html,/id="gameAnnouncer"[^>]*aria-live="polite"/,'Ludo events must be exposed to TalkBack through an aria-live region');
 assert.match(html,/menuLabel='خيارات اللعبة'/,'in-game options must be labelled خيارات اللعبة');
 assert.match(html,/\$\('rollDice'\)\.disabled=\!\(canRoll&&mine&&\(!queue\.length\|\|state\.rolling\)\)/,'a pending extra roll must stay enabled so the dice sequence can finish');
+assert.match(engine,/function ludoWouldCapture/,'forced-capture option must be enforced by the engine');
+assert.match(engine,/ludoMode!=='free'/,'free-play option must disable captures');
+const {base}=require('../src/game-engine');
+const players=[{seat:0,user_id:'u1',display_name:'A'},{seat:1,user_id:'u2',display_name:'B'}];
+const configured=base('ludo',players,{ludoFast:true,ludoSafe:false,ludoMode:'free',forcedCapture:true});
+assert.equal(configured.settings.ludoWinPieces,2);
+assert.equal(configured.settings.ludoMode,'free');
+assert.equal(configured.settings.forcedCapture,true);
+assert.deepEqual(configured.safeCells,[]);
+const standard=base('ludo',players);
+assert.equal(standard.settings.ludoWinPieces,4);
+assert.ok(standard.safeCells.length>0);
 console.log('authoritative Ludo bridge tests passed');

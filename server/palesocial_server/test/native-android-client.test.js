@@ -53,4 +53,23 @@ assert.ok(activity.includes('استمع للحالة')&&activity.includes('onCre
 assert.ok(activity.includes('sound.playForEvent')&&sound.includes('playForEvent'),'every server event must have an audible cue');
 assert.ok(board.includes('toBoard')&&board.includes('rotation'),'gestures must remain accurate after rotation');
 assert.ok(board.includes('describe()')&&games.includes('instructions'),'blind players must get board descriptions and rules');
+for(const cue of ['CREATE','JOIN','STOP','LEAVE','CAPTURE','KICK','FINISH','BOT_ADD','BOT_REMOVE','DOMINO_DRAW','DOMINO_PLACE','DOMINO_DOUBLE','DOMINO_PASS','DOMINO_WIN','DOMINO_BLOCK','DOMINO_MATCH','MENU']){
+  assert.ok(sound.includes('static final String '+cue+' ='),'missing audible cue '+cue);
+}
+for(const label of ['الإيماءات','إيماءات إصبع واحد للمبصرين','إيماءات إصبعين لقارئات الشاشة','وضع قارئ الشاشة']){
+  assert.ok(home.includes(label),'gesture settings must expose '+label);
+}
+assert.ok(prefs.includes('gestureMaster')&&prefs.includes('gestureReader'),'gesture gates must be persisted');
+assert.match(board,/gestureMaster && gestureSingle && !gestureReader/,'reader mode must disable one-finger gestures');
+assert.match(board,/Math\.abs\(dx\) > 65f && Math\.abs\(dx\) > Math\.abs\(dy\) \* 1\.2f/,'horizontal swipes must use TableX thresholds');
+assert.match(board,/dy > 65f && dy > Math\.abs\(dx\) \* 1\.2f/,'vertical swipes must use TableX thresholds');
+for(const method of ['onSwipe','onTwoFinger','KEYCODE_C','KEYCODE_A','KEYCODE_ESCAPE']){
+  assert.ok(activity.includes(method),'native game screen must implement '+method);
+}
+assert.match(activity,/farkleTarget/,'start wizard must send Farkle options');
+assert.match(activity,/ludoWinPieces|ludoMode|forcedCapture/,'start wizard must send Ludo options');
+for(const endpoint of ['/save','/privacy','/bots/','/owner-action','/replace-bot']){
+  assert.ok(activity.includes(endpoint),'table options panel must call '+endpoint);
+}
+assert.ok(prefs.includes('interruptSpeech')&&sound.includes('setInterruptSpeech'),'speech interruption must be configurable');
 console.log('native Android Java client checks passed');

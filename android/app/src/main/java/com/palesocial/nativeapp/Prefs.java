@@ -42,6 +42,10 @@ final class Prefs {
   float speechRate() { return store.getFloat("speechRate", 1f); }
   void speechRate(float value) { store.edit().putFloat("speechRate", Math.max(0.5f, Math.min(2f, value))).apply(); }
 
+  /** TableX interrupt_speech: flush older bot speech when a new line arrives. */
+  boolean interruptSpeech() { return store.getBoolean("interruptSpeech", true); }
+  void interruptSpeech(boolean value) { store.edit().putBoolean("interruptSpeech", value).apply(); }
+
   boolean highContrast() { return store.getBoolean("highContrast", false); }
   void highContrast(boolean value) { store.edit().putBoolean("highContrast", value).apply(); }
 
@@ -52,6 +56,16 @@ final class Prefs {
   int boardRotation() { return store.getInt("boardRotation", 0); }
   void boardRotation(int value) { store.edit().putInt("boardRotation", ((value % 360) + 360) % 360).apply(); }
 
+  /** TableX-style gesture gates: reader mode disables all one-finger gestures. */
+  boolean gestureMaster() { return store.getBoolean("gestureMaster", true); }
+  void gestureMaster(boolean value) { store.edit().putBoolean("gestureMaster", value).apply(); }
+  boolean gestureSingle() { return store.getBoolean("gestureSingle", true); }
+  void gestureSingle(boolean value) { store.edit().putBoolean("gestureSingle", value).apply(); }
+  boolean gestureDouble() { return store.getBoolean("gestureDouble", true); }
+  void gestureDouble(boolean value) { store.edit().putBoolean("gestureDouble", value).apply(); }
+  boolean gestureReader() { return store.getBoolean("gestureReader", false); }
+  void gestureReader(boolean value) { store.edit().putBoolean("gestureReader", value).apply(); }
+
   boolean loggedIn() { return !token().isEmpty(); }
 
   void clearSession() {
@@ -61,7 +75,10 @@ final class Prefs {
   void resetSettings() {
     store.edit().putBoolean("sound", true).putBoolean("botVoice", true)
       .putBoolean("narration", true).putFloat("speechRate", 1f)
+      .putBoolean("interruptSpeech", true)
       .putBoolean("highContrast", false).putBoolean("showHints", true)
+      .putBoolean("gestureMaster", true).putBoolean("gestureSingle", true)
+      .putBoolean("gestureDouble", true).putBoolean("gestureReader", false)
       .putInt("boardRotation", 0).apply();
   }
 }

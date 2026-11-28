@@ -24,6 +24,8 @@ final class BoardView extends View {
   interface SelectionListener {
     void onSelected(String kind, int index, String id);
     void onDropped(String kind, int index, float x, float y);
+    void onSwipe(String direction);
+    void onTwoFinger(String direction);
   }
 
   private final Paint boardPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -55,6 +57,14 @@ final class BoardView extends View {
   private boolean highContrast;
   private boolean dragging;
   private boolean multiTouch;
+  private boolean gestureMaster = true;
+  private boolean gestureSingle = true;
+  private boolean gestureDouble = true;
+  private boolean gestureReader;
+  private float twoFingerStartX;
+  private float twoFingerStartY;
+  private float twoFingerLastX;
+  private float twoFingerLastY;
   private long lastTapTime;
 
   public BoardView(Context context) { super(context); init(); }
@@ -92,6 +102,16 @@ final class BoardView extends View {
 
   void setShowHints(boolean value) { showHints = value; invalidate(); }
   private boolean showHints = true;
+
+  void setGestures(boolean master, boolean single, boolean twoFinger, boolean reader) {
+    gestureMaster = master;
+    gestureSingle = single;
+    gestureDouble = twoFinger;
+    gestureReader = reader;
+  }
+
+  private boolean singleGestures() { return gestureMaster && gestureSingle && !gestureReader; }
+  private boolean doubleGestures() { return gestureMaster && gestureDouble; }
 
   void setGame(String key, int seat) {
     gameKey = key == null ? "" : key;
@@ -319,20 +339,28 @@ final class BoardView extends View {
       case MotionEvent.ACTION_POINTER_DOWN:
         if (count >= 2) {
           multiTouch = true;
-          pinchStartDistance = distance(event);
-          pinchStartScale = scale;
-          pinchStartAngle = angle(event);
-          pinchStartRotation = rotation;
+          twoFingerStartX = twoFingerLastX = midpointX(event);
+          twoFingerStartY = twoFingerLastY = midpointY(event);
+          if (doubleGestures()) {
+            pinchStartDistance = distance(event);
+            pinchStartScale = scale;
+            pinchStartAngle = angle(event);
+            pinchStartRotation = rotation;
+          }
         }
         return true;
       case MotionEvent.ACTION_MOVE:
-        if (count >= 2 && pinchStartDistance > 1f) {
-          scale = Math.max(0.6f, Math.min(2.6f, pinchStartScale * distance(event) / pinchStartDistance));
-          rotation = ((Math.round(pinchStartRotation + angle(event) - pinchStartAngle) % 360) + 360) % 360;
-          invalidate();
+        if (count >= 2) {
+          twoFingerLastX = midpointX(event);
+          twoFingerLastY = midpointY(event);
+          if (doubleGestures() && pinchStartDistance > 1f) {
+            scale = Math.max(0.6f, Math.min(2.6f, pinchStartScale * distance(event) / pinchStartDistance));
+            rotation = ((Math.round(pinchStartRotation + angle(event) - pinchStartAngle) % 360) + 360) % 360;
+            invalidate();
+          }
           return true;
         }
-        if (!multiTouch) {
+        if (!multiTouch && singleGestures()) {
           float x = event.getX(0);
           float y = event.getY(0);
           float dx = x - lastX;
@@ -349,12 +377,24 @@ final class BoardView extends View {
         float upY = event.getY(0);
         if (multiTouch) {
           multiTouch = false;
+          if (doubleGestures() && listener != null) {
+            float dx = twoFingerLastX - twoFingerStartX;
+            String direction = Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(twoFingerLastY - twoFingerStartY) * 1.2f
+              ? (dx < 0 ? "left" : "right") : null;
+            if (direction != null) listener.onTwoFinger(direction);
+          }
+        } else if (!singleGestures()) {
+          return true;
         } else if (dragging) {
-          if (selectedIndex >= 0 && listener != null) listener.onDropped("card", selectedIndex, upX, upY);
+          String swipe = swipeDirection(upX - downX, upY - downY);
+          if (swipe != null && listener != null) listener.onSwipe(swipe);
+          else if (selectedIndex >= 0 && listener != null) listener.onDropped("card", selectedIndex, upX, upY);
           dragging = false;
         } else {
+          String swipe = swipeDirection(upX - downX, upY - downY);
           long now = System.currentTimeMillis();
-          if (now - lastTapTime < 320) { scale = 1f; offsetX = 0f; offsetY = 0f; rotation = 0; }
+          if (swipe != null && listener != null) listener.onSwipe(swipe);
+          else if (now - lastTapTime < 320) { scale = 1f; offsetX = 0f; offsetY = 0f; rotation = 0; }
           else handleTap(upX, upY);
           lastTapTime = now;
         }
@@ -377,6 +417,21 @@ final class BoardView extends View {
   private float angle(MotionEvent event) {
     if (event.getPointerCount() < 2) return 0f;
     return (float) Math.toDegrees(Math.atan2(event.getY(1) - event.getY(0), event.getX(1) - event.getX(0)));
+  }
+
+  private float midpointX(MotionEvent event) {
+    return (event.getX(0) + event.getX(Math.min(1, event.getPointerCount() - 1))) / 2f;
+  }
+
+  private float midpointY(MotionEvent event) {
+    return (event.getY(0) + event.getY(Math.min(1, event.getPointerCount() - 1))) / 2f;
+  }
+
+  /** TableX thresholds: 65 px and a 1.2 dominance ratio. */
+  private String swipeDirection(float dx, float dy) {
+    if (Math.abs(dx) > 65f && Math.abs(dx) > Math.abs(dy) * 1.2f) return dx < 0 ? "left" : "right";
+    if (dy > 65f && dy > Math.abs(dx) * 1.2f) return "down";
+    return null;
   }
 
   /** Inverse of the canvas transform, so taps stay accurate after zoom/rotate. */

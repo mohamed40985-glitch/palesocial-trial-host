@@ -32,6 +32,24 @@ final class SoundManager {
   static final String PAGE = "page";
   static final String DOUBLE = "double";
   static final String CLICK = "click";
+  // TableX cue names. Each alias points to a licensed bundled WAV below.
+  static final String CREATE = "create";
+  static final String JOIN = "join";
+  static final String STOP = "stop";
+  static final String LEAVE = "leave";
+  static final String CAPTURE = "capture";
+  static final String KICK = "kick";
+  static final String FINISH = "finish";
+  static final String BOT_ADD = "botAdd";
+  static final String BOT_REMOVE = "botRemove";
+  static final String DOMINO_DRAW = "dominoDraw";
+  static final String DOMINO_PLACE = "dominoPlace";
+  static final String DOMINO_DOUBLE = "dominoDouble";
+  static final String DOMINO_PASS = "dominoPass";
+  static final String DOMINO_WIN = "dominoWin";
+  static final String DOMINO_BLOCK = "dominoBlock";
+  static final String DOMINO_MATCH = "dominoMatch";
+  static final String MENU = "menu";
 
   private final SoundPool pool;
   private final Map<String, Integer> sounds = new HashMap<>();
@@ -39,6 +57,7 @@ final class SoundManager {
   private boolean ttsReady;
   private boolean enabled;
   private boolean narration;
+  private boolean interruptSpeech = true;
   private float speechRate = 1f;
 
   SoundManager(Context context, boolean enabled, boolean narration, float speechRate) {
@@ -65,6 +84,23 @@ final class SoundManager {
     load(context, CHIPS, R.raw.fx_chips);
     load(context, PAGE, R.raw.fx_page);
     load(context, DOUBLE, R.raw.fx_double);
+    alias(CREATE, START);
+    alias(JOIN, NOTICE);
+    alias(STOP, ERROR);
+    alias(LEAVE, PAGE);
+    alias(CAPTURE, DOUBLE);
+    alias(KICK, ERROR);
+    alias(FINISH, WIN);
+    alias(BOT_ADD, NOTICE);
+    alias(BOT_REMOVE, PAGE);
+    alias(DOMINO_DRAW, DRAW);
+    alias(DOMINO_PLACE, MOVE);
+    alias(DOMINO_DOUBLE, DOUBLE);
+    alias(DOMINO_PASS, PAGE);
+    alias(DOMINO_WIN, WIN);
+    alias(DOMINO_BLOCK, ERROR);
+    alias(DOMINO_MATCH, CARD);
+    alias(MENU, CLICK);
     tts = new TextToSpeech(context.getApplicationContext(), status -> {
       if (status == TextToSpeech.SUCCESS && tts != null) {
         int arabic = tts.setLanguage(new Locale("ar"));
@@ -79,12 +115,18 @@ final class SoundManager {
     sounds.put(name, pool.load(context, resource, 1));
   }
 
+  private void alias(String name, String source) {
+    Integer id = sounds.get(source);
+    if (id != null) sounds.put(name, id);
+  }
+
   private void applyRate() {
     if (tts != null && ttsReady) tts.setSpeechRate(speechRate);
   }
 
   void setEnabled(boolean value) { enabled = value; }
   void setNarration(boolean value) { narration = value; }
+  void setInterruptSpeech(boolean value) { interruptSpeech = value; }
   void setSpeechRate(float value) { speechRate = value; applyRate(); }
   boolean isEnabled() { return enabled; }
 
@@ -99,15 +141,18 @@ final class SoundManager {
     if (actionType == null) { play(CLICK); return; }
     switch (actionType) {
       case "roll": play(ROLL); break;
-      case "move": case "placeShips": play(MOVE); break;
+      case "move": case "placeShips": case "dominoPlace": play(MOVE); break;
       case "fire": case "shoot": play(BALL); break;
-      case "draw": case "takeDiscard": play(DRAW); break;
-      case "play": case "playCard": case "select": case "answer": case "discard": play(CARD); break;
+      case "draw": case "takeDiscard": case "dominoDraw": play(DRAW); break;
+      case "play": case "playCard": case "select": case "answer": case "discard": case "dominoMatch": play(CARD); break;
       case "bid": case "buy": case "decline": case "passAuction": play(CHIPS); break;
-      case "bank": case "nextRound": case "nextQuestion": case "declare": play(COIN); break;
-      case "pass": case "endTurn": case "callUno": play(PAGE); break;
+      case "bank": case "nextRound": case "nextQuestion": case "declare": case "dominoWin": play(COIN); break;
+      case "pass": case "endTurn": case "callUno": case "dominoPass": play(PAGE); break;
       case "catchUno": case "chooseColor": case "chooseCharacter":
-      case "chooseContract": case "payJail": case "useJailFree": play(DOUBLE); break;
+      case "chooseContract": case "payJail": case "useJailFree": case "dominoDouble": play(DOUBLE); break;
+      case "capture": play(CAPTURE); break;
+      case "kick": play(KICK); break;
+      case "finish": play(FINISH); break;
       default: play(CLICK);
     }
   }
@@ -116,11 +161,27 @@ final class SoundManager {
   void playForEvent(String eventType) {
     if (eventType == null) { play(NOTICE); return; }
     String value = eventType.toLowerCase(Locale.ROOT);
-    if (value.contains("roll") || value.contains("dice")) play(ROLL);
+    if (value.contains("botadd") || value.contains("bot_add")) play(BOT_ADD);
+    else if (value.contains("botremove") || value.contains("bot_remove")) play(BOT_REMOVE);
+    else if (value.contains("create")) play(CREATE);
+    else if (value.contains("join")) play(JOIN);
+    else if (value.contains("leave")) play(LEAVE);
+    else if (value.contains("kick")) play(KICK);
+    else if (value.contains("capture") || value.contains("eat")) play(CAPTURE);
+    else if (value.contains("dominodraw")) play(DOMINO_DRAW);
+    else if (value.contains("dominoplace")) play(DOMINO_PLACE);
+    else if (value.contains("dominodouble")) play(DOMINO_DOUBLE);
+    else if (value.contains("dominopass")) play(DOMINO_PASS);
+    else if (value.contains("dominoblock")) play(DOMINO_BLOCK);
+    else if (value.contains("dominomatch")) play(DOMINO_MATCH);
+    else if (value.contains("dominowin")) play(DOMINO_WIN);
+    else if (value.contains("roll") || value.contains("dice")) play(ROLL);
     else if (value.contains("shoot") || value.contains("fire") || value.contains("ball")) play(BALL);
-    else if (value.contains("card") || value.contains("play") || value.contains("discard")) play(CARD);
+    else if (value.contains("card") || value.contains("discard")) play(CARD);
     else if (value.contains("draw")) play(DRAW);
-    else if (value.contains("win") || value.contains("finish") || value.contains("round")) play(WIN);
+    else if (value.contains("win") || value.contains("finish")) play(FINISH);
+    else if (value.contains("round")) play(WIN);
+    else if (value.contains("stop")) play(STOP);
     else if (value.contains("turn")) play(TURN);
     else if (value.contains("chat") || value.contains("message") || value.contains("speech")) play(NOTICE);
     else if (value.contains("error") || value.contains("foul")) play(ERROR);
@@ -135,7 +196,8 @@ final class SoundManager {
   /** Speech for bot chat and explicit questions, always flushed. */
   void speak(String text) {
     if (!enabled || tts == null || !ttsReady || text == null || text.trim().isEmpty()) return;
-    tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "palesocial-speak-" + System.currentTimeMillis());
+    int queue = interruptSpeech ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD;
+    tts.speak(text, queue, null, "palesocial-speak-" + System.currentTimeMillis());
   }
 
   /** Short spoken status line for blind players; queued behind bot speech. */

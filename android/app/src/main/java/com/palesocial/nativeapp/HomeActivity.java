@@ -164,9 +164,17 @@ public class HomeActivity extends Activity {
       if (checked) previewSounds();
     }));
     settingsPane.addView(checkbox("نطق كلام البوت صوتياً", prefs.botVoice(), prefs::botVoice));
+    settingsPane.addView(checkbox("مقاطعة النطق عند كلام جديد", prefs.interruptSpeech(), prefs::interruptSpeech));
     settingsPane.addView(checkbox("وصف صوتي لكل دور وحركة (للمكفوفين)", prefs.narration(), prefs::narration));
     settingsPane.addView(checkbox("تباين عالٍ للوحة", prefs.highContrast(), prefs::highContrast));
     settingsPane.addView(checkbox("إظهار تلميحات الأيماءات على اللوحة", prefs.showHints(), prefs::showHints));
+
+    settingsPane.addView(small("إعدادات الإيماءات (مثل TableX):"));
+    settingsPane.addView(checkbox("الإيماءات", prefs.gestureMaster(), prefs::gestureMaster));
+    settingsPane.addView(checkbox("إيماءات إصبع واحد للمبصرين", prefs.gestureSingle(), prefs::gestureSingle));
+    settingsPane.addView(checkbox("إيماءات إصبعين لقارئات الشاشة", prefs.gestureDouble(), prefs::gestureDouble));
+    settingsPane.addView(checkbox("وضع قارئ الشاشة", prefs.gestureReader(), prefs::gestureReader));
+    settingsPane.addView(small("إذا كان TalkBack يعمل، فعّل «وضع قارئ الشاشة». عندها تتوقف إيماءات الإصبع الواحد تلقائيًا وتبقى إيماءات الإصبعين فقط إذا كانت مفعّلة."));
 
     settingsPane.addView(small("سرعة النطق:"));
     LinearLayout rates = new LinearLayout(this);
@@ -210,6 +218,7 @@ public class HomeActivity extends Activity {
 
   private void previewSounds() {
     SoundManager test = new SoundManager(this, true, true, prefs.speechRate());
+    test.setInterruptSpeech(prefs.interruptSpeech());
     test.play(SoundManager.ROLL);
     test.play(SoundManager.CARD);
     test.play(SoundManager.TURN);
@@ -228,6 +237,7 @@ public class HomeActivity extends Activity {
           .setMessage(text)
           .setPositiveButton("نطق الشرح", (d, w) -> {
             SoundManager guide = new SoundManager(this, true, true, prefs.speechRate());
+            guide.setInterruptSpeech(prefs.interruptSpeech());
             guide.speak(text);
             guide.shutdownAfter(20000);
           })
@@ -310,7 +320,7 @@ public class HomeActivity extends Activity {
       milleSkip = checkBox("بطاقة تخطي الدور", false);
       milleReverse = checkBox("بطاقة عكس الاتجاه", false);
       milleReshuffle = checkBox("إعادة خلط الكومة عند نفادها", true);
-      milleStationary = checkBox("منع مهاجمة سيارة متوقفة", false);
+      milleStationary = checkBox("السماح بمهاجمة السيارة الواقفة وتراكم الأعطال", false);
       extra.addView(milleExtras); extra.addView(milleSkip); extra.addView(milleReverse);
       extra.addView(milleReshuffle); extra.addView(milleStationary);
     }
