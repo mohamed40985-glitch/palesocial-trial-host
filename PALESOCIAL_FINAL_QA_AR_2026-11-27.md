@@ -261,3 +261,14 @@
 
 - مجلد `C:\Users\pc\Desktop\ملف التجربة` يحتوي ملفين فقط هما `ABK.apk` و`ABK-update.apk` بالبصمتين أعلاه.
 - لا يُقدَّم أي ادّعاء `100%`: لم تجر تجربة مكالمة صوتية من جهازين فعليّين عبر شبكتين مختلفتين، ولم يُثبت TalkBack على جهاز حقيقي، ولم تُكمل Google Cloud Console تسجيل عنوانَي callback ولا ضم حساب اختبار حقيقي، و`productionReady` يبقى `false` لغياب Facebook وApple. الإصلاحات المذكورة أعلاه موثّقة بالمستوى الذي فُحصت به فقط.
+
+#### النشر النهائي والفحص بعد النشر
+
+- commit `8b1eeb6` دفع إلى `origin/main`. نشر EthioDeploy `cmx0nvjag0` بحالة `READY` من هذا الـcommit، ونشر Railway `10aae98f-ecd0-4e10-80b8-5354eba39095` بحالة `SUCCESS`. لا توجد نشرات قيد الانتظار أو قديمة تحمل الكود المطلوب على أي من المنصتين.
+- على الرابطين `/health` و`/health/ready` و`/api/platform/config` و`/palesocial-server.json` والصفحة الرئيسية وصفحتا البلياردو وCityShadows وملف الصوت أعادت `200`/`206`. `/health/ready` أعاد `ok:true` مع `database:true` و`smtp:true` و`turn:true` و`oauth.google:true`، و`productionReady:false` مع `missing:["oauth.facebook","oauth.apple"]`.
+- ملف `/palesocial-server.json` يعود ديناميكياً بعنوان كل مضيف: `https://palesocial-trial-host.ethiodeploy.app` على EthioDeploy و`https://palesocial-production.up.railway.app` على Railway. فحص CORS من كل مضيف إلى الآخر نجح لـ `/api/platform/config` وSocket.IO مع `access-control-allow-origin` الصحيح. فحص الأسرار في ردود المنصتين أعاد `SECRET_LEAKS_IN_RESPONSES=0`.
+- Google جاهز على المنصتين: `oauth.google=true` و`google:true` و`START=200`، وكل رابط تفويض يحمل callback الخاص بمضيفه. إتمام الدخول الفعلي ما زال يتطلب تسجيل العناوين في Google Cloud Console وضم حساب اختبار، وهو غير متاح من هذه البيئة.
+- استعادة كلمة المرور بعد تغيير الاسم المعروض: عنوان الرسالة الحالي `رمز استعادة كلمة مرور القرآن الكريم`، ورمز من 6 أرقام وصل عبر ترحيل Railway إلى EthioDeploy، ثم `RAIL_RESET=200` و`RAIL_LOGIN_AFTER_RESET=200`.SMTP المباشر على Railway يبقى غير متاح بسبب قيود المنفذ الصادر، لكن الترحيل يعمل.
+- الريبوتات بعد النشر: على المنصتين `CREATE=201` ثم `ADD=201` بمقعد ريبوت واحد `SEAT=1` ثم `REMOVE=200` و`BOT_COUNT_AFTER=0`.
+- حُذف جميع حسابات وطاولات QA بعد الفحص النهائي؛ فحص قاعدة البيانات المشتركة أعاد `QA_USERS=0` ولا طاولات QA متبقية.
+- مجلد `C:\Users\pc\Desktop\ملف التجربة` ما زال يحتوي ملفي APK فقط بالبالبصمتين المذكورتين، ولم يتغيرا أثناء النشر. لا يُصنّف المشروع `100%` بعد هذه الفحوص؛ يبقى إثبات المكالمات بين جهازين وشبكتين والتحقق الحقيقي من Google/TalkBack مطلوباً.
