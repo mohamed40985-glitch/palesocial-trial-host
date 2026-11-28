@@ -40,4 +40,17 @@ assert.ok(games.includes('minPlayers')&&games.includes('maxPlayers'),'native cli
 assert.ok(home.includes('cardVariant'),'native client must send a valid card variant at table creation');
 assert.ok(activity.includes('fetchNotices(0)'),'native client must replay opening bot speech');
 assert.ok(activity.includes('ludoPhase'),'native client must follow the engine ludo colour-setup phase');
+const board=sources['BoardView.java'];
+const prefs=sources['Prefs.java'];
+const sound=sources['SoundManager.java'];
+for(const name of ['fx_turn.wav','fx_start.wav','fx_error.wav','fx_coin.wav','fx_notice.wav','fx_ball.wav','fx_draw.wav','fx_chips.wav','fx_page.wav','fx_double.wav']){
+  assert.ok(fs.existsSync(path.join(raw,name)),'missing licensed event sound '+name);
+}
+assert.ok(prefs.includes('narration')&&prefs.includes('boardRotation'),'settings must persist narration and board orientation');
+assert.ok(home.includes('خيارات إضافية')&&home.includes('الإعدادات'),'home must expose extra options and a settings pane');
+assert.ok(home.includes('visibility')&&home.includes('billiardsMode')&&home.includes('farkleTarget'),'extra options must cover real engine settings');
+assert.ok(activity.includes('استمع للحالة')&&activity.includes('onCreateOptionsMenu'),'game screen must offer spoken state and an options menu');
+assert.ok(activity.includes('sound.playForEvent')&&sound.includes('playForEvent'),'every server event must have an audible cue');
+assert.ok(board.includes('toBoard')&&board.includes('rotation'),'gestures must remain accurate after rotation');
+assert.ok(board.includes('describe()')&&games.includes('instructions'),'blind players must get board descriptions and rules');
 console.log('native Android Java client checks passed');

@@ -35,9 +35,33 @@ final class Prefs {
   boolean botVoice() { return store.getBoolean("botVoice", true); }
   void botVoice(boolean value) { store.edit().putBoolean("botVoice", value).apply(); }
 
+  /** Spoken description of every move and turn change for blind players. */
+  boolean narration() { return store.getBoolean("narration", true); }
+  void narration(boolean value) { store.edit().putBoolean("narration", value).apply(); }
+
+  float speechRate() { return store.getFloat("speechRate", 1f); }
+  void speechRate(float value) { store.edit().putFloat("speechRate", Math.max(0.5f, Math.min(2f, value))).apply(); }
+
+  boolean highContrast() { return store.getBoolean("highContrast", false); }
+  void highContrast(boolean value) { store.edit().putBoolean("highContrast", value).apply(); }
+
+  boolean showHints() { return store.getBoolean("showHints", true); }
+  void showHints(boolean value) { store.edit().putBoolean("showHints", value).apply(); }
+
+  /** Rotate the whole board; saved so each game opens in the player's orientation. */
+  int boardRotation() { return store.getInt("boardRotation", 0); }
+  void boardRotation(int value) { store.edit().putInt("boardRotation", ((value % 360) + 360) % 360).apply(); }
+
   boolean loggedIn() { return !token().isEmpty(); }
 
   void clearSession() {
     store.edit().remove("token").remove("username").apply();
+  }
+
+  void resetSettings() {
+    store.edit().putBoolean("sound", true).putBoolean("botVoice", true)
+      .putBoolean("narration", true).putFloat("speechRate", 1f)
+      .putBoolean("highContrast", false).putBoolean("showHints", true)
+      .putInt("boardRotation", 0).apply();
   }
 }

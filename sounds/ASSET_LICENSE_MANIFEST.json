@@ -2,7 +2,7 @@
   "schema_version": 1,
   "generated_on": "2026-11-12",
   "policy": "Evidence-based ledger of audio files still bundled in Palesocial. commercial_cleared means a specific license was checked from a local license document/source record (MIT, CC0 1.0, or public domain). owner_attested_commercial only records the project owner's 2026-11-12 confirmation; it is not independent per-file license verification. Base64 audio embedded inside HTML data URIs is not inventoried here and is not covered by any clearance claim. Five Table X APK-extracted distance MP3s were removed in the 2026-11-28 audit; see removed_unverified_audio.",
-  "assets_total": 494,
+  "assets_total": 504,
   "assets": [
     {
       "path": "android/app/src/main/res/raw/sound_card.wav",
@@ -4959,6 +4959,106 @@
       "license_status": "owner_attested_commercial",
       "license": "Commercial use permitted (owner attestation; exact per-file license not re-recorded in this archive)",
       "source": "Downloaded by project owner from licensed audio libraries; owner confirms commercial-use permission.",
+      "commercial_use": "owner_attested_permitted",
+      "attribution": "not_required_for_most_assets; verify item-specific terms if attribution is requested"
+    },
+    {
+      "path": "android/app/src/main/res/raw/fx_turn.wav",
+      "bytes": 196652,
+      "sha256": "27a0c3d013147b5b6cb3cfe1ebf0b3473c4d42c515513f734bfff3312652e24b",
+      "license_status": "owner_attested_commercial",
+      "license": "Commercial use permitted (owner attestation; exact per-file license not re-recorded in this archive)",
+      "source": "Native Android copy of games/Ludo/audio/turn.wav; owner confirms the same commercial-use permission.",
+      "commercial_use": "owner_attested_permitted",
+      "attribution": "not_required_for_most_assets; verify item-specific terms if attribution is requested"
+    },
+    {
+      "path": "android/app/src/main/res/raw/fx_start.wav",
+      "bytes": 469228,
+      "sha256": "8ad9a68a1c0443de024eab8609b0e42a6e3fdcacafc4f08aef210e9e36060e86",
+      "license_status": "owner_attested_commercial",
+      "license": "Commercial use permitted (owner attestation; exact per-file license not re-recorded in this archive)",
+      "source": "Native Android copy of sounds/library400/Musical Effects/xylophone_level_start.wav; owner confirms the same commercial-use permission.",
+      "commercial_use": "owner_attested_permitted",
+      "attribution": "not_required_for_most_assets; verify item-specific terms if attribution is requested"
+    },
+    {
+      "path": "android/app/src/main/res/raw/fx_error.wav",
+      "bytes": 286212,
+      "sha256": "a90d84346792e0bcf75d132fc48dec35a72cc5c3f6fecf8e8be33541143be595",
+      "license_status": "owner_attested_commercial",
+      "license": "Commercial use permitted (owner attestation; exact per-file license not re-recorded in this archive)",
+      "source": "Native Android copy of sounds/library400/UI/sci_fi_error.wav; owner confirms the same commercial-use permission.",
+      "commercial_use": "owner_attested_permitted",
+      "attribution": "not_required_for_most_assets; verify item-specific terms if attribution is requested"
+    },
+    {
+      "path": "android/app/src/main/res/raw/fx_coin.wav",
+      "bytes": 247520,
+      "sha256": "8967dc503fb28e4feac1db6a5afafd1b228243780e63cb4c46356c1e42534e23",
+      "license_status": "owner_attested_commercial",
+      "license": "Commercial use permitted (owner attestation; exact per-file license not re-recorded in this archive)",
+      "source": "Native Android copy of sounds/library400/Items/coin_collect.wav; owner confirms the same commercial-use permission.",
+      "commercial_use": "owner_attested_permitted",
+      "attribution": "not_required_for_most_assets; verify item-specific terms if attribution is requested"
+    },
+    {
+      "path": "android/app/src/main/res/raw/fx_notice.wav",
+      "bytes": 57388,
+      "sha256": "a5c147611caa5fb2ffd41ebe199cacce7817b00f59d4e1f1107447112b258e9a",
+      "license_status": "owner_attested_commercial",
+      "license": "Commercial use permitted (owner attestation; exact per-file license not re-recorded in this archive)",
+      "source": "Native Android copy of sounds/library400/Other/whoosh_1.wav; owner confirms the same commercial-use permission.",
+      "commercial_use": "owner_attested_permitted",
+      "attribution": "not_required_for_most_assets; verify item-specific terms if attribution is requested"
+    },
+    {
+      "path": "android/app/src/main/res/raw/fx_ball.wav",
+      "bytes": 14156,
+      "sha256": "f8c3ee4bcd45d47b06d5ab60b4054f025f4c42fed5c73d7f7c3122ca9f977dd3",
+      "license_status": "owner_attested_commercial",
+      "license": "Commercial use permitted (owner attestation; exact per-file license not re-recorded in this archive)",
+      "source": "Native Android copy of sounds/generated/billiards_ball_hit.wav; owner confirms the same commercial-use permission.",
+      "commercial_use": "owner_attested_permitted",
+      "attribution": "not_required_for_most_assets; verify item-specific terms if attribution is requested"
+    },
+    {
+      "path": "android/app/src/main/res/raw/fx_draw.wav",
+      "bytes": 61484,
+      "sha256": "081285164b6b602a4b11140cea5c461990814f6b10ddcc449b8e119cc3847cf6",
+      "license_status": "owner_attested_commercial",
+      "license": "Commercial use permitted (owner attestation; exact per-file license not re-recorded in this archive)",
+      "source": "Native Android copy of sounds/library400/Card and Board/card_draw_1.wav; owner confirms the same commercial-use permission.",
+      "commercial_use": "owner_attested_permitted",
+      "attribution": "not_required_for_most_assets; verify item-specific terms if attribution is requested"
+    },
+    {
+      "path": "android/app/src/main/res/raw/fx_chips.wav",
+      "bytes": 49196,
+      "sha256": "278bc01989b6605f6dea3dcba3f7f3aa04d7e34c6f2f7cdc71bd83bddeee702e",
+      "license_status": "owner_attested_commercial",
+      "license": "Commercial use permitted (owner attestation; exact per-file license not re-recorded in this archive)",
+      "source": "Native Android copy of sounds/library400/Card and Board/chips_stack.wav; owner confirms the same commercial-use permission.",
+      "commercial_use": "owner_attested_permitted",
+      "attribution": "not_required_for_most_assets; verify item-specific terms if attribution is requested"
+    },
+    {
+      "path": "android/app/src/main/res/raw/fx_page.wav",
+      "bytes": 159788,
+      "sha256": "c8ceca6bfe4fb524ebe289f24c049809947a9b73e9e96a428c5cfca987bcdb97",
+      "license_status": "owner_attested_commercial",
+      "license": "Commercial use permitted (owner attestation; exact per-file license not re-recorded in this archive)",
+      "source": "Native Android copy of sounds/library400/Items/page_turn.wav; owner confirms the same commercial-use permission.",
+      "commercial_use": "owner_attested_permitted",
+      "attribution": "not_required_for_most_assets; verify item-specific terms if attribution is requested"
+    },
+    {
+      "path": "android/app/src/main/res/raw/fx_double.wav",
+      "bytes": 53292,
+      "sha256": "b016b47575e0b74b45bbe855ab3b67f6e22e4d4ed8484a14deed7cae91d0bb38",
+      "license_status": "owner_attested_commercial",
+      "license": "Commercial use permitted (owner attestation; exact per-file license not re-recorded in this archive)",
+      "source": "Native Android copy of sounds/library400/UI/click_double_on.wav; owner confirms the same commercial-use permission.",
       "commercial_use": "owner_attested_permitted",
       "attribution": "not_required_for_most_assets; verify item-specific terms if attribution is requested"
     }

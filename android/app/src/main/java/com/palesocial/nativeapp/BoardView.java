@@ -17,7 +17,8 @@ import java.util.Locale;
 /**
  * Native game surface. Renders the authoritative server state and implements
  * TableX-style touch handling: tap to select, drag to play, pinch to zoom,
- * one-finger pan, double-tap to reset the view.
+ * one-finger pan, two-finger rotation, double-tap to reset the view, plus a
+ * spoken board description for blind players.
  */
 final class BoardView extends View {
   interface SelectionListener {
@@ -48,6 +49,10 @@ final class BoardView extends View {
   private float lastY;
   private float pinchStartDistance;
   private float pinchStartScale;
+  private float pinchStartAngle;
+  private int pinchStartRotation;
+  private int rotation;
+  private boolean highContrast;
   private boolean dragging;
   private boolean multiTouch;
   private long lastTapTime;
@@ -71,6 +76,23 @@ final class BoardView extends View {
 
   void setListener(SelectionListener value) { listener = value; }
 
+  void setRotation(int degrees) {
+    rotation = ((degrees % 360) + 360) % 360;
+    invalidate();
+  }
+
+  int rotation() { return rotation; }
+
+  void setHighContrast(boolean value) {
+    highContrast = value;
+    boardPaint.setColor(Color.parseColor(value ? "#000000" : "#123D2A"));
+    linkPaint.setColor(Color.parseColor(value ? "#FFEB3B" : "#F5C542"));
+    invalidate();
+  }
+
+  void setShowHints(boolean value) { showHints = value; invalidate(); }
+  private boolean showHints = true;
+
   void setGame(String key, int seat) {
     gameKey = key == null ? "" : key;
     mySeat = seat;
@@ -86,7 +108,32 @@ final class BoardView extends View {
   void setState(JSONObject value) {
     state = value;
     if (state != null) gameKey = state.optString("gameKey", gameKey);
+    setContentDescription(describe());
     invalidate();
+  }
+
+  /** Text read by TalkBack and spoken by the game screen for blind players. */
+  String describe() {
+    if (state == null) return "لوحة " + Games.label(gameKey) + " لم تُحمّل بعد";
+    String phase = state.optString("phase", "غير معروف");
+    int turn = state.optInt("turnSeat", -1);
+    StringBuilder out = new StringBuilder("لوحة ")
+      .append(Games.label(gameKey)).append(". الدور: ")
+      .append(turn == mySeat ? "أنت" : (turn >= 0 ? "المقعد " + turn : "غير محدد"))
+      .append(". المرحلة: ").append(phase);
+    JSONObject last = state.optJSONObject("lastEvent");
+    if (last != null) out.append(". آخر حدث: ").append(last.optString("type", ""));
+    JSONArray pieces = state.optJSONArray("pieces");
+    if (pieces != null && "ludo".equals(gameKey)) {
+      for (int seat = 0; seat < pieces.length(); seat++) {
+        JSONArray own = pieces.optJSONArray(seat);
+        out.append(". قطع المقعد ").append(seat).append(": ").append(own == null ? 0 : own.length());
+      }
+    }
+    JSONObject priv = state.optJSONObject("private");
+    JSONArray hand = priv == null ? null : priv.optJSONArray("hand");
+    if (hand != null) out.append(". في يدك ").append(hand.length()).append(" بطاقة");
+    return out.toString();
   }
 
   JSONObject state() { return state; }
@@ -103,6 +150,7 @@ final class BoardView extends View {
     canvas.save();
     canvas.translate(width / 2f + offsetX, height / 2f + offsetY);
     canvas.scale(scale, scale);
+    canvas.rotate(rotation, width / 2f, height / 2f);
     canvas.translate(-width / 2f, -height / 2f);
 
     drawBoard(canvas, width, height);
@@ -255,7 +303,7 @@ final class BoardView extends View {
     textPaint.setTextSize(26f);
     canvas.drawText(line, 24f, height - 12f, textPaint);
     textPaint.setTextSize(20f);
-    canvas.drawText("اسحب البطاقة للعب • قرّب للتكبير • انقر مرتين لإعادة الضبط", 24f, height - 214f, textPaint);
+    if (showHints) canvas.drawText("اسحب للعب • قرّب للتكبير • إصبعان للتدوير • نقرتان للإعادة", 24f, height - 214f, textPaint);
   }
 
   @Override public boolean onTouchEvent(MotionEvent event) {
@@ -273,11 +321,14 @@ final class BoardView extends View {
           multiTouch = true;
           pinchStartDistance = distance(event);
           pinchStartScale = scale;
+          pinchStartAngle = angle(event);
+          pinchStartRotation = rotation;
         }
         return true;
       case MotionEvent.ACTION_MOVE:
         if (count >= 2 && pinchStartDistance > 1f) {
           scale = Math.max(0.6f, Math.min(2.6f, pinchStartScale * distance(event) / pinchStartDistance));
+          rotation = ((Math.round(pinchStartRotation + angle(event) - pinchStartAngle) % 360) + 360) % 360;
           invalidate();
           return true;
         }
@@ -303,7 +354,7 @@ final class BoardView extends View {
           dragging = false;
         } else {
           long now = System.currentTimeMillis();
-          if (now - lastTapTime < 320) { scale = 1f; offsetX = 0f; offsetY = 0f; }
+          if (now - lastTapTime < 320) { scale = 1f; offsetX = 0f; offsetY = 0f; rotation = 0; }
           else handleTap(upX, upY);
           lastTapTime = now;
         }
@@ -323,14 +374,36 @@ final class BoardView extends View {
     return (float) Math.hypot(event.getX(0) - event.getX(1), event.getY(0) - event.getY(1));
   }
 
+  private float angle(MotionEvent event) {
+    if (event.getPointerCount() < 2) return 0f;
+    return (float) Math.toDegrees(Math.atan2(event.getY(1) - event.getY(0), event.getX(1) - event.getX(0)));
+  }
+
+  /** Inverse of the canvas transform, so taps stay accurate after zoom/rotate. */
+  private float[] toBoard(float x, float y) {
+    float cx = getWidth() / 2f;
+    float cy = getHeight() / 2f;
+    float sx = (x - cx - offsetX) / scale + cx;
+    float sy = (y - cy - offsetY) / scale + cy;
+    double radians = Math.toRadians(-rotation);
+    double cos = Math.cos(radians);
+    double sin = Math.sin(radians);
+    float dx = sx - cx;
+    float dy = sy - cy;
+    return new float[]{(float) (cx + dx * cos - dy * sin), (float) (cy + dx * sin + dy * cos)};
+  }
+
   private void handleTap(float x, float y) {
     if (state == null || listener == null) return;
+    float[] point = toBoard(x, y);
+    float localX = point[0];
+    float localY = point[1];
     JSONObject priv = state.optJSONObject("private");
     JSONArray hand = priv == null ? null : priv.optJSONArray("hand");
-    if (hand != null && hand.length() > 0 && y > getHeight() - 205f) {
+    if (hand != null && hand.length() > 0 && localY > getHeight() - 205f) {
       float cardWidth = Math.min(110f, (getWidth() - 40f) / Math.max(hand.length(), 1) - 6f);
       float total = hand.length() * (cardWidth + 6f) - 6f;
-      int index = (int) Math.floor((x - (getWidth() - total) / 2f) / (cardWidth + 6f));
+      int index = (int) Math.floor((localX - (getWidth() - total) / 2f) / (cardWidth + 6f));
       if (index >= 0 && index < hand.length()) {
         selectedIndex = index;
         selectedId = idOf(hand.optJSONObject(index));
@@ -342,15 +415,15 @@ final class BoardView extends View {
       JSONArray pieces = state.optJSONArray("pieces");
       JSONArray own = pieces == null ? null : pieces.optJSONArray(mySeat);
       if (own != null) {
-        selectedPiece = Math.max(0, Math.min(own.length() - 1, (int) (x / (getWidth() / 4f))));
+        selectedPiece = Math.max(0, Math.min(own.length() - 1, (int) (localX / (getWidth() / 4f))));
         listener.onSelected("piece", selectedPiece, String.valueOf(selectedPiece));
         return;
       }
     }
     if ("battleship".equals(gameKey)) {
       float size = Math.min(getWidth(), getHeight() - 240f) * 0.8f;
-      int cell = (int) Math.floor(((x - (getWidth() - size) / 2f) / size) * 10);
-      int row = (int) Math.floor(((y - ((getHeight() - 240f - size) / 2f)) / size) * 10);
+      int cell = (int) Math.floor(((localX - (getWidth() - size) / 2f) / size) * 10);
+      int row = (int) Math.floor(((localY - ((getHeight() - 240f - size) / 2f)) / size) * 10);
       if (cell >= 0 && cell < 10 && row >= 0 && row < 10) {
         listener.onSelected("cell", row * 10 + cell, cell + "," + row);
       }

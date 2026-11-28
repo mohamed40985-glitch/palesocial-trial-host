@@ -6,6 +6,8 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.text.InputType;
 import android.view.Gravity;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
@@ -60,6 +62,9 @@ public class GameActivity extends Activity {
   private int selectedPiece = -1;
   private String selectedCell;
   private boolean messagesLoaded;
+  private int lastAnnouncedTurn = -99;
+  private int lastAnnouncedVersion = -1;
+  private String lastAnnouncedPhase = "";
   private final List<Integer> farkleIndices = new ArrayList<>();
 
   @Override protected void onCreate(Bundle savedInstanceState) {
@@ -69,7 +74,7 @@ public class GameActivity extends Activity {
     if (tableId == null || tableId.isEmpty()) { finish(); return; }
     prefs = new Prefs(this);
     api = new Api(prefs.server(), prefs.token());
-    sound = new SoundManager(this, prefs.sound());
+    sound = new SoundManager(this, prefs.sound(), prefs.narration(), prefs.speechRate());
     buildUi();
     fetchMeta();
     fetchState();
@@ -91,12 +96,23 @@ public class GameActivity extends Activity {
 
     board = new BoardView(this);
     board.setGame(gameKey, mySeat);
+    board.setRotation(prefs.boardRotation());
+    board.setHighContrast(prefs.highContrast());
+    board.setShowHints(prefs.showHints());
+    board.setContentDescription(board.describe());
     board.setListener(new BoardView.SelectionListener() {
       @Override public void onSelected(String kind, int index, String id) {
         sound.play(SoundManager.CLICK);
-        if ("card".equals(kind)) { selectedCardId = id; selectedIndex = index; farkleIndices.clear(); }
-        if ("piece".equals(kind)) selectedPiece = index;
-        if ("cell".equals(kind)) selectedCell = id;
+        if ("card".equals(kind)) {
+          selectedCardId = id;
+          selectedIndex = index;
+          farkleIndices.clear();
+          JSONObject card = selectedCard();
+          sound.announce("تم اختيار البطاقة " + (index + 1)
+            + (card == null ? "" : " " + card.optString("name", card.optString("value", ""))));
+        }
+        if ("piece".equals(kind)) { selectedPiece = index; sound.announce("تم اختيار القطعة " + (index + 1)); }
+        if ("cell".equals(kind)) { selectedCell = id; sound.announce("تم اختيار الخلية " + id); }
         refreshActions();
       }
       @Override public void onDropped(String kind, int index, float x, float y) {
@@ -174,9 +190,125 @@ public class GameActivity extends Activity {
     system.addView(leave, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
     lowerContent.addView(system);
 
+    LinearLayout accessibility = new LinearLayout(this);
+    accessibility.setOrientation(LinearLayout.HORIZONTAL);
+    Button listen = new Button(this);
+    listen.setText("استمع للحالة");
+    listen.setOnClickListener(v -> announceState(true));
+    Button help = new Button(this);
+    help.setText("دليل اللعب");
+    help.setOnClickListener(v -> showHelp());
+    Button flip = new Button(this);
+    flip.setText("تدوير 180°");
+    flip.setOnClickListener(v -> flipBoard());
+    accessibility.addView(listen, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+    accessibility.addView(help, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+    accessibility.addView(flip, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+    lowerContent.addView(accessibility);
+
     lower.addView(lowerContent);
     root.addView(lower, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 0.75f));
     setContentView(root);
+  }
+
+  @Override protected void onResume() {
+    super.onResume();
+    if (sound != null) {
+      sound.setEnabled(prefs.sound());
+      sound.setNarration(prefs.narration());
+      sound.setSpeechRate(prefs.speechRate());
+    }
+    if (board != null) {
+      board.setRotation(prefs.boardRotation());
+      board.setHighContrast(prefs.highContrast());
+      board.setShowHints(prefs.showHints());
+    }
+  }
+
+  @Override public boolean onCreateOptionsMenu(Menu menu) {
+    menu.add(0, 101, 0, "استمع للحالة");
+    menu.add(0, 102, 1, "دليل اللعب");
+    menu.add(0, 103, 2, "تدوير 90°");
+    menu.add(0, 104, 3, "قلب اللوحة 180°");
+    menu.add(0, 105, 4, "إعادة ضبط العرض");
+    menu.add(0, 106, 5, prefs.sound() ? "إيقاف أصوات اللعبة" : "تشغيل أصوات اللعبة");
+    menu.add(0, 107, 6, prefs.narration() ? "إيقاف الوصف الصوتي" : "تشغيل الوصف الصوتي");
+    menu.add(0, 108, 7, "تبديل التباين العالي");
+    return true;
+  }
+
+  @Override public boolean onOptionsItemSelected(MenuItem item) {
+    switch (item.getItemId()) {
+      case 101: announceState(true); return true;
+      case 102: showHelp(); return true;
+      case 103:
+        prefs.boardRotation(prefs.boardRotation() + 90);
+        board.setRotation(prefs.boardRotation());
+        sound.play(SoundManager.DOUBLE);
+        sound.announce("تم تدوير اللوحة " + prefs.boardRotation() + " درجة");
+        return true;
+      case 104: flipBoard(); return true;
+      case 105:
+        prefs.boardRotation(0);
+        board.setRotation(0);
+        sound.play(SoundManager.DOUBLE);
+        sound.announce("تمت إعادة ضبط العرض");
+        return true;
+      case 106:
+        prefs.sound(!prefs.sound());
+        sound.setEnabled(prefs.sound());
+        if (prefs.sound()) sound.play(SoundManager.CLICK);
+        toast(prefs.sound() ? "الأصوات مفعّلة" : "الأصوات متوقفة");
+        return true;
+      case 107:
+        prefs.narration(!prefs.narration());
+        sound.setNarration(prefs.narration());
+        toast(prefs.narration() ? "الوصف الصوتي مفعّل" : "الوصف الصوتي متوقف");
+        return true;
+      case 108:
+        prefs.highContrast(!prefs.highContrast());
+        board.setHighContrast(prefs.highContrast());
+        sound.announce(prefs.highContrast() ? "تباين عالٍ مفعّل" : "تباين عالٍ متوقف");
+        return true;
+      default: return super.onOptionsItemSelected(item);
+    }
+  }
+
+  private void flipBoard() {
+    prefs.boardRotation(prefs.boardRotation() + 180);
+    board.setRotation(prefs.boardRotation());
+    sound.play(SoundManager.DOUBLE);
+    sound.announce("تم قلب اللوحة");
+  }
+
+  private void showHelp() {
+    String text = Games.instructions(gameKey);
+    new AlertDialog.Builder(this)
+      .setTitle("طريقة لعب " + Games.label(gameKey))
+      .setMessage(text)
+      .setPositiveButton("نطق الشرح", (dialog, which) -> sound.speak(text))
+      .setNegativeButton("إغلاق", null)
+      .show();
+  }
+
+  private void announceState(boolean explicit) {
+    String text = board.describe();
+    if (explicit) {
+      sound.play(SoundManager.NOTICE);
+      sound.speak(text);
+      toast(text);
+    } else {
+      sound.announce(text);
+    }
+  }
+
+  private void narrateTurnChange(int turn, String phase) {
+    if (turn == lastAnnouncedTurn && phase.equals(lastAnnouncedPhase)) return;
+    lastAnnouncedTurn = turn;
+    lastAnnouncedPhase = phase == null ? "" : phase;
+    if (turn == mySeat) sound.announce("الدور لك الآن");
+    else if (turn >= 0) sound.announce("الدور للمقعد " + turn);
+    else sound.announce("لا دور حالياً");
   }
 
   private void fetchMeta() {
@@ -227,6 +359,12 @@ public class GameActivity extends Activity {
           status.setText(Games.label(gameKey) + "  |  الإصدار " + version
             + "  |  الدور: " + (turn == mySeat ? "أنت" : (turn >= 0 ? "المقعد " + turn : "—"))
             + "  |  " + phase + "  |  " + statusText);
+          if (version != lastAnnouncedVersion) {
+            lastAnnouncedVersion = version;
+            JSONObject event = state == null ? null : state.optJSONObject("lastEvent");
+            sound.playForEvent(event == null ? "turn" : event.optString("type", "turn"));
+            narrateTurnChange(turn, phase);
+          }
         });
       } catch (Exception e) {
         final String message = e.getMessage() == null ? "تعذر تحديث الحالة" : e.getMessage();
@@ -240,7 +378,7 @@ public class GameActivity extends Activity {
       try {
         JSONObject response = api.object("GET", "/api/multiplayer/" + tableId + "/notices?since=" + since, null);
         JSONArray notices = response.optJSONArray("notices");
-        final List<String> speeches = new ArrayList<>();
+        final List<JSONObject> fresh = new ArrayList<>();
         int maxVersion = since;
         if (notices != null) {
           for (int i = 0; i < notices.length(); i++) {
@@ -248,16 +386,20 @@ public class GameActivity extends Activity {
             if (notice == null) continue;
             int noticeVersion = notice.optInt("version", since);
             if (noticeVersion > maxVersion) maxVersion = noticeVersion;
-            String speech = notice.optString("speech", "");
-            if (!speech.isEmpty()) speeches.add(speech);
+            if (noticeVersion > lastNoticeVersion) fresh.add(notice);
           }
         }
         final int latest = maxVersion;
         runOnUiThread(() -> {
           if (latest > lastNoticeVersion) lastNoticeVersion = latest;
-          for (String speech : speeches) {
-            chatLog.append(speech + "\n");
-            if (prefs.botVoice()) sound.speak(speech);
+          for (JSONObject notice : fresh) {
+            String speech = notice.optString("speech", "");
+            sound.playForEvent(notice.optString("type", "turn"));
+            if (!speech.isEmpty()) {
+              chatLog.append(speech + "\n");
+              if (prefs.botVoice()) sound.speak(speech);
+              else sound.announce(speech);
+            }
           }
         });
       } catch (Exception ignored) {}
@@ -631,7 +773,12 @@ public class GameActivity extends Activity {
         });
       } catch (Exception e) {
         final String message = e.getMessage() == null ? "حركة غير مقبولة" : e.getMessage();
-        runOnUiThread(() -> { toast(message); fetchState(); });
+        runOnUiThread(() -> {
+          sound.play(SoundManager.ERROR);
+          sound.announce(message);
+          toast(message);
+          fetchState();
+        });
       }
     });
   }
@@ -647,13 +794,14 @@ public class GameActivity extends Activity {
         runOnUiThread(() -> {
           if (next != null) { state = next; board.setState(state); }
           version = newVersion;
-          sound.play(SoundManager.WIN);
+          sound.playStart();
+          sound.announce("بدأت اللعبة");
           refreshActions();
           fetchState();
         });
       } catch (Exception e) {
         final String message = e.getMessage() == null ? "تعذر بدء اللعبة" : e.getMessage();
-        runOnUiThread(() -> toast(message));
+        runOnUiThread(() -> { sound.play(SoundManager.ERROR); sound.announce(message); toast(message); });
       }
     });
   }
@@ -706,11 +854,13 @@ public class GameActivity extends Activity {
         runOnUiThread(() -> {
           String entry = "البوت (مقعد " + seat + "): " + answer + "\n";
           chatLog.append(entry);
+          sound.play(SoundManager.NOTICE);
           if (prefs.botVoice()) sound.speak(answer);
+          else sound.announce(answer);
         });
       } catch (Exception e) {
         final String message2 = e.getMessage() == null ? "تعذر سؤال البوت" : e.getMessage();
-        runOnUiThread(() -> toast(message2));
+        runOnUiThread(() -> { sound.play(SoundManager.ERROR); sound.announce(message2); toast(message2); });
       }
     });
   }
@@ -769,6 +919,6 @@ public class GameActivity extends Activity {
     super.onDestroy();
     handler.removeCallbacks(poll);
     executor.shutdownNow();
-    if (sound != null) sound.shutdown();
+    if (sound != null) { sound.stopSpeech(); sound.shutdown(); }
   }
 }
