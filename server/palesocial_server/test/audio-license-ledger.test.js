@@ -13,7 +13,12 @@ const actual = [];
 function walk(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) walk(full);
+    if (entry.isDirectory()) {
+      const rel = path.relative(root, full).split(path.sep).join('/');
+      // Generated Gradle output is not a source asset and must not affect the ledger.
+      if (rel === 'android/build' || rel.startsWith('android/app/build') || rel.startsWith('android/.gradle')) continue;
+      walk(full);
+    }
     else if (audioExt.test(entry.name)) actual.push(path.relative(root, full).split(path.sep).join('/'));
   }
 }

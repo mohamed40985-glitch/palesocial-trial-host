@@ -1,0 +1,26 @@
+plugins { id 'com.android.application' }
+
+def psVersionCode = (findProperty('psVersionCode') ?: 1) as int
+def psVersionName = (findProperty('psVersionName') ?: '1.0') as String
+
+android {
+  namespace = 'com.palesocial.nativeapp'
+  compileSdk = 35
+  defaultConfig {
+    applicationId = 'com.palesocial.nativeapp'
+    minSdk = 21
+    targetSdk = 35
+    versionCode = psVersionCode
+    versionName = psVersionName
+  }
+  buildTypes {
+    release {
+      minifyEnabled = false
+      signingConfig = signingConfigs.debug
+    }
+  }
+  compileOptions {
+    sourceCompatibility JavaVersion.VERSION_17
+    targetCompatibility JavaVersion.VERSION_17
+  }
+}

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">Palesocial</string>
+  <string name="server_label">عنوان الخادم</string>
+  <string name="email_label">البريد الإلكتروني</string>
+  <string name="password_label">كلمة المرور</string>
+  <string name="login">دخول</string>
+  <string name="register">إنشاء حساب</string>
+  <string name="games">الألعاب</string>
+  <string name="join">انضمام</string>
+  <string name="profile">الحساب</string>
+  <string name="logout">خروج</string>
+  <string name="create_table">إنشاء طاولة</string>
+  <string name="join_table">انضم للطاولة</string>
+  <string name="start_game">ابدأ اللعبة</string>
+  <string name="add_bot">إضافة روبوت</string>
+  <string name="voice_on">الصوت مفتوح</string>
+  <string name="voice_off">الصوت مغلق</string>
+  <string name="chat_hint">اكتب رسالة…</string>
+  <string name="send">إرسال</string>
+  <string name="loading">جارٍ التحميل…</string>
+  <string name="no_tables">لا توجد طاولات متاحة حالياً</string>
+  <string name="retry">إعادة المحاولة</string>
+  <string name="tables_available">طاولة متاحة للانضمام الآن</string>
+</resources>

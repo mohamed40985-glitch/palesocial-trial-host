@@ -25,11 +25,12 @@ function spectatorState(s){
   if(s.eliminated)out.eliminatedSeats=Object.entries(s.eliminated).filter(([,v])=>!!v).map(([seat])=>Number(seat));
   return out;
 }
-async function persistBotActions(c,tableId,driven,baseVersion){
+async function persistBotActions(c,tableId,driven,baseVersion,players){
   let version=baseVersion;
   for(const notice of driven.notices){
     version++;
-    await c.query('INSERT INTO game_events(table_id,actor_id,version,event_type,payload) VALUES($1,$2,$3,$4,$5)',[tableId,null,version,'multiplayer:bot-action',{type:notice.type,seat:notice.seat,name:notice.name}]);
+    const speech=botSpeech(notice,driven.state,players||[]);
+    await c.query('INSERT INTO game_events(table_id,actor_id,version,event_type,payload) VALUES($1,$2,$3,$4,$5)',[tableId,null,version,'multiplayer:bot-action',{type:notice.type,seat:notice.seat,name:notice.name,speech}]);
   }
   driven.state.version=version;
   return version;
@@ -38,6 +39,17 @@ function botSpeech(n,state,players){let speech=moveSpeech(state,players,n.userId
 async function emitBotNotices(io,tableId,state,players,notices,baseVersion){let version=baseVersion;for(const n of notices){version++;emitMoveNotice(io,tableId,{tableId,version,type:n.type,actorId:n.userId,speech:botSpeech(n,state,players),phase:state.phase,turnSeat:state.turnSeat});}}
 router.get('/:tableId/public-state',async(req,res)=>{const q=await pool.query('SELECT t.id,t.game_key,t.visibility,t.status,t.version,t.state FROM tables_game t WHERE t.id=$1',[req.params.tableId]);if(!q.rowCount||q.rows[0].visibility!=='public'||!q.rows[0].state?.engine)return res.status(404).json({error:'المشاهدة غير متاحة لهذه الطاولة'});const s=q.rows[0].state;res.json({tableId:q.rows[0].id,gameKey:q.rows[0].game_key,version:Number(q.rows[0].version),status:q.rows[0].status,phase:s.phase,turnSeat:s.turnSeat??null,winnerSeat:s.winnerSeat??null,players:(s.players||[]).map(p=>({seat:p.seat,username:p.username||p.displayName||'لاعب',isBot:!!p.isBot})),state:spectatorState(s)});});
 router.get('/:tableId/state',async(req,res)=>{const q=await pool.query('SELECT t.game_key,t.status,t.state,t.version,p.seat FROM tables_game t JOIN table_players p ON p.table_id=t.id WHERE t.id=$1 AND p.user_id=$2',[req.params.tableId,req.user.id]);if(!q.rowCount)return res.status(404).json({error:'الطاولة غير موجودة أو لست عضواً فيها'});if(!q.rows[0].state?.engine)return res.status(409).json({error:'لم يبدأ محرك اللعب الجماعي لهذه الطاولة بعد'});res.json({gameKey:q.rows[0].game_key,status:q.rows[0].status,version:Number(q.rows[0].version),state:engine.view(q.rows[0].state,q.rows[0].seat)});});
+// Pollable bot speech for native clients that do not maintain a Socket.IO room.
+// Every robot move was already played through engine.action() and persisted with
+// its Arabic spoken notice; this endpoint only replays those notices to a member.
+router.get('/:tableId/notices',async(req,res)=>{
+  const since=Math.max(0,Number.parseInt(req.query.since,10)||0);
+  const member=await pool.query('SELECT 1 FROM table_players WHERE table_id=$1 AND user_id=$2',[req.params.tableId,req.user.id]);
+  if(!member.rowCount)return res.status(403).json({error:'لست عضواً في هذه الطاولة'});
+  const q=await pool.query("SELECT version,payload FROM game_events WHERE table_id=$1 AND version>$2 AND event_type='multiplayer:bot-action' ORDER BY version ASC LIMIT 50",[req.params.tableId,since]);
+  const notices=q.rows.map(r=>({version:Number(r.version),type:String(r.payload?.type||''),seat:r.payload?.seat??null,name:String(r.payload?.name||''),speech:String(r.payload?.speech||'')}));
+  res.json({notices});
+});
 const START_OPTIONS=z.object({options:z.record(z.any()).default({})}).default({});
 function billiardsStartOptions(options){const mode=String(options.billiardsMode||options.mode||'8ball');const allowedModes=new Set(['8ball','9ball','10ball','straight','blackball']);const felt=String(options.billiardsFelt||options.felt||'#08734f');const orientation=String(options.billiardsOrientation||options.orientation||'landscape');return {billiardsMode:allowedModes.has(mode)?mode:'8ball',billiardsFelt:/^#[0-9a-f]{6}$/i.test(felt)?felt:'#08734f',billiardsOrientation:['landscape','portrait'].includes(orientation)?orientation:'landscape'};}
 router.post('/:tableId/start',async(req,res)=>{
@@ -78,7 +90,7 @@ router.post('/:tableId/start',async(req,res)=>{
    const driven=driveBots(state,18);
    state=driven.state;notices=driven.notices;
   }
-  const version=await persistBotActions(c,req.params.tableId,{state,notices},baseVersion);
+  const version=await persistBotActions(c,req.params.tableId,{state,notices},baseVersion,participants);
   const status=state.phase==='finished'?'finished':'playing';
   await c.query("UPDATE tables_game SET state=$1,version=$2,status=$3 WHERE id=$4",[state,version,status,req.params.tableId]);
   await c.query('INSERT INTO game_events(table_id,actor_id,version,event_type,payload) VALUES($1,$2,$3,$4,$5)',[req.params.tableId,req.user.id,baseVersion,'multiplayer:start',{gameKey:t.rows[0].game_key,botSeats}]);
@@ -126,7 +138,7 @@ router.post('/:tableId/action',async(req,res)=>{
    const driven=driveBots(state,18,{questionFor:(action)=>action.type==='nextQuestion'?nextQuestion:undefined});
    state=driven.state;notices=driven.notices;
   }
-  const version=await persistBotActions(c,req.params.tableId,{state,notices},baseVersion);
+  const version=await persistBotActions(c,req.params.tableId,{state,notices},baseVersion,ps.rows);
   const status=state.phase==='finished'?'finished':'playing';
   await c.query('UPDATE tables_game SET state=$1,version=$2,status=$3 WHERE id=$4',[state,version,status,req.params.tableId]);
   const safePayload={type:v.data.action.type};
