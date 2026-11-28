@@ -17,6 +17,7 @@ assert.ok(nativeGame.includes('/notices?since='),'native game must poll bot spee
 assert.ok(nativeGame.includes('sound.speak('),'native game must speak bot notices with TextToSpeech');
 assert.ok(tables.includes("'أفضل حركة','افضل حركة','نصيحة'"),'strategy questions must get a relevant offline bot answer');
 assert.ok(tables.includes(",'أفضل حركة','افضل حركة','نصيحة'"),'strategy questions must be recognised as locally answerable');
+assert.ok(tables.includes('const strategyQuestion='),'strategy questions must bypass external AI and web search');
 const driver=fs.readFileSync(path.join(root,'src/bot-driver.js'),'utf8');
 assert.ok(driver.includes("s.phase==='characterSelect'"),'survival bots must choose a character before play starts');
 assert.ok(multiplayer.includes('function shouldDriveBots(state)'),'server must drive bots in non-turn setup phases');

@@ -219,6 +219,10 @@ router.post('/:id/bots/:seat/chat',async(req,res)=>{
   if(!response.ok){console.error('AI provider error:',response.status,JSON.stringify(data).slice(0,500));return null;}
   return String(data.choices?.[0]?.message?.content||'').trim()||null;
  }catch(e){console.error('Bot chat failed:',e.message);return null;}}
+ // Game advice must stay grounded in the current table, which the assistant
+ // cannot see. Answer locally instead of searching the web or guessing a move.
+ const strategyQuestion=/أفضل حركة|افضل حركة|نصيحة|استراتيجية|استراتيجيه|ماذا ألعب|ماذا العب|ساعدني في اللعب|ساعدني باللعب|طريقة اللعب|شرح اللعب/.test(v.data.message);
+ if(strategyQuestion)return reply(localBotReply(v.data.message,botName,gameKey),false,true);
  if(!apiKey){
   if(localBotKnows(v.data.message,botName))return reply(gameKey==='billiards'?offlineAnswer():localBotReply(v.data.message,botName,gameKey),false,true);
   const web=await webSearch();
