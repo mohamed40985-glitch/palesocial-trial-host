@@ -170,24 +170,51 @@ public class HomeActivity extends Activity {
     maxPlayers.setText(String.valueOf(Games.defaultMaxPlayers(gameKey)));
     maxPlayers.setHint("عدد اللاعبين الأقصى");
     form.addView(maxPlayers);
+    EditText cardVariant = null;
+    if ("cards".equals(gameKey)) {
+      cardVariant = new EditText(this);
+      cardVariant.setHint("نوع الشدة: كونكان / بسرة / طرنيب / تركس / هاند / بيناكل");
+      cardVariant.setText("كونكان");
+      form.addView(cardVariant);
+    }
+    final EditText variantInput = cardVariant;
     CheckBox withBot = new CheckBox(this);
     withBot.setText("أضف بوتاً يلعب معي ويحكي");
     withBot.setChecked(Games.isBotGame(gameKey));
+    withBot.setEnabled(Games.isBotGame(gameKey));
     form.addView(withBot);
     new AlertDialog.Builder(this)
       .setTitle("إنشاء طاولة " + Games.label(gameKey))
       .setView(form)
       .setPositiveButton("إنشاء", (dialog, which) -> {
-        int players = 2;
+        int players = Games.defaultMaxPlayers(gameKey);
         try { players = Integer.parseInt(maxPlayers.getText().toString().trim()); } catch (Exception ignored) {}
-        players = Math.max(2, Math.min(20, players));
-        createTable(gameKey, players, withBot.isChecked());
+        players = Math.max(Games.minPlayers(gameKey), Math.min(Games.maxPlayers(gameKey), players));
+        JSONObject settings = new JSONObject();
+        if (variantInput != null) {
+          String variant = variantInput.getText().toString().trim().toLowerCase();
+          String key = variant.isEmpty() ? "concan" : arabicVariantToKey(variant);
+          if ("tarneeb".equals(key) || "trix".equals(key) || "hand".equals(key) || "pinochle".equals(key)) players = 4;
+          try { settings.put("cardVariant", key); } catch (Exception ignored) {}
+        }
+        createTable(gameKey, players, withBot.isChecked(), settings);
       })
       .setNegativeButton("إلغاء", null)
       .show();
   }
 
-  private void createTable(String gameKey, int players, boolean withBot) {
+  private static String arabicVariantToKey(String value) {
+    if (value == null) return "concan";
+    if (value.contains("كونكان") || value.equals("concan")) return "concan";
+    if (value.contains("بسرة") || value.equals("basra")) return "basra";
+    if (value.contains("طرنيب") || value.equals("tarneeb")) return "tarneeb";
+    if (value.contains("تركس") || value.equals("trix")) return "trix";
+    if (value.contains("هاند") || value.equals("hand")) return "hand";
+    if (value.contains("بيناكل") || value.equals("pinochle")) return "pinochle";
+    return value;
+  }
+
+  private void createTable(String gameKey, int players, boolean withBot, JSONObject settings) {
     JSONObject body = new JSONObject();
     try {
       body.put("gameKey", gameKey);
@@ -195,7 +222,7 @@ public class HomeActivity extends Activity {
       body.put("visibility", "public");
       body.put("maxPlayers", players);
       body.put("withBot", withBot && Games.isBotGame(gameKey));
-      body.put("settings", new JSONObject());
+      body.put("settings", settings == null ? new JSONObject() : settings);
     } catch (Exception ignored) {}
     executor.execute(() -> {
       try {

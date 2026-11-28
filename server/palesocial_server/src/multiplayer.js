@@ -36,6 +36,7 @@ async function persistBotActions(c,tableId,driven,baseVersion,players){
   return version;
 }
 function botSpeech(n,state,players){let speech=moveSpeech(state,players,n.userId,n.name,n.type,n.result);if(n.name&&!speech.includes(n.name))speech=n.name+' — '+speech;return speech;}
+function shouldDriveBots(state){const botSeats=(state.players||[]).filter(p=>p.isBot).map(p=>Number(p.seat));if(!botSeats.length)return false;if(state.gameKey==='millionaire')return true;if(state.gameKey==='survival'&&state.phase==='characterSelect')return botSeats.some(seat=>state.characters?.[seat]===undefined);return botSeats.includes(Number(state.turnSeat));}
 async function emitBotNotices(io,tableId,state,players,notices,baseVersion){let version=baseVersion;for(const n of notices){version++;emitMoveNotice(io,tableId,{tableId,version,type:n.type,actorId:n.userId,speech:botSpeech(n,state,players),phase:state.phase,turnSeat:state.turnSeat});}}
 router.get('/:tableId/public-state',async(req,res)=>{const q=await pool.query('SELECT t.id,t.game_key,t.visibility,t.status,t.version,t.state FROM tables_game t WHERE t.id=$1',[req.params.tableId]);if(!q.rowCount||q.rows[0].visibility!=='public'||!q.rows[0].state?.engine)return res.status(404).json({error:'المشاهدة غير متاحة لهذه الطاولة'});const s=q.rows[0].state;res.json({tableId:q.rows[0].id,gameKey:q.rows[0].game_key,version:Number(q.rows[0].version),status:q.rows[0].status,phase:s.phase,turnSeat:s.turnSeat??null,winnerSeat:s.winnerSeat??null,players:(s.players||[]).map(p=>({seat:p.seat,username:p.username||p.displayName||'لاعب',isBot:!!p.isBot})),state:spectatorState(s)});});
 router.get('/:tableId/state',async(req,res)=>{const q=await pool.query('SELECT t.game_key,t.status,t.state,t.version,p.seat FROM tables_game t JOIN table_players p ON p.table_id=t.id WHERE t.id=$1 AND p.user_id=$2',[req.params.tableId,req.user.id]);if(!q.rowCount)return res.status(404).json({error:'الطاولة غير موجودة أو لست عضواً فيها'});if(!q.rows[0].state?.engine)return res.status(409).json({error:'لم يبدأ محرك اللعب الجماعي لهذه الطاولة بعد'});res.json({gameKey:q.rows[0].game_key,status:q.rows[0].status,version:Number(q.rows[0].version),state:engine.view(q.rows[0].state,q.rows[0].seat)});});
@@ -86,7 +87,7 @@ router.post('/:tableId/start',async(req,res)=>{
   state.version=baseVersion;
   let notices=[];
   const botSeats=(participants||[]).filter(p=>p.is_bot).map(p=>Number(p.seat));
-  if(botSeats.includes(Number(state.turnSeat))||t.rows[0].game_key==='millionaire'){
+  if(shouldDriveBots(state)){
    const driven=driveBots(state,18);
    state=driven.state;notices=driven.notices;
   }
@@ -134,7 +135,7 @@ router.post('/:tableId/action',async(req,res)=>{
   state.version=baseVersion;
   let notices=[];
   const botTurn=(state.players||[]).some(p=>p.isBot&&Number(p.seat)===Number(state.turnSeat));
-  if(botTurn||state.gameKey==='millionaire'){
+  if(shouldDriveBots(state)){
    const driven=driveBots(state,18,{questionFor:(action)=>action.type==='nextQuestion'?nextQuestion:undefined});
    state=driven.state;notices=driven.notices;
   }

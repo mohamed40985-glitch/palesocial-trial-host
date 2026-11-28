@@ -188,9 +188,9 @@ function driveBots(initialState,maxSteps=18,options={}){
   const botSeats=()=>seatsOf(s).filter(seat=>(s.players||[]).some(p=>Number(p.seat)===seat&&p.isBot));
   while(steps<maxSteps&&s?.phase!=='finished'){
     // Millionaire has no turn order: every robot answers the current question.
-    const seat=s.gameKey==='millionaire'
-      ?botSeats().find(x=>s.phase==='question'&&!s.answers?.[x]&&!s.eliminated?.[x])
-      :Number(s.turnSeat);
+    let seat=Number(s.turnSeat);
+    if(s.gameKey==='millionaire')seat=botSeats().find(x=>s.phase==='question'&&!s.answers?.[x]&&!s.eliminated?.[x]);
+    else if(s.gameKey==='survival'&&s.phase==='characterSelect')seat=botSeats().find(x=>s.characters?.[x]===undefined);
     const bot=(s.players||[]).find(p=>Number(p.seat)===seat&&p.isBot);
     if(!bot)break;
     let acted=false;

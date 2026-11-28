@@ -32,4 +32,12 @@ for(const name of ['sound_roll.wav','sound_move.wav','sound_card.wav','sound_win
 assert.ok(all.includes('joinable-counts'),'native home must read per-game joinable counts');
 assert.ok(all.includes('canJoinNow'),'native home must filter out tables that cannot be joined');
 assert.ok(all.includes('/api/multiplayer/'),'native play must use the authoritative engine');
+const games=sources['Games.java'];
+const activity=sources['GameActivity.java'];
+const home=sources['HomeActivity.java'];
+assert.ok(!games.includes('|| "battleship".equals(key) || "millionaire".equals(key)'),'native bot list must match server BOT_GAMES');
+assert.ok(games.includes('minPlayers')&&games.includes('maxPlayers'),'native client must clamp table seats to engine limits');
+assert.ok(home.includes('cardVariant'),'native client must send a valid card variant at table creation');
+assert.ok(activity.includes('fetchNotices(0)'),'native client must replay opening bot speech');
+assert.ok(activity.includes('ludoPhase'),'native client must follow the engine ludo colour-setup phase');
 console.log('native Android Java client checks passed');

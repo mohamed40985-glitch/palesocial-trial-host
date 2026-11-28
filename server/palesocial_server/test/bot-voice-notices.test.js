@@ -4,6 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const multiplayer=fs.readFileSync(path.join(root,'src/multiplayer.js'),'utf8');
+const tables=fs.readFileSync(path.join(root,'src/tables.js'),'utf8');
 const nativeGame=fs.readFileSync(path.resolve(root,'../../android/app/src/main/java/com/palesocial/nativeapp/GameActivity.java'),'utf8');
 
 assert.ok(multiplayer.includes('async function persistBotActions(c,tableId,driven,baseVersion,players)'),'bot notices must be persisted with player names');
@@ -14,4 +15,16 @@ assert.ok(multiplayer.includes("AND event_type='multiplayer:bot-action'"),'only 
 assert.ok(multiplayer.includes("speech:String(r.payload?.speech||'')"),'notices endpoint must return speech');
 assert.ok(nativeGame.includes('/notices?since='),'native game must poll bot speech notices');
 assert.ok(nativeGame.includes('sound.speak('),'native game must speak bot notices with TextToSpeech');
+assert.ok(tables.includes("'أفضل حركة','افضل حركة','نصيحة'"),'strategy questions must get a relevant offline bot answer');
+assert.ok(tables.includes(",'أفضل حركة','افضل حركة','نصيحة'"),'strategy questions must be recognised as locally answerable');
+const driver=fs.readFileSync(path.join(root,'src/bot-driver.js'),'utf8');
+assert.ok(driver.includes("s.phase==='characterSelect'"),'survival bots must choose a character before play starts');
+assert.ok(multiplayer.includes('function shouldDriveBots(state)'),'server must drive bots in non-turn setup phases');
+const engine=require('../src/game-engine');
+const {driveBots}=require('../src/bot-driver');
+const people=[{seat:0,user_id:'u1',display_name:'human'},{seat:1,user_id:'bot:1',is_bot:true,display_name:'ريبوت'}];
+const survival=engine.base('survival',people,{});
+const drivenSurvival=driveBots(survival,18);
+assert.equal(drivenSurvival.state.characters[1],0,'survival bot must take a character from seat 1');
+assert.ok(drivenSurvival.notices.some(n=>n.type==='chooseCharacter'),'survival bot choice must be announced');
 console.log('bot play and voice notice tests passed');

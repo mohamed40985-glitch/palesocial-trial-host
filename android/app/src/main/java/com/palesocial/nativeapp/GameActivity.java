@@ -59,6 +59,7 @@ public class GameActivity extends Activity {
   private int selectedIndex = -1;
   private int selectedPiece = -1;
   private String selectedCell;
+  private boolean messagesLoaded;
   private final List<Integer> farkleIndices = new ArrayList<>();
 
   @Override protected void onCreate(Bundle savedInstanceState) {
@@ -214,7 +215,9 @@ public class GameActivity extends Activity {
           if (viewState != null) {
             state = viewState;
             version = newVersion;
-            if (firstState) lastNoticeVersion = newVersion;
+            // Version 0 replays every bot notice persisted at start. Starting at
+            // the current state version would silently skip the opening bot move.
+            if (firstState) fetchNotices(0);
             else fetchNotices(lastNoticeVersion);
             board.setState(state);
             refreshActions();
@@ -286,7 +289,10 @@ public class GameActivity extends Activity {
   }
 
   private void ludoActions(String phase) {
-    if ("colorSelect".equals(phase) || "awaitColor".equals(phase)) {
+    // The engine keeps its setup step in ludoPhase, while phase stays "playing".
+    String ludoPhase = state.optString("ludoPhase", "");
+    int colorSeat = state.optInt("colorSeat", -1);
+    if ("awaitColor".equals(ludoPhase) && colorSeat == mySeat) {
       for (String color : new String[]{"red", "blue", "green", "yellow"}) {
         actionButton("لون " + color, () -> {
           JSONObject extras = new JSONObject();
@@ -294,6 +300,10 @@ public class GameActivity extends Activity {
           send("chooseColor", extras);
         });
       }
+      return;
+    }
+    if ("colorSelect".equals(ludoPhase)) {
+      actionButton("ارمِ لتحديد اللون", () -> send("roll", new JSONObject()));
       return;
     }
     actionButton("رمي النرد", () -> send("roll", new JSONObject()));
@@ -695,7 +705,7 @@ public class GameActivity extends Activity {
         final String answer = response.optString("answer", "");
         runOnUiThread(() -> {
           String entry = "البوت (مقعد " + seat + "): " + answer + "\n";
-          chatLog.setText(chatLog.getText() + entry);
+          chatLog.append(entry);
           if (prefs.botVoice()) sound.speak(answer);
         });
       } catch (Exception e) {
@@ -732,7 +742,14 @@ public class GameActivity extends Activity {
           if (message == null) continue;
           builder.append(message.optString("sender", "؟")).append(": ").append(message.optString("body", "")).append('\n');
         }
-        runOnUiThread(() -> chatLog.setText(builder.toString()));
+        runOnUiThread(() -> {
+          if (!messagesLoaded) {
+            chatLog.setText(builder.toString());
+            messagesLoaded = true;
+          } else if (builder.length() > 0) {
+            chatLog.append("\n" + builder.toString());
+          }
+        });
       } catch (Exception ignored) {}
     });
   }
