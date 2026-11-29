@@ -64,8 +64,20 @@ router.post('/:tableId/start',async(req,res)=>{
   if(t.rows[0].owner_id!==req.user.id){await c.query('ROLLBACK');return res.status(403).json({error:'مالك الطاولة فقط يبدأ اللعبة'});}
   if(!ENABLED.has(t.rows[0].game_key)){await c.query('ROLLBACK');return res.status(400).json({error:'محرك هذه اللعبة غير مفعّل'});}
   if(t.rows[0].status!=='waiting'){await c.query('ROLLBACK');return res.status(409).json({error:'اللعبة بدأت بالفعل أو انتهت'});}
-  const ps=await c.query('SELECT p.seat,p.user_id,p.display_name,p.is_bot,u.username FROM table_players p LEFT JOIN users u ON u.id=p.user_id WHERE p.table_id=$1 ORDER BY p.seat',[req.params.tableId]);
-  const participants=ps.rows;
+  let ps=await c.query('SELECT p.seat,p.user_id,p.display_name,p.is_bot,u.username FROM table_players p LEFT JOIN users u ON u.id=p.user_id WHERE p.table_id=$1 ORDER BY p.seat',[req.params.tableId]);
+  let participants=ps.rows;
+  // A host playing alone can still start immediately: add one robot seat on games
+  // that support bots instead of blocking the start with a 409.
+  const AUTO_BOT_GAMES=new Set(['ludo','mille','farkle','domino','scopa','survival','cards','snakes','snakes_ladders','uno','monopoly','billiards']);
+  if(participants.length<2&&AUTO_BOT_GAMES.has(t.rows[0].game_key)&&Number(t.rows[0].max_players)>1){
+    const occupied=new Set(participants.map(p=>Number(p.seat)));
+    let seat=0;while(occupied.has(seat))seat++;
+    if(seat<Number(t.rows[0].max_players)){
+      await c.query('INSERT INTO table_players(table_id,user_id,seat,team,is_bot,display_name,bot_voice) VALUES($1,NULL,$2,$3,true,$4,$5)',[req.params.tableId,seat,0,'ريبوت','ar-1']);
+      ps=await c.query('SELECT p.seat,p.user_id,p.display_name,p.is_bot,u.username FROM table_players p LEFT JOIN users u ON u.id=p.user_id WHERE p.table_id=$1 ORDER BY p.seat',[req.params.tableId]);
+      participants=ps.rows;
+    }
+  }
   const humans=participants.filter(p=>!p.is_bot&&p.user_id);
   if(!humans.length||(participants.length<2&&t.rows[0].game_key!=='millionaire')){await c.query('ROLLBACK');return res.status(409).json({error:'يلزم لاعب حقيقي واحد على الأقل وريبوت أو لاعب ثانٍ لبدء اللعبة؛ أضف ريبوت أو ادعُ لاعباً آخر.'});}
   const settings={...(t.rows[0].state?.settings||{}),...(sv.data.options||{})};
