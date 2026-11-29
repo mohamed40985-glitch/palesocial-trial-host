@@ -14,4 +14,7 @@ assert.match(page,/setLoggedIn\(d\.user\)[\s\S]*?window\.enter\(\)/,'successful 
 assert.match(page,/sendResetCode'[\s\S]*?api\('\/api\/auth\/forgot-password'/,'password recovery must use the app handler and server endpoint');
 assert.match(page,/b\.onclick=\(\)=>\{if\(ok\)beginOAuth\(id\);\}/,'Google login must use the app OAuth handler');
 assert.match(page,/api\('\/api\/auth\/oauth\/start\/'\+provider/,'Google login must request its URL from the server');
+assert.match(page,/function psStoreGet\(key\)\{try\{const v=localStorage\.getItem\(key\)/,'a login must survive closing the tab through localStorage');
+assert.match(page,/const token=\(\)=>window\.PS_AUTH_STORE\.get\(tokenKey\)/,'all authenticated calls must read the persistent session store');
+assert.match(page,/window\.show\?\.\('login'\);status\('هذا البريد أو اسم اللاعب موجود مسبقاً/,'duplicate registration must explain login after switching panels');
 console.log('single authentication flow and static entry point tests passed');
