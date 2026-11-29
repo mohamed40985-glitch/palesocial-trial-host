@@ -37,7 +37,7 @@ console.log('Survival, Scopa, Domino, Mille and Snakes & Ladders UI regression t
 const publicHtml=fs.readFileSync(path.join(root,'public/index.html'),'utf8');
 assert.match(publicHtml,/const external=\['uno','millionaire','battleship'\]/,'Billiards must stay inside the multiplayer table, not be hidden as an external game');
 assert.match(publicHtml,/function activateMultiplayerUI\(\)/,'Starting a multiplayer game must reveal the game area');
-assert.match(publicHtml,/document\.querySelector\('\.game-bottom-bar'\)\?\.classList\.remove\('hidden'\)/,'Starting a game must reveal persistent in-game navigation');
+assert.match(publicHtml,/const bar=document\.querySelector\('\.game-bottom-bar'\);if\(bar\)bar\.classList\.toggle\('hidden',String\(t\.gameKey\|\|''\)==='ludo'\)/,'Starting a game must manage persistent in-game navigation, hidden only for the requested minimal Ludo layout');
 assert.match(publicHtml,/شريط أدوات اللعب الثابت/,'The in-game navigation bar must have an accessible label');
 for(const label of ['اللاعبون','المراكز','السجل','القواعد','الخيارات','مغادرة'])assert.ok(publicHtml.includes("textContent='"+label+"'"),'Persistent in-game navigation must include '+label);
 assert.match(publicHtml,/canvas\.addEventListener\('pointerdown'/,'Billiards aiming must work by tapping/clicking the table');

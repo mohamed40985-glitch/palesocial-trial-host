@@ -14,7 +14,7 @@ for(const marker of ['PS_LUDO_LOCAL_v2','function ludoOrderedDice','function lud
 assert.match(html,/renderBoard=ludoWrappedRenderBoard;window\.renderBoard=ludoWrappedRenderBoard/,'board override must not recurse through the window wrapper');
 assert.doesNotMatch(html,/sendLudoSnapshot|ludoSnapshot\(/,'active HTML must not use the retired Ludo snapshot path');
 assert.match(html,/id="gameAnnouncer"[^>]*aria-live="polite"/,'Ludo events must be exposed to TalkBack through an aria-live region');
-assert.match(html,/menuLabel='خيارات اللعبة'/,'in-game options must be labelled خيارات اللعبة');
+assert.match(html,/menuLabel='خيارات إضافية'/,'in-game options must be labelled خيارات إضافية');
 assert.match(html,/\$\('rollDice'\)\.disabled=\!\(canRoll&&mine&&\(!queue\.length\|\|state\.rolling\)\)/,'a pending extra roll must stay enabled so the dice sequence can finish');
 assert.match(engine,/function ludoWouldCapture/,'forced-capture option must be enforced by the engine');
 assert.match(engine,/ludoMode!=='free'/,'free-play option must disable captures');

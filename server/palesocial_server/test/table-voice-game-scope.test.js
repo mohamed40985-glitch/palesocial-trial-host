@@ -22,7 +22,7 @@ assert.match(html,/<div class="panel" data-games="ludo"><h3>قطع اللعب<\/
 assert.match(html,/id="thousandArea" data-games="mille"/);
 assert.match(html,/centersBtn\.dataset\.games='ludo'/);
 assert.match(html,/historyBtn\.dataset\.games='ludo'/);
-assert.match(html,/menuLabel='خيارات اللعبة'/);
+assert.match(html,/menuLabel='خيارات إضافية'/);
 assert.match(html,/toggle\.textContent=menuLabel/);
 assert.match(html,/optionsBtn\.textContent=menuLabel/);
 assert.match(html,/show\('gameOptionsToggle',!!t\?\.serverBacked&&!!started&&key!=='billiards'\)/);

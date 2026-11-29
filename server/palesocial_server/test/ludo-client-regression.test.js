@@ -10,6 +10,8 @@ const javaDir=path.join(android,'app/src/main/java/com/palesocial/nativeapp');
 const read=p=>fs.readFileSync(p,'utf8');
 const html=read(path.join(clientRoot,'public/index.html'));
 const rootHtml=read(path.join(clientRoot,'index.html'));
+const robotChat=read(path.join(clientRoot,'public/assets/robot-chat.js'));
+const rootRobotChat=read(path.join(clientRoot,'assets/robot-chat.js'));
 const client=read(path.join(clientRoot,'public/assets/palesocial-client.js'));
 const server=read(path.join(root,'src/server.js'));
 const tables=read(path.join(root,'src/tables.js'));
@@ -131,4 +133,29 @@ assert.ok(driven.state.pieces[1].some(pos=>pos>=0),'robot piece must leave the b
 assert.equal(driven.state.turnSeat,0,'turn must return to the human after the robot move');
 assert.ok(driven.notices.every(n=>n.userId==='bot:1'),'robot notices must carry the server-owned identity');
 
-console.log('Brand, server-backed Ludo setup, native Ludo rules, and robot-turn regression checks passed');
+// Web UI fixes: one global table-refresh bridge, audible bot/start cues, and the
+// minimal in-game flow requested by the owner.
+for(const text of [html,rootHtml]){
+  assert.match(text,/window\.PS_REFRESH_TABLE=async function refreshCurrentServerTableBridge\(/);
+  assert.match(text,/window\.refreshCurrentServerTable=window\.PS_REFRESH_TABLE/);
+  assert.match(text,/window\.PS_REFRESH_TABLE=refreshCurrentServerTable/);
+  assert.doesNotMatch(text,/await refreshCurrentServerTable\(\)/,'all legacy callers must use the global bridge');
+  assert.match(text,/window\.PS_BEEP_REAL\?\.\('start'\)/,'server start must play the licensed house-open cue');
+  assert.match(text,/beep\('botAdd',\.35\)/,'adding or replacing with a bot must be audible');
+  assert.match(text,/beep\('botRemove',\.35\)/,'removing or replacing a bot must be audible');
+  assert.match(text,/const wasBot=!!selected\?\.bot/,'bot flags must be captured before clearing the selection');
+  assert.match(text,/#tablePage\.game-started #pieceChoices\{order:3/);
+  assert.match(text,/#tablePage\.game-started #rollDice\{order:4/);
+  assert.ok(text.indexOf('#pieceChoices{order:3')<text.indexOf('#rollDice{order:4'),'legal piece numbers must sit above roll dice');
+  assert.match(text,/#tablePage\.game-started\.server-ludo #psRobotChat\{order:2/);
+  assert.doesNotMatch(text,/#tablePage\.game-started #psRobotChat\{display:none!important\}/);
+  assert.ok(!text.includes('الحسابات والطاولات وإعدادات المنصة تُدار مركزياً عبر التطبيق.'),'central-settings notice must not render on the table');
+}
+for(const text of [robotChat,rootRobotChat]){
+  assert.match(text,/\/api\/tables\/'\+t\.id\+'\/messages/,'text chat must reach human players');
+  assert.match(text,/window\.PS_TABLE_MIC_SPEAK\?\.\(\)/,'microphone must stay available beside typing');
+  assert.doesNotMatch(text,/if\(window\.table\?\.started\|\|window\.table\?\.serverStarted\)\{panel\.hidden=true/,'robot chat must stay visible during play');
+  assert.match(text,/const playing=!!\(t\?\.started\|\|t\?\.serverStarted\);activeSeat=playing\?null/,'typing defaults to players while playing unless a bot is named');
+}
+
+console.log('Brand, server-backed Ludo setup, native Ludo rules, web UI fixes, and robot-turn regression checks passed');
