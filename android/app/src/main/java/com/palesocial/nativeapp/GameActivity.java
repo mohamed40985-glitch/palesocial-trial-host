@@ -486,11 +486,18 @@ public class GameActivity extends Activity {
     });
   }
 
+  // Spoken narration is deliberately exclusive to CityShadows. Table games keep
+  // their audible sound cues and TalkBack announcements but never read moves aloud.
+  private boolean cityVoiceAllowed() {
+    return "city".equals(gameKey) || "cityshadows".equals(gameKey) || "ظلال المدينة".equals(gameKey);
+  }
+
   private void announceState(boolean explicit) {
     String text = board.describe();
     if (explicit) {
       sound.play(SoundManager.NOTICE);
-      sound.speak(text);
+      if (cityVoiceAllowed()) sound.speak(text);
+      else sound.announce(text);
       toast(text);
     } else {
       sound.announce(text);
@@ -620,7 +627,8 @@ public class GameActivity extends Activity {
       text = board.describe();
     }
     sound.play(SoundManager.NOTICE);
-    sound.speak(text);
+    if (cityVoiceAllowed()) sound.speak(text);
+    else sound.announce(text);
   }
 
   @Override public boolean dispatchKeyEvent(KeyEvent event) {
@@ -727,7 +735,7 @@ public class GameActivity extends Activity {
             sound.playForEvent(notice.optString("type", "turn"));
             if (!speech.isEmpty()) {
               chatLog.append(speech + "\n");
-              if (prefs.botVoice()) sound.speak(speech);
+              if (cityVoiceAllowed() && prefs.botVoice()) sound.speak(speech);
               else sound.announce(speech);
             }
           }
@@ -1299,7 +1307,7 @@ public class GameActivity extends Activity {
           String entry = "البوت (مقعد " + seat + "): " + answer + "\n";
           chatLog.append(entry);
           sound.play(SoundManager.NOTICE);
-          if (prefs.botVoice()) sound.speak(answer);
+          if (cityVoiceAllowed() && prefs.botVoice()) sound.speak(answer);
           else sound.announce(answer);
         });
       } catch (Exception e) {

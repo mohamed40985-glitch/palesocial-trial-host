@@ -337,6 +337,28 @@ function testBotsAiChatAndCalls() {
   assert.match(botUi, /new SpeechSynthesisUtterance/);
 }
 
+function testVoiceScopeCityOnly() {
+  const activity = read('android/app/src/main/java/com/palesocial/nativeapp/GameActivity.java');
+  assert.match(activity, /private boolean cityVoiceAllowed\(\)/);
+  const automaticSpeaks = activity.split(/\r?\n/).filter(l => l.includes('sound.speak(') && !l.includes('setPositiveButton'));
+  assert.equal(automaticSpeaks.length, 4, 'expected exactly four automatic narration paths');
+  for (const line of automaticSpeaks) assert.ok(line.includes('cityVoiceAllowed()'), 'ungated automatic speak: ' + line);
+  const prefs = read('android/app/src/main/java/com/palesocial/nativeapp/Prefs.java');
+  assert.match(prefs, /getBoolean\("botVoice", false\)/, 'bot voice must default off outside CityShadows');
+  const home = read('android/app/src/main/java/com/palesocial/nativeapp/HomeActivity.java');
+  assert.match(home, /ظلال المدينة فقط/);
+  const html = read('public/index.html');
+  assert.match(html, /PS_VOICE_ALLOWED/);
+  assert.match(html, /load\('ns_voice_scope','city'\)/, 'web voice scope defaults to CityShadows only');
+  assert.match(html, /PS_VOICE_ALLOWED\?\.\(\)===false\|\|playerVoicesMuted/);
+  const robot = read('public/assets/robot-chat.js');
+  assert.match(robot, /PS_VOICE_ALLOWED\?\.\(\)===false\|\|!speechEnabled/);
+  const client = read('public/assets/palesocial-client.js');
+  assert.match(client, /function speakTableNotice\(text\)\{if\(window\.PS_VOICE_ALLOWED/);
+  const city = read('games/CityShadows/city-client.js');
+  assert.match(city, /function speak\(text,opts=\{\}\)/, 'CityShadows keeps its own voice commentary');
+}
+
 function testCityShadowsNoAudioHang() {
   const client = read('games/CityShadows/city-client.js');
   assert.match(client, /speechSynthesis\.resume\(\)/, 'TTS must resume after a tab switch');
@@ -362,5 +384,6 @@ testWins();
 testAllActions();
 testNativeAudio();
 testBotsAiChatAndCalls();
+testVoiceScopeCityOnly();
 testCityShadowsNoAudioHang();
-console.log(`Exhaustive deterministic QA passed: 13 games, all supported player counts/team modes, every action, every native cue, bots/AI/chat/calls, CityShadows audio guards (${Date.now()-started}ms)`);
+console.log(`Exhaustive deterministic QA passed: 13 games, all supported player counts/team modes, every action, every native cue, bots/AI/chat/calls, CityShadows-only voice scope, CityShadows audio guards (${Date.now()-started}ms)`);

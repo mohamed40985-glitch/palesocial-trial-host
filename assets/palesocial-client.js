@@ -83,7 +83,7 @@ async function api(path,opts={}){
 }
 function status(t){if(typeof window.msg==='function')window.msg(t);else if($('status'))$('status').textContent=t;}
 function localSeat(){if(!window.table||window.table.spectator||window.table.serverSeat===null||window.table.serverSeat===undefined)return -1;const s=Number(window.table.serverSeat);return Number.isInteger(s)&&s>=0?s:-1;}
-function speakTableNotice(text){if(typeof window.PS_SPEAK_TABLE_NOTICE==='function'){window.PS_SPEAK_TABLE_NOTICE(text);return;}if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(text);u.lang='ar';window.speechSynthesis.speak(u);}
+function speakTableNotice(text){if(window.PS_VOICE_ALLOWED?.()===false)return;if(typeof window.PS_SPEAK_TABLE_NOTICE==='function'){window.PS_SPEAK_TABLE_NOTICE(text);return;}if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(text);u.lang='ar';window.speechSynthesis.speak(u);}
 function el(tag,txt,cls){const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n;}
 function button(txt,fn,cls=''){const b=el('button',txt,cls);b.type='button';b.addEventListener('click',fn);return b;}
 function authRequired(){if(!token()){status('سجّل الدخول بحساب المنصة أولاً.');$('loginUser')?.focus();return false;}return true;}

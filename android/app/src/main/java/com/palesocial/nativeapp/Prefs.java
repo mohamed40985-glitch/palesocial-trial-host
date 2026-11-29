@@ -32,7 +32,8 @@ final class Prefs {
   boolean sound() { return store.getBoolean("sound", true); }
   void sound(boolean value) { store.edit().putBoolean("sound", value).apply(); }
 
-  boolean botVoice() { return store.getBoolean("botVoice", true); }
+  /** Voice commentary is exclusive to CityShadows; table games stay text-only. */
+  boolean botVoice() { return store.getBoolean("botVoice", false); }
   void botVoice(boolean value) { store.edit().putBoolean("botVoice", value).apply(); }
 
   /** Spoken description of every move and turn change for blind players. */
@@ -73,7 +74,7 @@ final class Prefs {
   }
 
   void resetSettings() {
-    store.edit().putBoolean("sound", true).putBoolean("botVoice", true)
+    store.edit().putBoolean("sound", true).putBoolean("botVoice", false)
       .putBoolean("narration", true).putFloat("speechRate", 1f)
       .putBoolean("interruptSpeech", true)
       .putBoolean("highContrast", false).putBoolean("showHints", true)

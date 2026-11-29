@@ -116,7 +116,7 @@ assert.match(engine,/function setPlayerSounds\(value\)/);
 assert.match(engine,/function applyPlayerMute\(\)/);
 assert.match(engine,/playersEnabled,setPlayerSounds,applyPlayerMute\}/);
 assert.match(html,/function playerVoicesMuted\(\)/);
-assert.match(html,/if\(playerVoicesMuted\(\)\|\|!window\.speechSynthesis\|\|!text\)return;/);
+assert.match(html,/if\(window\.PS_VOICE_ALLOWED\?\.\(\)===false\|\|playerVoicesMuted\(\)\|\|!window\.speechSynthesis\|\|!text\)return;/,'table-game TTS must be gated to CityShadows');
 assert.match(html,/a\.dataset\.liveCall='1'/);
 assert.match(html,/const same=a\.srcObject===stream&&!a\.paused;a\.muted=false;if\(!same\)\{a\.srcObject=stream\|\|null/);
 assert.match(html,/function unlockCallAudio\(\)\{document\.querySelectorAll\('audio\[data-remote-call\]'\)\.forEach/);

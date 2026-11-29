@@ -138,7 +138,7 @@ public class HomeActivity extends Activity {
       button.setOnClickListener(v -> createTableDialog(gameKey));
       gamesPane.addView(button, fullWidth());
     }
-    gamesPane.addView(small("كل الحركات تُرسل إلى الخادم الموثوق؛ البوت يلعب بحركات حقيقية ويُنطق صوته عبر TTS الأصلي."));
+    gamesPane.addView(small("كل الحركات تُرسل إلى الخادم الموثوق؛ البوت يلعب بحركات حقيقية ويتحدث نصاً في هذه الألعاب. التعليق الصوتي مخصص لظلال المدينة فقط."));
   }
 
   private void buildJoinPane() {
@@ -163,7 +163,7 @@ public class HomeActivity extends Activity {
       prefs.sound(checked);
       if (checked) previewSounds();
     }));
-    settingsPane.addView(checkbox("نطق كلام البوت صوتياً", prefs.botVoice(), prefs::botVoice));
+    settingsPane.addView(checkbox("نطق كلام البوت (ظلال المدينة فقط)", prefs.botVoice(), prefs::botVoice));
     settingsPane.addView(checkbox("مقاطعة النطق عند كلام جديد", prefs.interruptSpeech(), prefs::interruptSpeech));
     settingsPane.addView(checkbox("وصف صوتي لكل دور وحركة (للمكفوفين)", prefs.narration(), prefs::narration));
     settingsPane.addView(checkbox("تباين عالٍ للوحة", prefs.highContrast(), prefs::highContrast));
