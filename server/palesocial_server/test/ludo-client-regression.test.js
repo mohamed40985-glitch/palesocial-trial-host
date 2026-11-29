@@ -136,8 +136,9 @@ assert.ok(driven.notices.every(n=>n.userId==='bot:1'),'robot notices must carry 
 // Web UI fixes: one global table-refresh bridge, audible bot/start cues, and the
 // minimal in-game flow requested by the owner.
 for(const text of [html,rootHtml]){
-  assert.match(text,/window\.PS_REFRESH_TABLE=async function refreshCurrentServerTableBridge\(/);
-  assert.match(text,/window\.refreshCurrentServerTable=window\.PS_REFRESH_TABLE/);
+  assert.match(text,/window\.PS_REFRESH_TABLE_IMPL=async function refreshCurrentServerTableBridge\(/);
+  assert.equal((text.match(/window\.refreshCurrentServerTable=window\.PS_REFRESH_TABLE/g)||[]).length,2,'both script blocks must publish the same bridge');
+  assert.match(text,/async function refreshCurrentServerTable\(\)\{return window\.PS_REFRESH_TABLE_IMPL\(\);\}/,'the online-client alias must delegate to the one authoritative bridge');
   assert.match(text,/window\.PS_REFRESH_TABLE=refreshCurrentServerTable/);
   assert.doesNotMatch(text,/await refreshCurrentServerTable\(\)/,'all legacy callers must use the global bridge');
   assert.match(text,/window\.PS_BEEP_REAL\?\.\('start'\)/,'server start must play the licensed house-open cue');
