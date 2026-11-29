@@ -37,7 +37,7 @@ assert.ok(html.includes("['#08734f','"),'wizard must offer the classic green fel
 assert.match(html,/wrap\.classList\.remove\('hidden'\)/,'wizard must actually become visible');
 assert.match(html,/await startMultiplayerGame\(\{settings:\{billiardsOrientation:.*billiardsMode:.*billiardsFelt:/s);
 assert.match(html,/body:JSON\.stringify\(\{options:options\.settings\|\|\{\}\}\)/,'start must pass wizard options to the server');
-assert.match(html,/if\(t\.gameKey==='billiards'&&!t\.serverStarted\)\{openBilliardsWizard\(\);return;\}/);
+assert.match(html,/if\(t\.gameKey==='billiards'&&!t\.serverStarted\)\{window\.PS_OPEN_BILLIARDS_WIZARD\?\.\(\);return;\}/);
 assert.match(html,/const felt=\/\^#\[0-9a-f\]\{6\}\$\/i\.test/,'table colour from the wizard must be rendered');
 assert.match(html,/state\.orientation==='portrait'/,'portrait choice must affect the rendered table');
 assert.doesNotMatch(html,/async async function/,'client must parse without doubled async');

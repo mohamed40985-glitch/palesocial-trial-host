@@ -357,7 +357,7 @@ function testVoiceScopeCityOnly() {
   assert.match(html, /load\('ns_voice_scope','city'\)/, 'web voice scope defaults to CityShadows only');
   assert.match(html, /PS_VOICE_ALLOWED\?\.\(\)===false\|\|playerVoicesMuted/);
   const robot = read('public/assets/robot-chat.js');
-  assert.match(robot, /PS_VOICE_ALLOWED\?\.\(\)===false\|\|!speechEnabled/);
+  assert.match(robot, /PS_VOICE_ALLOWED\?\.\(\)===false\|\|window\.PSAudio\?\.playersEnabled\?\.\(\)===false/);
   const client = read('public/assets/palesocial-client.js');
   assert.match(client, /function speakTableNotice\(text\)\{if\(window\.PS_VOICE_ALLOWED/);
   const city = read('games/CityShadows/city-client.js');

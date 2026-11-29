@@ -148,15 +148,21 @@ for(const text of [html,rootHtml]){
   assert.match(text,/#tablePage\.game-started #pieceChoices\{order:3/);
   assert.match(text,/#tablePage\.game-started #rollDice\{order:4/);
   assert.ok(text.indexOf('#pieceChoices{order:3')<text.indexOf('#rollDice{order:4'),'legal piece numbers must sit above roll dice');
-  assert.match(text,/#tablePage\.game-started\.server-ludo #psRobotChat\{order:2/);
+  assert.match(text,/#tablePage\.game-started\.server-ludo #psRobotChat\{order:5/,'the single chat composer must sit below the roll button');
   assert.doesNotMatch(text,/#tablePage\.game-started #psRobotChat\{display:none!important\}/);
+  assert.match(text,/window\.PS_MP_START\(\{settings:t\.gameOptions\|\|\{\}\}\)/,'the early start handler must use the global bridge from the later script block');
+  assert.match(text,/window\.PS_OPEN_BILLIARDS_WIZARD=openBilliardsWizard/,'the billiards wizard must also be reachable from the early handler');
+  assert.match(text,/<button id="setupConfirm" class="primary">بدء<\/button>/,'the options screen must end with a plain start button');
   assert.ok(!text.includes('الحسابات والطاولات وإعدادات المنصة تُدار مركزياً عبر التطبيق.'),'central-settings notice must not render on the table');
 }
 for(const text of [robotChat,rootRobotChat]){
   assert.match(text,/\/api\/tables\/'\+t\.id\+'\/messages/,'text chat must reach human players');
   assert.match(text,/window\.PS_TABLE_MIC_SPEAK\?\.\(\)/,'microphone must stay available beside typing');
   assert.doesNotMatch(text,/if\(window\.table\?\.started\|\|window\.table\?\.serverStarted\)\{panel\.hidden=true/,'robot chat must stay visible during play');
-  assert.match(text,/const playing=!!\(t\?\.started\|\|t\?\.serverStarted\);activeSeat=playing\?null/,'typing defaults to players while playing unless a bot is named');
+  assert.doesNotMatch(text,/تتحدث الآن مع|سيبقى اختياري معك حتى نهاية الجلسة|psBotSelect|psBotVoiceToggle|psBotHint/,'no separate bot panel or selection notice may appear');
+  assert.match(text,/placeholder="اكتب رسالة للاعبين أو اذكر اسم ريبوت…"/,'one composer serves players and named bots');
+  assert.match(text,/function resolveBot\(message\)/,'a named bot or a lone bot is resolved from the same message');
+  assert.match(text,/appendLog\('أنت',message\)/,'the shared log shows both human and bot turns');
 }
 
 console.log('Brand, server-backed Ludo setup, native Ludo rules, web UI fixes, and robot-turn regression checks passed');

@@ -61,13 +61,13 @@ assert.match(html,/window\.PS_TABLE_MIC_SPEAK=async/);
 assert.match(robotChat,/window\.PS_SELECT_BOT=seat=>/);
 assert.match(robotChat,/window\.PS_BOT_SUBMIT=async\(text,seat\)=>/);
 assert.match(robotChat,/window\.PS_SELECTED_BOT_SEAT=activeSeat/);
-assert.match(robotChat,/raw===''\?null:Number\(raw\)/);
-assert.match(robotChat,/botRows\.length>1\?kept:botRows\[0\]\.seat/);
-assert.match(robotChat,/اختر الريبوت بالاسم/);
+assert.match(robotChat,/activeSeat=n;window\.PS_SELECTED_BOT_SEAT=activeSeat/);
+assert.match(robotChat,/botRows\.find\(b=>Number\(b\.seat\)===Number\(activeSeat\)\)/);
+assert.doesNotMatch(robotChat,/اختر الريبوت بالاسم|psBotSelect|تتحدث الآن مع/);
 assert.match(robotChat,/window\.PS_TABLE_MIC_SPEAK\?\.\(\)/);
 assert.doesNotMatch(robotChat,/الصوت يعمل/);
 assert.doesNotMatch(robotChat,/مايك الطاولة/);
-assert.match(robotChat,/aria-pressed="true"/);
+assert.match(robotChat,/aria-label="رسالة الطاولة"/);
 assert.doesNotMatch(robotChat,/function toggleMic\(/);
 assert.doesNotMatch(robotChat,/new SR\(\)/);
 
