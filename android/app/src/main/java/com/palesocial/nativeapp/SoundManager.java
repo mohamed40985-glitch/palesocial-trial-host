@@ -179,6 +179,8 @@ final class SoundManager {
     else if (value.contains("dominomatch")) play(DOMINO_MATCH);
     else if (value.contains("dominowin")) play(DOMINO_WIN);
     else if (value.contains("roll") || value.contains("dice")) play(ROLL);
+    else if (value.equals("move") || value.contains("movestep") || value.contains("ludomove")) play(MOVE);
+    else if (value.contains("color") || value.contains("houseopen") || value.contains("housemove")) play(DOUBLE);
     else if (value.contains("shoot") || value.contains("fire") || value.contains("ball")) play(BALL);
     else if (value.contains("card") || value.contains("discard")) play(CARD);
     else if (value.contains("draw")) play(DRAW);

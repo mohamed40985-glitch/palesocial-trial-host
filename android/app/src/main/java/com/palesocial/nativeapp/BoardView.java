@@ -12,6 +12,8 @@ import android.view.View;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -56,6 +58,7 @@ final class BoardView extends View {
   private int rotation;
   private boolean highContrast;
   private boolean dragging;
+  private int draggingPiece = -1;
   private boolean multiTouch;
   private boolean gestureMaster = true;
   private boolean gestureSingle = true;
@@ -122,6 +125,7 @@ final class BoardView extends View {
     selectedIndex = -1;
     selectedId = null;
     selectedPiece = -1;
+    draggingPiece = -1;
     invalidate();
   }
 
@@ -143,12 +147,19 @@ final class BoardView extends View {
       .append(". المرحلة: ").append(phase);
     JSONObject last = state.optJSONObject("lastEvent");
     if (last != null) out.append(". آخر حدث: ").append(last.optString("type", ""));
-    JSONArray pieces = state.optJSONArray("pieces");
-    if (pieces != null && "ludo".equals(gameKey)) {
-      for (int seat = 0; seat < pieces.length(); seat++) {
-        JSONArray own = pieces.optJSONArray(seat);
-        out.append(". قطع المقعد ").append(seat).append(": ").append(own == null ? 0 : own.length());
+    if (LudoRules.isLudo(state)) {
+      out.append(". الدور: ").append(turn == mySeat ? "أنت" : LudoRules.playerName(state, turn));
+      String ludoPhase = state.optString("ludoPhase", "playing");
+      if ("colorSelect".equals(ludoPhase)) out.append(". رمِ ٦ لتحديد اللون");
+      else if ("awaitColor".equals(ludoPhase)) out.append(". بانتظار اختيار اللون");
+      else {
+        int die = LudoRules.currentDie(state);
+        if (die > 0) out.append(". الرقم الحالي ").append(die);
+        if (state.optBoolean("rolling", false)) out.append(". رميات إضافية متاحة");
       }
+      out.append(". ").append(LudoRules.describePieces(state));
+      String winner = LudoRules.winnerText(state);
+      if (!winner.isEmpty()) out.append(". ").append(winner);
     }
     JSONObject priv = state.optJSONObject("private");
     JSONArray hand = priv == null ? null : priv.optJSONArray("hand");
@@ -180,13 +191,14 @@ final class BoardView extends View {
   }
 
   private void drawBoard(Canvas canvas, int width, int height) {
-    float margin = 32f;
-    RectF table = new RectF(margin, margin, width - margin, height - margin * 3f);
+    RectF table = boardRect(width, height);
     canvas.drawRoundRect(table, 28f, 28f, boardPaint);
     canvas.drawRoundRect(table, 28f, 28f, linkPaint);
 
-    if ("ludo".equals(gameKey) || "snakes_ladders".equals(gameKey) || "monopoly".equals(gameKey)) {
-      drawGrid(canvas, table, "ludo".equals(gameKey) ? 15 : 10);
+    if ("ludo".equals(gameKey)) {
+      drawLudo(canvas, table);
+    } else if ("snakes_ladders".equals(gameKey) || "monopoly".equals(gameKey)) {
+      drawGrid(canvas, table, 10);
     } else if ("battleship".equals(gameKey)) {
       drawGrid(canvas, table, 10);
     } else if ("billiards".equals(gameKey)) {
@@ -210,30 +222,169 @@ final class BoardView extends View {
         canvas.drawRect(cell, cellPaint);
       }
     }
-    if (state == null) return;
-    JSONArray pieces = state.optJSONArray("pieces");
-    if (pieces != null && "ludo".equals(gameKey)) {
-      String[] colors = {"#E53935", "#1E88E5", "#43A047", "#FB8C00"};
-      for (int seat = 0; seat < pieces.length(); seat++) {
-        JSONArray own = pieces.optJSONArray(seat);
-        if (own == null) continue;
-        tokenPaint.setColor(Color.parseColor(colors[seat % colors.length]));
-        for (int i = 0; i < own.length(); i++) {
-          int pos = own.optInt(i, -1);
-          float cx = left + step * (1.5f + (i % 2));
-          float cy = top + step * (cells - 2.5f - seat * 1.2f - (i / 2) * 0.8f);
-          if (pos >= 0) {
-            int global = pos % (cells * 2);
-            cx = left + step * ((global % cells) + 0.5f);
-            cy = top + step * ((global / cells) + 0.5f);
-          }
-          if (seat == mySeat && i == selectedPiece) {
-            tokenPaint.setStyle(Paint.Style.STROKE);
-            tokenPaint.setStrokeWidth(6f);
-            canvas.drawCircle(cx, cy, step * 0.42f, tokenPaint);
-            tokenPaint.setStyle(Paint.Style.FILL);
-          }
-          canvas.drawCircle(cx, cy, step * 0.32f, tokenPaint);
+  }
+
+  // ---- Authoritative Ludo board -------------------------------------------------
+  // The server pieces are track-relative (0..51, 52..57 home lane, 58 finished).
+  // This mirrors those values directly instead of inventing a client-side board.
+  private static final class GridPoint {
+    final int row;
+    final int col;
+    GridPoint(int row, int col) { this.row = row; this.col = col; }
+  }
+
+  private static final class LudoLayout {
+    final float left;
+    final float top;
+    final float step;
+    LudoLayout(RectF table) {
+      float size = Math.min(table.width(), table.height());
+      left = table.centerX() - size / 2f;
+      top = table.centerY() - size / 2f;
+      step = size / 15f;
+    }
+    float x(int col) { return left + (col + 0.5f) * step; }
+    float y(int row) { return top + (row + 0.5f) * step; }
+  }
+
+  private static GridPoint[] buildLudoRing() {
+    GridPoint[] ring = new GridPoint[52];
+    int k = 0;
+    for (int col = 1; col <= 13; col++) ring[k++] = new GridPoint(0, col);
+    for (int row = 1; row <= 13; row++) ring[k++] = new GridPoint(row, 14);
+    for (int col = 13; col >= 1; col--) ring[k++] = new GridPoint(14, col);
+    for (int row = 13; row >= 1; row--) ring[k++] = new GridPoint(row, 0);
+    return ring;
+  }
+
+  private static final GridPoint[] LUDO_RING = buildLudoRing();
+
+  private static GridPoint homePoint(int seat, int pos) {
+    int lane = pos - 51; // 1..6
+    if (seat == 0) return new GridPoint(lane, 1);
+    if (seat == 1) return new GridPoint(lane, 13);
+    if (seat == 2) return new GridPoint(14 - lane, 13);
+    return new GridPoint(14 - lane, 1);
+  }
+
+  private static GridPoint basePoint(int seat, int piece) {
+    int row = seat == 0 || seat == 1 ? 2 + (piece / 2) * 2 : 10 + (piece / 2) * 2;
+    int col = seat == 0 || seat == 3 ? 2 + (piece % 2) * 2 : 10 + (piece % 2) * 2;
+    return new GridPoint(row, col);
+  }
+
+  private static int ludoColor(String value, int fallback) {
+    if (value != null) {
+      if ("red".equals(value)) return Color.parseColor("#E53935");
+      if ("blue".equals(value)) return Color.parseColor("#1E88E5");
+      if ("green".equals(value)) return Color.parseColor("#43A047");
+      if ("yellow".equals(value)) return Color.parseColor("#FDD835");
+      if (value.startsWith("#")) {
+        try { return Color.parseColor(value); } catch (IllegalArgumentException ignored) {}
+      }
+    }
+    return fallback;
+  }
+
+  private float[] ludoTokenPoint(LudoLayout layout, int seat, int pos, int piece) {
+    GridPoint point;
+    if (pos < 0) point = basePoint(seat, piece);
+    else if (pos < 52) point = LUDO_RING[LudoRules.global(seat, pos) % 52];
+    else if (pos < 58) point = homePoint(seat, pos);
+    else point = new GridPoint(7, 7);
+    float jitter = pos >= 58 ? (piece - 1.5f) * 0.16f * layout.step : 0f;
+    return new float[]{layout.x(point.col) + jitter, layout.y(point.row)};
+  }
+
+  private RectF boardRect(int width, int height) {
+    return new RectF(32f, 32f, width - 32f, height - 96f);
+  }
+
+  private void drawLudo(Canvas canvas, RectF table) {
+    LudoLayout layout = new LudoLayout(table);
+    int[] fallbacks = {Color.parseColor("#E53935"), Color.parseColor("#1E88E5"),
+      Color.parseColor("#43A047"), Color.parseColor("#FDD835")};
+
+    // Home bases and home lanes are tinted with the colour assigned by the server.
+    for (int seat = 0; seat < LudoRules.STARTS.length; seat++) {
+      int color = ludoColor(LudoRules.colorOf(state, seat), fallbacks[seat % fallbacks.length]);
+      GridPoint corner = basePoint(seat, 0);
+      float bx = layout.left + (corner.col - 1f) * layout.step;
+      float by = layout.top + (corner.row - 1f) * layout.step;
+      cellPaint.setColor(Color.argb(70, Color.red(color), Color.green(color), Color.blue(color)));
+      canvas.drawRect(bx, by, bx + layout.step * 4f, by + layout.step * 4f, cellPaint);
+      for (int pos = 52; pos < 58; pos++) {
+        GridPoint home = homePoint(seat, pos);
+        cellPaint.setColor(Color.argb(120, Color.red(color), Color.green(color), Color.blue(color)));
+        canvas.drawRect(layout.x(home.col) - layout.step * 0.42f, layout.y(home.row) - layout.step * 0.42f,
+          layout.x(home.col) + layout.step * 0.42f, layout.y(home.row) + layout.step * 0.42f, cellPaint);
+      }
+    }
+
+    List<Integer> legalPieces = new ArrayList<>();
+    List<Integer> targets = new ArrayList<>();
+    int die = -1;
+    if (LudoRules.isLudo(state) && state.optInt("turnSeat", -1) == mySeat
+        && !state.optBoolean("rolling", false) && !"finished".equals(state.optString("phase", ""))) {
+      die = LudoRules.currentDie(state);
+      if (die > 0) {
+        legalPieces = LudoRules.playablePieces(state, mySeat, die);
+        JSONArray own = state.optJSONArray("pieces") == null ? null : state.optJSONArray("pieces").optJSONArray(mySeat);
+        for (int piece : legalPieces) {
+          int from = own == null ? -1 : own.optInt(piece, -1);
+          int to = from < 0 ? 0 : from + die;
+          if (to < 52) targets.add(LudoRules.global(mySeat, to));
+        }
+      }
+    }
+
+    // The 52-cell ring, with safe cells and the four coloured entry cells marked.
+    for (int cell = 0; cell < LUDO_RING.length; cell++) {
+      GridPoint point = LUDO_RING[cell];
+      int seat = -1;
+      for (int i = 0; i < LudoRules.STARTS.length; i++) if (LudoRules.STARTS[i] == cell) seat = i;
+      boolean safe = LudoRules.isSafe(state, cell);
+      boolean target = targets.contains(cell);
+      int fill = target ? Color.parseColor("#FFE082") : safe ? Color.parseColor("#B8E0C2") : Color.parseColor("#E8F3EC");
+      cellPaint.setColor(fill);
+      canvas.drawRect(layout.x(point.col) - layout.step * 0.45f, layout.y(point.row) - layout.step * 0.45f,
+        layout.x(point.col) + layout.step * 0.45f, layout.y(point.row) + layout.step * 0.45f, cellPaint);
+      if (seat >= 0) {
+        int color = ludoColor(LudoRules.colorOf(state, seat), fallbacks[seat % fallbacks.length]);
+        cellPaint.setColor(color);
+        cellPaint.setAlpha(180);
+        canvas.drawRect(layout.x(point.col) - layout.step * 0.45f, layout.y(point.row) - layout.step * 0.45f,
+          layout.x(point.col) + layout.step * 0.45f, layout.y(point.row) + layout.step * 0.45f, cellPaint);
+        cellPaint.setAlpha(255);
+      }
+    }
+
+    cellPaint.setColor(highContrast ? Color.YELLOW : Color.parseColor("#F5C542"));
+    canvas.drawRect(layout.x(5) - layout.step * 1.9f, layout.y(5) - layout.step * 1.9f,
+      layout.x(9) + layout.step * 1.9f, layout.y(9) + layout.step * 1.9f, cellPaint);
+    cellPaint.setColor(Color.parseColor("#123D2A"));
+    canvas.drawRect(layout.x(6) - layout.step * 1.4f, layout.y(6) - layout.step * 1.4f,
+      layout.x(8) + layout.step * 1.4f, layout.y(8) + layout.step * 1.4f, cellPaint);
+
+    JSONArray pieces = state == null ? null : state.optJSONArray("pieces");
+    if (pieces == null) return;
+    for (int seat = 0; seat < pieces.length() && seat < fallbacks.length; seat++) {
+      JSONArray own = pieces.optJSONArray(seat);
+      if (own == null) continue;
+      int color = ludoColor(LudoRules.colorOf(state, seat), fallbacks[seat]);
+      tokenPaint.setColor(color);
+      tokenPaint.setStyle(Paint.Style.FILL);
+      for (int piece = 0; piece < own.length(); piece++) {
+        float[] point = ludoTokenPoint(layout, seat, own.optInt(piece, -1), piece);
+        canvas.drawCircle(point[0], point[1], layout.step * 0.30f, tokenPaint);
+        boolean legal = seat == mySeat && legalPieces.contains(piece);
+        if ((seat == mySeat && selectedPiece == piece) || legal) {
+          tokenPaint.setStyle(Paint.Style.STROKE);
+          tokenPaint.setStrokeWidth(legal ? 5f : 7f);
+          tokenPaint.setColor(legal ? Color.parseColor("#FFEB3B") : Color.WHITE);
+          canvas.drawCircle(point[0], point[1], layout.step * 0.40f, tokenPaint);
+          tokenPaint.setColor(color);
+          tokenPaint.setStyle(Paint.Style.FILL);
         }
       }
     }
@@ -318,11 +469,18 @@ final class BoardView extends View {
     if (state == null) return;
     String phase = state.optString("phase", "");
     int turn = state.optInt("turnSeat", -1);
-    String line = "دور: " + (turn == mySeat ? "أنت" : ("المقعد " + turn)) + "  |  " + phase;
+    String who = LudoRules.isLudo(state) ? LudoRules.playerName(state, turn) : ("المقعد " + turn);
+    String line = "دور: " + (turn == mySeat ? "أنت" : who) + "  |  " + phase;
     textPaint.setColor(Color.WHITE);
     textPaint.setTextSize(26f);
     canvas.drawText(line, 24f, height - 12f, textPaint);
     textPaint.setTextSize(20f);
+    if (LudoRules.isLudo(state)) {
+      int die = LudoRules.currentDie(state);
+      canvas.drawText("لودو • " + state.optString("ludoPhase", "playing")
+        + (die > 0 ? " • الرقم " + die : "") + " • " + LudoRules.winnerText(state).replace(".", " "),
+        24f, height - 38f, textPaint);
+    }
     if (showHints) canvas.drawText("اسحب للعب • قرّب للتكبير • إصبعان للتدوير • نقرتان للإعادة", 24f, height - 214f, textPaint);
   }
 
@@ -335,10 +493,13 @@ final class BoardView extends View {
         downY = lastY = event.getY(0);
         dragging = false;
         multiTouch = false;
+        float[] downPoint = toBoard(lastX, lastY);
+        draggingPiece = "ludo".equals(gameKey) && singleGestures() ? ludoTokenAt(downPoint[0], downPoint[1]) : -1;
         return true;
       case MotionEvent.ACTION_POINTER_DOWN:
         if (count >= 2) {
           multiTouch = true;
+          draggingPiece = -1;
           twoFingerStartX = twoFingerLastX = midpointX(event);
           twoFingerStartY = twoFingerLastY = midpointY(event);
           if (doubleGestures()) {
@@ -366,7 +527,7 @@ final class BoardView extends View {
           float dx = x - lastX;
           float dy = y - lastY;
           if (Math.hypot(x - downX, y - downY) > 14f) dragging = true;
-          if (dragging && selectedIndex < 0) { offsetX += dx; offsetY += dy; }
+          if (dragging && selectedIndex < 0 && draggingPiece < 0) { offsetX += dx; offsetY += dy; }
           lastX = x;
           lastY = y;
           invalidate();
@@ -386,6 +547,13 @@ final class BoardView extends View {
         } else if (!singleGestures()) {
           return true;
         } else if (dragging) {
+          if (draggingPiece >= 0 && listener != null) {
+            listener.onDropped("piece", draggingPiece, upX, upY);
+            dragging = false;
+            draggingPiece = -1;
+            invalidate();
+            return true;
+          }
           String swipe = swipeDirection(upX - downX, upY - downY);
           if (swipe != null && listener != null) listener.onSwipe(swipe);
           else if (selectedIndex >= 0 && listener != null) listener.onDropped("card", selectedIndex, upX, upY);
@@ -402,6 +570,7 @@ final class BoardView extends View {
         return true;
       case MotionEvent.ACTION_CANCEL:
         dragging = false;
+        draggingPiece = -1;
         multiTouch = false;
         invalidate();
         return true;
@@ -448,6 +617,24 @@ final class BoardView extends View {
     return new float[]{(float) (cx + dx * cos - dy * sin), (float) (cy + dx * sin + dy * cos)};
   }
 
+  /** Nearest own Ludo token in board coordinates, or -1 when the tap missed. */
+  private int ludoTokenAt(float x, float y) {
+    if (!LudoRules.isLudo(state)) return -1;
+    LudoLayout layout = new LudoLayout(boardRect(getWidth(), getHeight()));
+    JSONArray pieces = state.optJSONArray("pieces");
+    JSONArray own = pieces == null ? null : pieces.optJSONArray(mySeat);
+    if (own == null) return -1;
+    int best = -1;
+    float bestDistance = Float.MAX_VALUE;
+    float radius = layout.step * 0.48f;
+    for (int i = 0; i < own.length(); i++) {
+      float[] point = ludoTokenPoint(layout, mySeat, own.optInt(i, -1), i);
+      float distance = (float) Math.hypot(point[0] - x, point[1] - y);
+      if (distance < bestDistance && distance <= radius) { best = i; bestDistance = distance; }
+    }
+    return best;
+  }
+
   private void handleTap(float x, float y) {
     if (state == null || listener == null) return;
     float[] point = toBoard(x, y);
@@ -467,13 +654,12 @@ final class BoardView extends View {
       }
     }
     if ("ludo".equals(gameKey)) {
-      JSONArray pieces = state.optJSONArray("pieces");
-      JSONArray own = pieces == null ? null : pieces.optJSONArray(mySeat);
-      if (own != null) {
-        selectedPiece = Math.max(0, Math.min(own.length() - 1, (int) (localX / (getWidth() / 4f))));
-        listener.onSelected("piece", selectedPiece, String.valueOf(selectedPiece));
-        return;
+      int piece = ludoTokenAt(localX, localY);
+      if (piece >= 0) {
+        selectedPiece = piece;
+        listener.onSelected("piece", piece, String.valueOf(piece));
       }
+      return;
     }
     if ("battleship".equals(gameKey)) {
       float size = Math.min(getWidth(), getHeight() - 240f) * 0.8f;

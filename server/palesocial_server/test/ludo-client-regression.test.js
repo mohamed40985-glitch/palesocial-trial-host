@@ -1,0 +1,107 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const root=path.resolve(__dirname,'..');
+const clientRoot=path.resolve(root,'../..');
+const android=path.resolve(clientRoot,'android');
+const javaDir=path.join(android,'app/src/main/java/com/palesocial/nativeapp');
+const read=p=>fs.readFileSync(p,'utf8');
+const html=read(path.join(clientRoot,'public/index.html'));
+const rootHtml=read(path.join(clientRoot,'index.html'));
+const client=read(path.join(clientRoot,'public/assets/palesocial-client.js'));
+const server=read(path.join(root,'src/server.js'));
+const tables=read(path.join(root,'src/tables.js'));
+const multiplayer=read(path.join(root,'src/multiplayer.js'));
+const activity=read(path.join(javaDir,'GameActivity.java'));
+const board=read(path.join(javaDir,'BoardView.java'));
+const rules=read(path.join(javaDir,'LudoRules.java'));
+const sound=read(path.join(javaDir,'SoundManager.java'));
+const games=read(path.join(javaDir,'Games.java'));
+const {base}=require('../src/game-engine');
+const {driveBots}=require('../src/bot-driver');
+
+// The canonical public brand is Palesocial. The old accidental label is built
+// from code points here so this test file itself never contains the bad text.
+const forbidden=String.fromCharCode(1575,1604,1602,1581,1572,1606)+' '+String.fromCharCode(1575,1604,1603,1581,1610,1605);
+for(const [name,text] of Object.entries({html,rootHtml,client,server,tables,multiplayer})){
+  assert.ok(!text.includes(forbidden),name+' must never expose the legacy Quran brand');
+}
+assert.match(html,/<title>Palesocial<\/title>/);
+assert.match(server,/Palesocial/);
+
+// Owner-only start, waiting-only seat changes, and setup options reach the engine.
+for(const text of [html,rootHtml]){
+  assert.match(text,/if\(!isTableOwner\(\)\)\{msg\('مالك الطاولة فقط يستطيع بدء اللعبة\.'\);return\}/);
+  assert.match(text,/if\(t\.started\|\|t\.serverStarted\)\{msg\('بدأت اللعبة على الخادم بالفعل\.'\);return\}/);
+  assert.match(text,/startMultiplayerGame\(\{settings:t\.gameOptions\|\|\{\}\}\)/);
+  assert.equal((text.match(/(?:table|t)\.started\|\|(?:table|t)\.serverStarted\|\|(?:table|t)\.serverStatus==='playing'/g)||[]).length,2,'both bot buttons must be waiting-only');
+  assert.match(text,/if\(table\?\.serverBacked\)\{if\(oldHandler\)return oldHandler\.call\(this\);return;\}/,'legacy local bot wrapper must defer to the server');
+  assert.match(text,/if\(table\?\.serverBacked\)\{if\(oldAddBot\)return oldAddBot\.call\(this\);return;\}/,'Shadda bot wrapper must defer to the server');
+}
+assert.match(client,/async function startMultiplayerGame\(options=\{\}\)/);
+assert.match(client,/body:JSON\.stringify\(\{options:settings\}\)/);
+assert.match(multiplayer,/\.\.\.\(t\.rows\[0\]\.state\?\.settings\|\|\{\}\),\.\.\.\(sv\.data\.options\|\|\{\}\)/,'start must merge stored and supplied options');
+assert.match(tables,/if\(v\.data\.gameKey==='ludo'&&\(v\.data\.maxPlayers<2\|\|v\.data\.maxPlayers>4\)\)/);
+assert.match(tables,/if\(t\.rows\[0\]\.status!=='waiting'\)\{await c\.query\('ROLLBACK'\);return res\.status\(409\)\.json\(\{error:/,'bot addition must reject non-waiting tables');
+assert.match(tables,/if\(t\.rows\[0\]\.status!=='waiting'\|\|t\.rows\[0\]\.state\?\.engine\)/,'bot deletion must reject active engine state');
+assert.match(tables,/state\.engine&&Array\.isArray\(state\.players\)&&!state\.players\.some/,'replace-bot must verify the engine seat');
+assert.match(tables,/res\.status\(410\)\.json\(\{error:'تم إيقاف المزامنة القديمة/);
+
+// Every web and native action goes through the authoritative engine endpoint.
+assert.match(html,/'\/api\/multiplayer\/'\+t\.id\+'\/action'/);
+assert.match(client,/'\/api\/multiplayer\/'\+t\.id\+'\/action'/);
+assert.ok(activity.includes('/api/multiplayer/'));
+assert.doesNotMatch(activity,/\/api\/tables\/[^\n]*\/action/);
+
+// Native Ludo mirrors the server state instead of inventing local rules.
+assert.match(activity,/state\.optInt\("turnSeat",\s*-1\)/);
+assert.match(activity,/state\.optString\("ludoPhase"/);
+assert.match(activity,/state\.optJSONArray\("rollQueue"\)/);
+assert.match(activity,/LudoRules\.playablePieces\(state,\s*mySeat,\s*die\)/);
+assert.match(activity,/final int index = piece;\n\s*String label = "قطعة "/);
+assert.match(activity,/ludoPlayPiece\(index\)/);
+assert.doesNotMatch(activity,/selectedPiece >= 0 \? selectedPiece : i/);
+assert.match(activity,/state\.optInt\("turnSeat",\s*-1\) != mySeat/);
+assert.match(activity,/state\.optBoolean\("rolling", false\)/);
+assert.match(activity,/result\.optString\("announcement", ""\)/);
+assert.match(activity,/options\.put\("ludoTeams", teamsBox\.isChecked\(\)\)/);
+assert.match(rules,/STARTS = \{0, 13, 26, 39\}/);
+assert.match(rules,/DEFAULT_SAFE = \{0, 8, 13, 21, 26, 34, 39, 47\}/);
+assert.match(rules,/forcedCapture/);
+assert.match(rules,/state\.opt\("winnerTeam"\) != null/);
+assert.match(board,/LUDO_RING = buildLudoRing\(\)/);
+assert.match(board,/for \(int col = 1; col <= 13; col\+\+\)/);
+assert.match(board,/private static GridPoint homePoint\(int seat, int pos\)/);
+assert.match(board,/private int ludoTokenAt\(float x, float y\)/);
+assert.match(board,/Math\.hypot\(point\[0\] - x, point\[1\] - y\)/);
+assert.match(board,/ludoTokenAt\(downPoint\[0\], downPoint\[1\]\)/);
+assert.match(sound,/value\.equals\("move"\)/);
+assert.match(games,/لودو: في البداية ارمِ ٦/);
+
+// A real robot must be able to finish colour selection, roll and move through
+// engine.action(), not through a client-side shortcut.
+const players=[
+  {seat:0,user_id:'u1',display_name:'Human'},
+  {seat:1,user_id:null,is_bot:true,display_name:'ريبوت 1'}
+];
+const state=base('ludo',players,{});
+state.turnSeat=1;
+const originalRandom=Math.random;
+let sequence=[0.99,0.99,0.4]; // colour roll, a six to leave base, then a three
+Math.random=()=>sequence.length?sequence.shift():0.99;
+let driven;
+try{
+  driven=driveBots(state,20);
+}finally{
+  Math.random=originalRandom;
+}
+assert.ok(driven.notices.some(n=>n.type==='chooseColor'),'robot must choose its colour');
+assert.ok(driven.notices.some(n=>n.type==='roll'),'robot must roll the dice');
+assert.ok(driven.notices.some(n=>n.type==='move'),'robot must play a legal Ludo move');
+assert.equal(driven.state.ludoPhase,'playing');
+assert.ok(driven.state.pieces[1].some(pos=>pos>=0),'robot piece must leave the base');
+assert.equal(driven.state.turnSeat,0,'turn must return to the human after the robot move');
+assert.ok(driven.notices.every(n=>n.userId==='bot:1'),'robot notices must carry the server-owned identity');
+
+console.log('Brand, server-backed Ludo setup, native Ludo rules, and robot-turn regression checks passed');

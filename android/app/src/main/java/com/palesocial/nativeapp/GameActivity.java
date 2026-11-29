@@ -53,6 +53,11 @@ public class GameActivity extends Activity {
   private LinearLayout actionRow;
   private LinearLayout botRow;
   private AlertDialog infoDialog;
+  private Button startButton;
+  private Button addBotButton;
+  private Button removeBotButton;
+  private String tableStatus = "waiting";
+  private int maxPlayers = 4;
 
   private JSONObject state;
   private JSONArray players = new JSONArray();
@@ -122,6 +127,11 @@ public class GameActivity extends Activity {
         refreshActions();
       }
       @Override public void onDropped(String kind, int index, float x, float y) {
+        if ("piece".equals(kind) && "ludo".equals(gameKey)) {
+          selectedPiece = index;
+          ludoPlayPiece(index);
+          return;
+        }
         sound.play(SoundManager.MOVE);
         refreshActions();
       }
@@ -183,19 +193,21 @@ public class GameActivity extends Activity {
     Button refresh = new Button(this);
     refresh.setText("تحديث");
     refresh.setOnClickListener(v -> { fetchState(); loadMessages(); });
-    Button start = new Button(this);
-    start.setText("ابدأ اللعبة");
-    start.setOnClickListener(v -> showStartDialog());
-    Button addBot = new Button(this);
-    addBot.setText("إضافة بوت");
-    addBot.setOnClickListener(v -> addBot());
+    startButton = new Button(this);
+    startButton.setText("ابدأ اللعبة");
+    startButton.setOnClickListener(v -> showStartDialog());
+    addBotButton = new Button(this);
+    addBotButton.setText("إضافة بوت");
+    addBotButton.setOnClickListener(v -> addBot());
+    removeBotButton = new Button(this);
+    removeBotButton.setText("إزالة بوت");
+    removeBotButton.setOnClickListener(v -> removeBot());
     Button leave = new Button(this);
     leave.setText("مغادرة");
     leave.setOnClickListener(v -> leaveTable());
-    system.addView(refresh, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-    system.addView(start, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-    system.addView(addBot, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-    system.addView(leave, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+    for (Button button : new Button[]{refresh, startButton, addBotButton, removeBotButton, leave}) {
+      system.addView(button, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+    }
     lowerContent.addView(system);
 
     LinearLayout accessibility = new LinearLayout(this);
@@ -397,6 +409,8 @@ public class GameActivity extends Activity {
   }
 
   private void removeBot() {
+    if (!owner) { sound.play(SoundManager.ERROR); toast("مالك الطاولة فقط يزيل الروبوتات"); return; }
+    if (!beforeStart()) { sound.play(SoundManager.ERROR); toast("لا يمكن إزالة روبوت بعد بدء اللعبة"); return; }
     int seat = -1;
     for (int i = 0; i < players.length(); i++) {
       JSONObject player = players.optJSONObject(i);
@@ -430,6 +444,7 @@ public class GameActivity extends Activity {
   }
 
   private void replaceBot() {
+    if (!owner) { sound.play(SoundManager.ERROR); toast("مالك الطاولة فقط يستبدل الروبوتات"); return; }
     final List<Integer> seats = new ArrayList<>();
     final List<String> names = new ArrayList<>();
     for (int i = 0; i < players.length(); i++) {
@@ -553,6 +568,20 @@ public class GameActivity extends Activity {
     } else if ("farkle".equals(gameKey)) {
       text.append("النرد: ").append(state.optJSONArray("dice"))
         .append(". نقاط الدور: ").append(state.optInt("turnScore", 0));
+    } else if ("ludo".equals(gameKey)) {
+      Object roll = state.opt("lastRoll");
+      text.append("آخر رمية: ").append(roll == null ? "لا توجد بعد" : roll);
+      JSONArray queue = state.optJSONArray("rollQueue");
+      text.append(". الأرقام المعلّقة: ").append(queue == null ? 0 : queue.length());
+      String announcement = state.optString("lastAnnouncement", "");
+      if (!announcement.isEmpty()) text.append("\n").append(announcement);
+      JSONObject lastMove = state.optJSONObject("lastMove");
+      if (lastMove != null) {
+        text.append("\nآخر حجر: ").append(lastMove.optInt("piece", -1) + 1)
+          .append(" من ").append(lastMove.optInt("from", -1))
+          .append(" إلى ").append(lastMove.optInt("to", -1));
+      }
+      text.append("\n").append(LudoRules.describePieces(state));
     } else {
       Object roll = state.opt("lastRoll");
       text.append("آخر رمية: ").append(roll == null ? "لا توجد بعد" : roll);
@@ -658,18 +687,28 @@ public class GameActivity extends Activity {
         JSONObject table = meta.optJSONObject("table");
         final int seat = meta.optInt("mySeat", -1);
         final boolean isOwner = table != null && !currentUserId.isEmpty() && table.optString("owner_id", "").equals(currentUserId);
+        final String statusValue = table == null ? "waiting" : table.optString("status", "waiting");
+        final int seats = table == null ? 4 : table.optInt("max_players", 4);
         final JSONArray ps = meta.optJSONArray("players");
         runOnUiThread(() -> {
           userId = currentUserId;
           mySeat = seat;
           owner = isOwner;
+          tableStatus = statusValue;
+          maxPlayers = seats;
           tableVisibility = table == null ? "public" : table.optString("visibility", "public");
           players = ps == null ? new JSONArray() : ps;
           board.setGame(gameKey, mySeat);
           renderBots();
           refreshActions();
         });
-      } catch (Exception ignored) {}
+      } catch (Exception e) {
+        final String message = e.getMessage() == null ? "تعذر قراءة بيانات الطاولة" : e.getMessage();
+        runOnUiThread(() -> {
+          status.setText(Games.label(gameKey) + " — " + message);
+          toast(message);
+        });
+      }
     });
   }
 
@@ -697,10 +736,21 @@ public class GameActivity extends Activity {
           status.setText(Games.label(gameKey) + "  |  الإصدار " + version
             + "  |  الدور: " + (turn == mySeat ? "أنت" : (turn >= 0 ? "المقعد " + turn : "—"))
             + "  |  " + phase + "  |  " + statusText);
+          refreshSystemButtons();
           if (version != lastAnnouncedVersion) {
             lastAnnouncedVersion = version;
             JSONObject event = state == null ? null : state.optJSONObject("lastEvent");
-            sound.playForEvent(event == null ? "turn" : event.optString("type", "turn"));
+            String eventType = event == null ? "turn" : event.optString("type", "turn");
+            if (LudoRules.isLudo(state)) {
+              String announcement = state.optString("lastAnnouncement", "").toLowerCase(java.util.Locale.ROOT);
+              JSONObject lastMove = state.optJSONObject("lastMove");
+              JSONArray captured = lastMove == null ? null : lastMove.optJSONArray("captured");
+              if ((captured != null && captured.length() > 0) || announcement.contains("أكل") || announcement.contains("أعاد")) eventType = "capture";
+              else if (announcement.contains("رمى")) eventType = "roll";
+              else if (announcement.contains("حرّك") || announcement.contains("أخرج")) eventType = "move";
+              else if (announcement.contains("فاز") || "finished".equals(phase)) eventType = "finish";
+            }
+            sound.playForEvent(eventType);
             narrateTurnChange(turn, phase);
           }
         });
@@ -744,10 +794,38 @@ public class GameActivity extends Activity {
     });
   }
 
+  /** Seat changes are only legal while the server still reports a waiting table. */
+  private boolean beforeStart() {
+    if (!"waiting".equals(tableStatus)) return false;
+    if (state == null) return true;
+    String phase = state.optString("phase", "waiting");
+    return "waiting".equals(phase) || phase.isEmpty();
+  }
+
+  private void refreshSystemButtons() {
+    if (startButton == null) return;
+    boolean waiting = beforeStart();
+    startButton.setVisibility(owner && waiting ? View.VISIBLE : View.GONE);
+    boolean botSeats = owner && waiting && Games.isBotGame(gameKey);
+    addBotButton.setVisibility(botSeats && players.length() < maxPlayers ? View.VISIBLE : View.GONE);
+    boolean hasBot = false;
+    for (int i = 0; i < players.length(); i++) {
+      JSONObject player = players.optJSONObject(i);
+      if (player != null && player.optBoolean("is_bot")) { hasBot = true; break; }
+    }
+    // A full table must still be able to release a robot seat before the game starts.
+    removeBotButton.setVisibility(botSeats && hasBot ? View.VISIBLE : View.GONE);
+  }
+
   private void refreshActions() {
     if (actionRow == null) return;
+    refreshSystemButtons();
     actionRow.removeAllViews();
-    if (state == null) { actionButton("ابدأ", this::showStartDialog); return; }
+    if (state == null) {
+      if (owner && beforeStart()) actionButton("ابدأ", this::showStartDialog);
+      else actionButton("تحديث", this::fetchState);
+      return;
+    }
     String phase = state.optString("phase", "");
     switch (gameKey == null ? "" : gameKey) {
       case "ludo": ludoActions(phase); break;
@@ -769,12 +847,24 @@ public class GameActivity extends Activity {
   }
 
   private void ludoActions(String phase) {
-    // The engine keeps its setup step in ludoPhase, while phase stays "playing".
-    String ludoPhase = state.optString("ludoPhase", "");
-    int colorSeat = state.optInt("colorSeat", -1);
-    if ("awaitColor".equals(ludoPhase) && colorSeat == mySeat) {
-      for (String color : new String[]{"red", "blue", "green", "yellow"}) {
-        actionButton("لون " + color, () -> {
+    // The engine keeps its setup step in ludoPhase while phase stays "playing".
+    if ("finished".equals(phase)) {
+      actionLabel(LudoRules.winnerText(state));
+      actionButton("تحديث", this::fetchState);
+      return;
+    }
+    String ludoPhase = state.optString("ludoPhase", "playing");
+    int turn = state.optInt("turnSeat", -1);
+    if ("awaitColor".equals(ludoPhase)) {
+      if (state.optInt("colorSeat", -1) != mySeat) {
+        actionLabel("بانتظار اختيار " + LudoRules.playerName(state, state.optInt("colorSeat", -1)) + " للون");
+        return;
+      }
+      String[] colors = {"red", "blue", "green", "yellow"};
+      String[] labels = {"الأحمر", "الأزرق", "الأخضر", "الأصفر"};
+      for (int i = 0; i < colors.length; i++) {
+        final String color = colors[i];
+        actionButton(labels[i], () -> {
           JSONObject extras = new JSONObject();
           try { extras.put("color", color); } catch (Exception ignored) {}
           send("chooseColor", extras);
@@ -782,20 +872,46 @@ public class GameActivity extends Activity {
       }
       return;
     }
-    if ("colorSelect".equals(ludoPhase)) {
-      actionButton("ارمِ لتحديد اللون", () -> send("roll", new JSONObject()));
+    if (turn != mySeat) {
+      actionLabel("الدور: " + LudoRules.playerName(state, turn));
       return;
     }
-    actionButton("رمي النرد", () -> send("roll", new JSONObject()));
-    for (int i = 0; i < 4; i++) {
-      final int piece = selectedPiece >= 0 ? selectedPiece : i;
-      actionButton("قطعة " + (i + 1), () -> {
-        JSONObject extras = new JSONObject();
-        try { extras.put("piece", piece); } catch (Exception ignored) {}
-        send("move", extras);
-      });
+    if ("colorSelect".equals(ludoPhase)) {
+      actionButton("ارمِ النرد لتحديد اللون", () -> send("roll", new JSONObject()));
+      return;
     }
-    actionButton("تخطي", () -> send("pass", new JSONObject()));
+    JSONArray queue = state.optJSONArray("rollQueue");
+    boolean rolling = state.optBoolean("rolling", false);
+    int die = queue == null || queue.length() == 0 ? -1 : queue.optInt(0, -1);
+    if (rolling || die < 1) {
+      actionButton(rolling ? "ارمِ النرد مرة إضافية" : "ارمِ النرد", () -> send("roll", new JSONObject()));
+      return;
+    }
+    actionLabel("الرقم الحالي: " + die + (queue.length() > 1 ? " • المتبقي " + (queue.length() - 1) : ""));
+    List<Integer> pieces = LudoRules.playablePieces(state, mySeat, die);
+    if (pieces.isEmpty()) {
+      actionButton("لا حركة قانونية؛ تمرير الدور", () -> send("pass", new JSONObject()));
+      return;
+    }
+    for (int piece : pieces) {
+      final int index = piece;
+      String label = "قطعة " + (piece + 1) + (LudoRules.wouldCapture(state, mySeat, piece, die) ? " ⚔" : "");
+      actionButton(label, () -> ludoPlayPiece(index));
+    }
+    if (selectedPiece >= 0 && pieces.contains(selectedPiece)) {
+      actionButton("حرّك القطعة المختارة " + (selectedPiece + 1), () -> ludoPlayPiece(selectedPiece));
+    }
+  }
+
+  private void ludoPlayPiece(int piece) {
+    if (state == null || !LudoRules.isLudo(state)) return;
+    if (state.optInt("turnSeat", -1) != mySeat) { toast("ليس دورك الآن"); return; }
+    if (state.optBoolean("rolling", false)) { toast("أكمل رميات النرد أولاً"); return; }
+    int die = LudoRules.currentDie(state);
+    if (!LudoRules.playablePieces(state, mySeat, die).contains(piece)) { toast("هذه القطعة لا تملك حركة قانونية"); return; }
+    JSONObject extras = new JSONObject();
+    try { extras.put("piece", piece); } catch (Exception ignored) {}
+    send("move", extras);
   }
 
   private void farkleActions(String phase) {
@@ -1061,6 +1177,15 @@ public class GameActivity extends Activity {
     return hand == null || selectedIndex >= hand.length() ? null : hand.optJSONObject(selectedIndex);
   }
 
+  private void actionLabel(String text) {
+    TextView label = new TextView(this);
+    label.setText(text);
+    label.setTextColor(0xFFFFFFFF);
+    label.setTextSize(13f);
+    label.setPadding(12, 0, 12, 0);
+    actionRow.addView(label, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+  }
+
   private void actionButton(String label, Runnable runnable) {
     Button button = new Button(this);
     button.setText(label);
@@ -1102,10 +1227,18 @@ public class GameActivity extends Activity {
       try {
         JSONObject response = api.object("POST", "/api/multiplayer/" + tableId + "/action", body);
         JSONObject next = response.optJSONObject("state");
+        JSONObject result = response.optJSONObject("result");
         final int newVersion = response.optInt("version", version);
+        final String announcement = result == null ? "" : result.optString("announcement", "");
         runOnUiThread(() -> {
           if (next != null) { state = next; board.setState(state); }
           version = newVersion;
+          String text = announcement.isEmpty() && next != null ? next.optString("lastAnnouncement", "") : announcement;
+          if (!text.isEmpty()) {
+            chatLog.append(text + "\n");
+            sound.announce(text);
+            toast(text);
+          }
           refreshActions();
           fetchState();
         });
@@ -1122,6 +1255,13 @@ public class GameActivity extends Activity {
   }
 
   private void showStartDialog() {
+    if (!owner) { sound.play(SoundManager.ERROR); toast("مالك الطاولة فقط يبدأ اللعبة"); return; }
+    if (!beforeStart()) { sound.play(SoundManager.ERROR); toast("بدأت اللعبة بالفعل"); return; }
+    if (players.length() < 2 && !"millionaire".equals(gameKey)) {
+      sound.play(SoundManager.ERROR);
+      toast("يلزم لاعب حقيقي واحد على الأقل وريبوت أو لاعب ثانٍ لبدء اللعبة؛ أضف ريبوتاً أو ادعُ لاعباً آخر.");
+      return;
+    }
     ScrollView scroll = new ScrollView(this);
     LinearLayout form = new LinearLayout(this);
     form.setOrientation(LinearLayout.VERTICAL);
@@ -1141,6 +1281,7 @@ public class GameActivity extends Activity {
     CheckBox ludoSafe = null;
     CheckBox ludoFast = null;
     CheckBox forcedCapture = null;
+    CheckBox ludoTeams = null;
 
     if ("farkle".equals(gameKey)) {
       farkleTarget = optionNumber("معدل الفوز (النقاط)", "1000");
@@ -1163,6 +1304,10 @@ public class GameActivity extends Activity {
       ludoFast = optionCheck("لودو سريع — الفوز بإيصال قطعتين", false);
       forcedCapture = optionCheck("القتل الإجباري إذا توفرت حركة أكل قانونية", false);
       form.addView(ludoFree); form.addView(ludoSafe); form.addView(ludoFast); form.addView(forcedCapture);
+      if (players.length() == 4) {
+        ludoTeams = optionCheck("فرق متجاورة (1 مع 2 و3 مع 4) — الفوز بإيصال قطع الفريق", false);
+        form.addView(ludoTeams);
+      }
     } else {
       TextView note = new TextView(this);
       note.setText("هذه اللعبة تبدأ بالإعدادات الافتراضية التي يفرضها الخادم الموثوق.");
@@ -1181,6 +1326,7 @@ public class GameActivity extends Activity {
     final CheckBox ludoSafeBox = ludoSafe;
     final CheckBox ludoFastBox = ludoFast;
     final CheckBox forced = forcedCapture;
+    final CheckBox teamsBox = ludoTeams;
 
     new AlertDialog.Builder(this)
       .setTitle("إعدادات لعبة " + Games.label(gameKey))
@@ -1206,6 +1352,7 @@ public class GameActivity extends Activity {
             options.put("ludoSafe", ludoSafeBox.isChecked());
             options.put("ludoFast", ludoFastBox.isChecked());
             options.put("forcedCapture", forced.isChecked());
+            if (teamsBox != null) options.put("ludoTeams", teamsBox.isChecked());
           }
         } catch (Exception ignored) {}
         startGame(options);
@@ -1250,6 +1397,7 @@ public class GameActivity extends Activity {
           sound.announce("بدأت اللعبة");
           refreshActions();
           fetchState();
+          fetchMeta();
         });
       } catch (Exception e) {
         final String message = e.getMessage() == null ? "تعذر بدء اللعبة" : e.getMessage();
@@ -1259,15 +1407,28 @@ public class GameActivity extends Activity {
   }
 
   private void addBot() {
+    if (!owner) { sound.play(SoundManager.ERROR); toast("مالك الطاولة فقط يضيف الروبوتات"); return; }
+    if (!beforeStart()) { sound.play(SoundManager.ERROR); toast("لا يمكن إضافة روبوت بعد بدء اللعبة"); return; }
+    if (!Games.isBotGame(gameKey)) { sound.play(SoundManager.ERROR); toast("هذه اللعبة لا تدعم الروبوتات"); return; }
+    if (players.length() >= maxPlayers) { sound.play(SoundManager.ERROR); toast("الطاولة ممتلئة"); return; }
     executor.execute(() -> {
       try {
         JSONObject body = new JSONObject();
         body.put("count", 1);
-        api.object("POST", "/api/tables/" + tableId + "/bots", body);
-        runOnUiThread(() -> { toast("تمت إضافة بوت يلعب ويحكي"); fetchMeta(); });
+        JSONObject response = api.object("POST", "/api/tables/" + tableId + "/bots", body);
+        JSONArray bots = response.optJSONArray("bots");
+        JSONObject first = bots == null || bots.length() == 0 ? null : bots.optJSONObject(0);
+        final String name = first == null ? "روبوت" : first.optString("display_name", "روبوت");
+        final int seat = first == null ? -1 : first.optInt("seat", -1);
+        runOnUiThread(() -> {
+          sound.play(SoundManager.BOT_ADD);
+          toast("تمت إضافة " + name + (seat >= 0 ? " في المقعد " + seat : "") + "؛ سيلعب عبر المحرك الخادمي");
+          fetchMeta();
+          fetchState();
+        });
       } catch (Exception e) {
         final String message = e.getMessage() == null ? "تعذر إضافة البوت" : e.getMessage();
-        runOnUiThread(() -> toast(message));
+        runOnUiThread(() -> { sound.play(SoundManager.ERROR); sound.announce(message); toast(message); });
       }
     });
   }
