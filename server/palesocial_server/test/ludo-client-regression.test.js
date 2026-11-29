@@ -2,6 +2,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
+const crypto=require('node:crypto');
 const root=path.resolve(__dirname,'..');
 const clientRoot=path.resolve(root,'../..');
 const android=path.resolve(clientRoot,'android');
@@ -78,6 +79,32 @@ assert.match(board,/Math\.hypot\(point\[0\] - x, point\[1\] - y\)/);
 assert.match(board,/ludoTokenAt\(downPoint\[0\], downPoint\[1\]\)/);
 assert.match(sound,/value\.equals\("move"\)/);
 assert.match(games,/لودو: في البداية ارمِ ٦/);
+
+// Native Ludo must use its own commercially cleared audio pack, not generic cues.
+const manifest=JSON.parse(read(path.join(clientRoot,'sounds/ASSET_LICENSE_MANIFEST.json')));
+const ludoAudio=manifest.assets?manifest.assets.filter(a=>a.path.startsWith('games/Ludo/audio/')):manifest.filter(a=>a.path.startsWith('games/Ludo/audio/'));
+assert.ok(ludoAudio.length>=9,'Ludo audio license entries must remain recorded');
+const soundNames={
+  'dice-roll.mp3':'ludo_dice_roll.mp3','move-step.wav':'ludo_move_step.wav',
+  'capture.wav':'ludo_capture.wav','house-open.wav':'ludo_house_open.wav',
+  'house-close.wav':'ludo_house_close.wav','house-finish.wav':'ludo_house_finish.wav',
+  'win-applause.wav':'ludo_win_applause.wav','lose.wav':'ludo_lose.wav',
+  'turn.wav':'ludo_turn.wav'
+};
+for(const [source,resource] of Object.entries(soundNames)){
+  const original=path.join(clientRoot,'games/Ludo/audio',source);
+  const bundled=path.join(android,'app/src/main/res/raw',resource);
+  assert.ok(fs.existsSync(bundled),'missing native Ludo sound '+resource);
+  const hash=crypto.createHash('sha256').update(fs.readFileSync(original)).digest('hex');
+  assert.equal(hash,crypto.createHash('sha256').update(fs.readFileSync(bundled)).digest('hex'),resource+' must match the licensed original');
+  assert.match(sound,new RegExp('R\\.raw\\.'+resource.replace(/\..*$/,'')));
+}
+for(const cue of ['ludoRoll','ludoMove','ludoCapture','ludoHouseOpen','ludoHouseClose','ludoHouseFinish','ludoWin','ludoLose','ludoTurn']){
+  assert.ok(sound.includes('"'+cue+'"'),'SoundManager must expose '+cue);
+}
+assert.match(activity,/if \(LudoRules\.isLudo\(state\)\) sound\.playForLudoAction\(type\)/);
+assert.match(activity,/eventType = iWon \? "ludoWin" : "ludoLose"/);
+assert.match(activity,/ludoNoticeType\(noticeType\)/);
 
 // A real robot must be able to finish colour selection, roll and move through
 // engine.action(), not through a client-side shortcut.

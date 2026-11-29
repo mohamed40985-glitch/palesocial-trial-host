@@ -50,6 +50,16 @@ final class SoundManager {
   static final String DOMINO_BLOCK = "dominoBlock";
   static final String DOMINO_MATCH = "dominoMatch";
   static final String MENU = "menu";
+  // Ludo's own commercially cleared audio pack, mapped 1:1 to table events.
+  static final String LUDO_ROLL = "ludoRoll";
+  static final String LUDO_MOVE = "ludoMove";
+  static final String LUDO_CAPTURE = "ludoCapture";
+  static final String LUDO_HOUSE_OPEN = "ludoHouseOpen";
+  static final String LUDO_HOUSE_CLOSE = "ludoHouseClose";
+  static final String LUDO_HOUSE_FINISH = "ludoHouseFinish";
+  static final String LUDO_WIN = "ludoWin";
+  static final String LUDO_LOSE = "ludoLose";
+  static final String LUDO_TURN = "ludoTurn";
 
   private final SoundPool pool;
   private final Map<String, Integer> sounds = new HashMap<>();
@@ -84,6 +94,15 @@ final class SoundManager {
     load(context, CHIPS, R.raw.fx_chips);
     load(context, PAGE, R.raw.fx_page);
     load(context, DOUBLE, R.raw.fx_double);
+    load(context, LUDO_ROLL, R.raw.ludo_dice_roll);
+    load(context, LUDO_MOVE, R.raw.ludo_move_step);
+    load(context, LUDO_CAPTURE, R.raw.ludo_capture);
+    load(context, LUDO_HOUSE_OPEN, R.raw.ludo_house_open);
+    load(context, LUDO_HOUSE_CLOSE, R.raw.ludo_house_close);
+    load(context, LUDO_HOUSE_FINISH, R.raw.ludo_house_finish);
+    load(context, LUDO_WIN, R.raw.ludo_win_applause);
+    load(context, LUDO_LOSE, R.raw.ludo_lose);
+    load(context, LUDO_TURN, R.raw.ludo_turn);
     alias(CREATE, START);
     alias(JOIN, NOTICE);
     alias(STOP, ERROR);
@@ -160,11 +179,33 @@ final class SoundManager {
     }
   }
 
+  /** Authoritative Ludo actions use the game's own licensed sound pack. */
+  void playForLudoAction(String actionType) {
+    if (actionType == null) { play(LUDO_TURN); return; }
+    switch (actionType) {
+      case "roll": play(LUDO_ROLL); break;
+      case "move": play(LUDO_MOVE); break;
+      case "capture": play(LUDO_CAPTURE); break;
+      case "chooseColor": play(LUDO_TURN); break;
+      case "finish": play(LUDO_HOUSE_FINISH); break;
+      default: play(LUDO_TURN);
+    }
+  }
+
   /** Audible cue for an event reported by the server, including bot moves. */
   void playForEvent(String eventType) {
     if (eventType == null) { play(NOTICE); return; }
     String value = eventType.toLowerCase(Locale.ROOT);
-    if (value.contains("botadd") || value.contains("bot_add")) play(BOT_ADD);
+    if (value.equals("ludoroll")) play(LUDO_ROLL);
+    else if (value.equals("ludomove")) play(LUDO_MOVE);
+    else if (value.equals("ludocapture")) play(LUDO_CAPTURE);
+    else if (value.equals("ludohouseopen")) play(LUDO_HOUSE_OPEN);
+    else if (value.equals("ludohouseclose")) play(LUDO_HOUSE_CLOSE);
+    else if (value.equals("ludohousefinish")) play(LUDO_HOUSE_FINISH);
+    else if (value.equals("ludowin")) play(LUDO_WIN);
+    else if (value.equals("ludolose")) play(LUDO_LOSE);
+    else if (value.equals("ludoturn")) play(LUDO_TURN);
+    else if (value.contains("botadd") || value.contains("bot_add")) play(BOT_ADD);
     else if (value.contains("botremove") || value.contains("bot_remove")) play(BOT_REMOVE);
     else if (value.contains("create")) play(CREATE);
     else if (value.contains("join")) play(JOIN);

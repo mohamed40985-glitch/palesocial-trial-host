@@ -299,10 +299,15 @@ function testNativeAudio() {
   assert.ok(loaded.length >= 10);
   const rawDir = path.join(ROOT, 'android','app','src','main','res','raw');
   for (const name of loaded) {
-    const file = path.join(rawDir, name + '.wav');
-    assert.ok(fs.existsSync(file), 'missing native sound ' + name);
-    const head = fs.readFileSync(file).subarray(0,12).toString('ascii');
-    assert.ok(head.startsWith('RIFF') && head.endsWith('WAVE'), name + ' is not a valid WAV');
+    const file = ['.wav', '.mp3'].map(ext => path.join(rawDir, name + ext)).find(candidate => fs.existsSync(candidate));
+    assert.ok(file, 'missing native sound ' + name);
+    const bytes = fs.readFileSync(file);
+    if (file.endsWith('.mp3')) {
+      assert.ok(bytes.subarray(0,3).toString('ascii') === 'ID3' || (bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0), name + ' is not a valid MP3');
+    } else {
+      const head = bytes.subarray(0,12).toString('ascii');
+      assert.ok(head.startsWith('RIFF') && head.endsWith('WAVE'), name + ' is not a valid WAV');
+    }
   }
   for (const alias of [...manager.matchAll(/alias\(([A-Z_]+), ([A-Z_]+)\)/g)]) {
     assert.ok(manager.includes('static final String ' + alias[1]), 'unknown alias source ' + alias[1]);

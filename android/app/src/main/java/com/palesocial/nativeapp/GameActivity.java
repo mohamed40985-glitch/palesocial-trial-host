@@ -745,10 +745,18 @@ public class GameActivity extends Activity {
               String announcement = state.optString("lastAnnouncement", "").toLowerCase(java.util.Locale.ROOT);
               JSONObject lastMove = state.optJSONObject("lastMove");
               JSONArray captured = lastMove == null ? null : lastMove.optJSONArray("captured");
-              if ((captured != null && captured.length() > 0) || announcement.contains("أكل") || announcement.contains("أعاد")) eventType = "capture";
-              else if (announcement.contains("رمى")) eventType = "roll";
-              else if (announcement.contains("حرّك") || announcement.contains("أخرج")) eventType = "move";
-              else if (announcement.contains("فاز") || "finished".equals(phase)) eventType = "finish";
+              eventType = "ludoTurn";
+              if ("finished".equals(phase) || announcement.contains("فاز")) {
+                JSONArray winners = state.optJSONArray("winnerSeats");
+                boolean iWon = state.optInt("winnerSeat", -1) == mySeat;
+                if (winners != null) for (int i = 0; i < winners.length(); i++) if (winners.optInt(i) == mySeat) iWon = true;
+                eventType = iWon ? "ludoWin" : "ludoLose";
+              } else if ((captured != null && captured.length() > 0) || announcement.contains("أكل")) eventType = "ludoCapture";
+              else if (announcement.contains("أعاد")) eventType = "ludoHouseClose";
+              else if (announcement.contains("النهاية")) eventType = "ludoHouseFinish";
+              else if (announcement.contains("أخرج")) eventType = "ludoHouseOpen";
+              else if (announcement.contains("رمى")) eventType = "ludoRoll";
+              else if (announcement.contains("حرّك")) eventType = "ludoMove";
             }
             sound.playForEvent(eventType);
             narrateTurnChange(turn, phase);
@@ -782,7 +790,8 @@ public class GameActivity extends Activity {
           if (latest > lastNoticeVersion) lastNoticeVersion = latest;
           for (JSONObject notice : fresh) {
             String speech = notice.optString("speech", "");
-            sound.playForEvent(notice.optString("type", "turn"));
+            String noticeType = notice.optString("type", "turn");
+            sound.playForEvent(LudoRules.isLudo(state) ? ludoNoticeType(noticeType) : noticeType);
             if (!speech.isEmpty()) {
               chatLog.append(speech + "\n");
               if (cityVoiceAllowed() && prefs.botVoice()) sound.speak(speech);
@@ -792,6 +801,18 @@ public class GameActivity extends Activity {
         });
       } catch (Exception ignored) {}
     });
+  }
+
+  /** Map a server notice to the matching cue in Ludo's own sound pack. */
+  private static String ludoNoticeType(String type) {
+    if (type == null) return "ludoTurn";
+    String value = type.toLowerCase(java.util.Locale.ROOT);
+    if (value.contains("capture") || value.contains("eat")) return "ludoCapture";
+    if (value.contains("roll") || value.contains("dice")) return "ludoRoll";
+    if (value.contains("housefinish")) return "ludoHouseFinish";
+    if (value.contains("move")) return "ludoMove";
+    if (value.contains("win") || value.contains("finish")) return "ludoWin";
+    return "ludoTurn";
   }
 
   /** Seat changes are only legal while the server still reports a waiting table. */
@@ -1222,7 +1243,8 @@ public class GameActivity extends Activity {
       body.put("expectedVersion", version);
       body.put("action", action);
     } catch (Exception ignored) {}
-    sound.playForAction(type);
+    if (LudoRules.isLudo(state)) sound.playForLudoAction(type);
+    else sound.playForAction(type);
     executor.execute(() -> {
       try {
         JSONObject response = api.object("POST", "/api/multiplayer/" + tableId + "/action", body);
@@ -1394,6 +1416,7 @@ public class GameActivity extends Activity {
           if (next != null) { state = next; board.setState(state); }
           version = newVersion;
           sound.playStart();
+          if (LudoRules.isLudo(state)) sound.play(SoundManager.LUDO_TURN);
           sound.announce("بدأت اللعبة");
           refreshActions();
           fetchState();

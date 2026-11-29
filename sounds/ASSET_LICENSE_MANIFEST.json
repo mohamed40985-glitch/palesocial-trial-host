@@ -2,7 +2,7 @@
   "schema_version": 1,
   "generated_on": "2026-11-12",
   "policy": "Evidence-based ledger of audio files still bundled in Palesocial. commercial_cleared means a specific license was checked from a local license document/source record (MIT, CC0 1.0, or public domain). owner_attested_commercial only records the project owner's 2026-11-12 confirmation; it is not independent per-file license verification. Base64 audio embedded inside HTML data URIs is not inventoried here and is not covered by any clearance claim. Five Table X APK-extracted distance MP3s were removed in the 2026-11-28 audit; see removed_unverified_audio.",
-  "assets_total": 504,
+  "assets_total": 513,
   "assets": [
     {
       "path": "android/app/src/main/res/raw/sound_card.wav",
@@ -609,6 +609,96 @@
       "license_status": "owner_attested_commercial",
       "license": "Commercial use permitted (owner attestation; exact per-file license not re-recorded in this archive)",
       "source": "Downloaded by project owner from licensed audio libraries; owner confirms commercial-use permission.",
+      "commercial_use": "owner_attested_permitted",
+      "attribution": "not_required_for_most_assets; verify item-specific terms if attribution is requested"
+    },
+    {
+      "path": "android/app/src/main/res/raw/ludo_dice_roll.mp3",
+      "bytes": 11015,
+      "sha256": "da03dec9a1e500cd15fd179981dc2fc314b67def7795c10ad805f74db4d589cd",
+      "license_status": "owner_attested_commercial",
+      "license": "Commercial use permitted (owner attestation; exact per-file license not re-recorded in this archive)",
+      "source": "Native Android copy of games/Ludo/audio/dice-roll.mp3; owner confirms the same commercial-use permission.",
+      "commercial_use": "owner_attested_permitted",
+      "attribution": "not_required_for_most_assets; verify item-specific terms if attribution is requested"
+    },
+    {
+      "path": "android/app/src/main/res/raw/ludo_move_step.wav",
+      "bytes": 59436,
+      "sha256": "6a1e656f7a3f3f4cb795f7f7ca2e7a821bd019820f4e0c7280d61457a7c5c1e9",
+      "license_status": "owner_attested_commercial",
+      "license": "Commercial use permitted (owner attestation; exact per-file license not re-recorded in this archive)",
+      "source": "Native Android copy of games/Ludo/audio/move-step.wav; owner confirms the same commercial-use permission.",
+      "commercial_use": "owner_attested_permitted",
+      "attribution": "not_required_for_most_assets; verify item-specific terms if attribution is requested"
+    },
+    {
+      "path": "android/app/src/main/res/raw/ludo_capture.wav",
+      "bytes": 14160,
+      "sha256": "b145ca1506ff78c5246ae5f20d521e95c63c4b1dfd9df268332e7c0abc7b798d",
+      "license_status": "owner_attested_commercial",
+      "license": "Commercial use permitted (owner attestation; exact per-file license not re-recorded in this archive)",
+      "source": "Native Android copy of games/Ludo/audio/capture.wav; owner confirms the same commercial-use permission.",
+      "commercial_use": "owner_attested_permitted",
+      "attribution": "not_required_for_most_assets; verify item-specific terms if attribution is requested"
+    },
+    {
+      "path": "android/app/src/main/res/raw/ludo_house_open.wav",
+      "bytes": 288812,
+      "sha256": "4bf9fa400a64cee36625ac5436c6770f47bbdf12191ced8c6966a60c6e67e40e",
+      "license_status": "owner_attested_commercial",
+      "license": "Commercial use permitted (owner attestation; exact per-file license not re-recorded in this archive)",
+      "source": "Native Android copy of games/Ludo/audio/house-open.wav; owner confirms the same commercial-use permission.",
+      "commercial_use": "owner_attested_permitted",
+      "attribution": "not_required_for_most_assets; verify item-specific terms if attribution is requested"
+    },
+    {
+      "path": "android/app/src/main/res/raw/ludo_house_close.wav",
+      "bytes": 147500,
+      "sha256": "97beba7a3bdf611429fdd5b3fc86f1108e78670e00d766c528d02fedbe59f1e8",
+      "license_status": "owner_attested_commercial",
+      "license": "Commercial use permitted (owner attestation; exact per-file license not re-recorded in this archive)",
+      "source": "Native Android copy of games/Ludo/audio/house-close.wav; owner confirms the same commercial-use permission.",
+      "commercial_use": "owner_attested_permitted",
+      "attribution": "not_required_for_most_assets; verify item-specific terms if attribution is requested"
+    },
+    {
+      "path": "android/app/src/main/res/raw/ludo_house_finish.wav",
+      "bytes": 545024,
+      "sha256": "4888a41a651b205820414eb59b0e2137a751ac9879403148306ee620e36c3cad",
+      "license_status": "owner_attested_commercial",
+      "license": "Commercial use permitted (owner attestation; exact per-file license not re-recorded in this archive)",
+      "source": "Native Android copy of games/Ludo/audio/house-finish.wav; owner confirms the same commercial-use permission.",
+      "commercial_use": "owner_attested_permitted",
+      "attribution": "not_required_for_most_assets; verify item-specific terms if attribution is requested"
+    },
+    {
+      "path": "android/app/src/main/res/raw/ludo_win_applause.wav",
+      "bytes": 2078764,
+      "sha256": "0b2906b5f4b08dca480886df0e8c25c924be57b9ac5edaedaeb1b188de04c369",
+      "license_status": "owner_attested_commercial",
+      "license": "Commercial use permitted (owner attestation; exact per-file license not re-recorded in this archive)",
+      "source": "Native Android copy of games/Ludo/audio/win-applause.wav; owner confirms the same commercial-use permission.",
+      "commercial_use": "owner_attested_permitted",
+      "attribution": "not_required_for_most_assets; verify item-specific terms if attribution is requested"
+    },
+    {
+      "path": "android/app/src/main/res/raw/ludo_lose.wav",
+      "bytes": 543132,
+      "sha256": "0f3551198b6038fc1ee1694e2ce27d2fb3f3bf5c957e91e26bec723be1627507",
+      "license_status": "owner_attested_commercial",
+      "license": "Commercial use permitted (owner attestation; exact per-file license not re-recorded in this archive)",
+      "source": "Native Android copy of games/Ludo/audio/lose.wav; owner confirms the same commercial-use permission.",
+      "commercial_use": "owner_attested_permitted",
+      "attribution": "not_required_for_most_assets; verify item-specific terms if attribution is requested"
+    },
+    {
+      "path": "android/app/src/main/res/raw/ludo_turn.wav",
+      "bytes": 196652,
+      "sha256": "27a0c3d013147b5b6cb3cfe1ebf0b3473c4d42c515513f734bfff3312652e24b",
+      "license_status": "owner_attested_commercial",
+      "license": "Commercial use permitted (owner attestation; exact per-file license not re-recorded in this archive)",
+      "source": "Native Android copy of games/Ludo/audio/turn.wav; owner confirms the same commercial-use permission.",
       "commercial_use": "owner_attested_permitted",
       "attribution": "not_required_for_most_assets; verify item-specific terms if attribution is requested"
     },
