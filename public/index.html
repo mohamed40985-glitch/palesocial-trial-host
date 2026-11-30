@@ -235,6 +235,9 @@ const LUDO_COLOR_WORD={red:'أحمر',blue:'أزرق',green:'أخضر',yellow:'�
 function ludoColorWord(color){return LUDO_COLOR_WORD[color]||'لاعب'}
 function pathPosition(p,pos){if(pos<0)return -1;return ((LUDO_PATH_STARTS[p.color]??0)+pos)%52+1}
 function ludoPieceLabel(p,idx,pos){return ludoColorWord(p.color)+' '+(idx+1)+' '+(pos<0?'في البيت':'المربع '+pathPosition(p,pos))}
+// The authoritative online client lives in a later IIFE; expose the label helper
+// so server-backed boards describe colour, piece number and square correctly.
+window.PS_LUDO_PIECE_LABEL=ludoPieceLabel;window.PS_LUDO_COLOR_WORD=ludoColorWord;
 function isTrackPosition(p,pos){if(pos<0)return false;return pos<51}
 function squareLabel(p,pos){if(pos<0)return 'في البيت';if(pos===maxProgress(p))return 'النهاية — فوز';if(pos>maxProgress(p))return 'النهاية';if(pos>=51)return 'مسار النهاية '+(pos-50)+'/6';return 'المربع '+pathPosition(p,pos)}
 function announceGameEvent(s){const a=$('gameAnnouncer');if(!a)return;a.textContent='';setTimeout(()=>{a.textContent=String(s)},30)}window.PS_ANNOUNCE_GAME=announceGameEvent;function logMove(s){moveLog.push(s);if(moveLog.length>150)moveLog.shift();$('logPanel').textContent=moveLog.join('\n');announceGameEvent(s);if(table?.started&&table.game!=='ألف ميل')gameToast(s)}
@@ -3190,10 +3193,10 @@ function renderAuthoritativeLudo(state){
  if(ludoPickedRoll!==null&&mine&&!state.rolling&&queue[0]===ludoPickedRoll){
   const legal=ludoServerLegal(state,seat,ludoPickedRoll);pieces.append(el('p','اختر الحجر للرقم '+ludoPickedRoll+':'));
   if(!legal.length)pieces.append(el('p','لا توجد حركة قانونية بهذا الرقم.'));
-  legal.forEach(x=>{const label=ludoPieceLabel({color:state.colors?.[seat]},x.piece,x.from);const b=button(label,()=>ludoServerAction('move',{piece:x.piece}));b.setAttribute('aria-label','حرّك '+label);pieces.append(b);});
+  legal.forEach(x=>{const label=window.PS_LUDO_PIECE_LABEL?.({color:state.colors?.[seat]},x.piece,x.from)||window.PS_LUDO_COLOR_WORD?.(state.colors?.[seat])+' '+(x.piece+1);const b=button(label,()=>ludoServerAction('move',{piece:x.piece}));b.setAttribute('aria-label','حرّك '+label);pieces.append(b);});
  }
  for(const p of state.players||[]){
-  const wrap=el('div');wrap.style.cssText='display:flex;gap:4px;align-items:center';const positions=state.pieces?.[p.seat]||[];wrap.setAttribute('role','img');const pieceLabels=positions.map((v,i)=>ludoPieceLabel({color:state.colors?.[p.seat]},i,v));wrap.setAttribute('aria-label',p.username+' — '+ludoColorWord(state.colors?.[p.seat])+' — '+pieceLabels.join('، '));
+  const wrap=el('div');wrap.style.cssText='display:flex;gap:4px;align-items:center';const positions=state.pieces?.[p.seat]||[];wrap.setAttribute('role','img');const pieceLabels=positions.map((v,i)=>window.PS_LUDO_PIECE_LABEL?.({color:state.colors?.[p.seat]},i,v)||window.PS_LUDO_COLOR_WORD?.(state.colors?.[p.seat])+' '+(i+1));wrap.setAttribute('aria-label',p.username+' — '+(window.PS_LUDO_COLOR_WORD?.(state.colors?.[p.seat])||'لاعب')+' — '+pieceLabels.join('، '));
   for(const pos of state.pieces?.[p.seat]||[]){const dot=el('span','●');dot.style.cssText='color:'+(state.colors?.[p.seat]||'#64748b')+';font-size:22px;line-height:1';dot.setAttribute('aria-hidden','true');wrap.append(dot);}
   board.append(wrap);
  }

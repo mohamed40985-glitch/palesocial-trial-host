@@ -25,6 +25,9 @@ assert.match(activity,/hiddenNarratorBuffer\.endsWith\("عشاشة"\)/);
 assert.match(activity,/noteHiddenNarratorCode\(event\)/);
 
 // Ludo rolls and moves are spoken with the exact TableEx wording.
+assert.match(web,/window\.PS_LUDO_PIECE_LABEL=ludoPieceLabel;window\.PS_LUDO_COLOR_WORD=ludoColorWord/,'the authoritative IIFE must receive the Ludo label helper');
+assert.match(web,/window\.PS_LUDO_PIECE_LABEL\?\.\(\{color:state\.colors\?\.\[seat\]\}/,'server-backed piece choices must use the bridged label helper');
+assert.match(web,/const pieceLabels=positions\.map\(\(v,i\)=>window\.PS_LUDO_PIECE_LABEL/,'server-backed board rendering must use the bridged label helper');
 assert.match(web,/function speakLudoNotice\(text\)\{/);
 assert.match(web,/PS_GAME_SOUNDS_ENABLED\?\.\(\)===false&&window\.PS_FORCE_NARRATOR!==true/,'the hidden narrator must override the game-sound switch');
 assert.match(web,/if\(isLudoNotice\)speakLudoNotice\(noticeSpeech\)/);
