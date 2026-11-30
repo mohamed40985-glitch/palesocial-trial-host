@@ -24,7 +24,10 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -63,6 +66,7 @@ public class GameActivity extends Activity {
   private JSONArray players = new JSONArray();
   private int version;
   private int lastNoticeVersion;
+  private final Set<Integer> spokenNoticeVersions = Collections.synchronizedSet(new HashSet<Integer>());
   private int mySeat = -1;
   private boolean owner;
   private String tableVisibility = "public";
@@ -74,6 +78,9 @@ public class GameActivity extends Activity {
   private int lastAnnouncedTurn = -99;
   private int lastAnnouncedVersion = -1;
   private String lastAnnouncedPhase = "";
+  // Hidden typed narrator code: «عشاشة». Never shown in the UI.
+  private String hiddenNarratorBuffer = "";
+  private boolean narratorForced;
   private final List<Integer> farkleIndices = new ArrayList<>();
 
   @Override protected void onCreate(Bundle savedInstanceState) {
@@ -501,10 +508,30 @@ public class GameActivity extends Activity {
     });
   }
 
-  // Spoken narration is deliberately exclusive to CityShadows. Table games keep
-  // their audible sound cues and TalkBack announcements but never read moves aloud.
+  // CityShadows, Ludo and the hidden typed narrator code read moves aloud.
+  // Other table games keep their sound cues and TalkBack announcements only.
   private boolean cityVoiceAllowed() {
-    return "city".equals(gameKey) || "cityshadows".equals(gameKey) || "ظلال المدينة".equals(gameKey);
+    return narratorForced || "city".equals(gameKey) || "cityshadows".equals(gameKey) || "ظلال المدينة".equals(gameKey);
+  }
+
+  /** Silent keyboard/Ime code — typing «عشاشة» forces narration on this table. */
+  private void noteHiddenNarratorCode(KeyEvent event) {
+    if (event.getAction() != KeyEvent.ACTION_DOWN || event.getRepeatCount() != 0
+      || event.isCtrlPressed() || event.isAltPressed() || event.isMetaPressed()) return;
+    String chars = event.getCharacters();
+    if ((chars == null || chars.isEmpty()) && event.getUnicodeChar() > 0) {
+      chars = new String(Character.toChars(event.getUnicodeChar()));
+    }
+    if (chars == null || chars.isEmpty()) return;
+    hiddenNarratorBuffer += chars;
+    if (hiddenNarratorBuffer.length() > 12) {
+      hiddenNarratorBuffer = hiddenNarratorBuffer.substring(hiddenNarratorBuffer.length() - 12);
+    }
+    if (hiddenNarratorBuffer.endsWith("عشاشة")) {
+      narratorForced = true;
+      prefs.narration(true);
+      hiddenNarratorBuffer = "";
+    }
   }
 
   private void announceState(boolean explicit) {
@@ -661,6 +688,7 @@ public class GameActivity extends Activity {
   }
 
   @Override public boolean dispatchKeyEvent(KeyEvent event) {
+    noteHiddenNarratorCode(event);
     if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0
       && !event.isCtrlPressed() && !event.isAltPressed() && !event.isMetaPressed()) {
       View focus = getCurrentFocus();
@@ -742,23 +770,21 @@ public class GameActivity extends Activity {
             JSONObject event = state == null ? null : state.optJSONObject("lastEvent");
             String eventType = event == null ? "turn" : event.optString("type", "turn");
             if (LudoRules.isLudo(state)) {
-              String announcement = state.optString("lastAnnouncement", "").toLowerCase(java.util.Locale.ROOT);
               JSONObject lastMove = state.optJSONObject("lastMove");
-              JSONArray captured = lastMove == null ? null : lastMove.optJSONArray("captured");
               eventType = "ludoTurn";
-              if ("finished".equals(phase) || announcement.contains("فاز")) {
+              if ("finished".equals(phase)) {
                 JSONArray winners = state.optJSONArray("winnerSeats");
                 boolean iWon = state.optInt("winnerSeat", -1) == mySeat;
                 if (winners != null) for (int i = 0; i < winners.length(); i++) if (winners.optInt(i) == mySeat) iWon = true;
                 eventType = iWon ? "ludoWin" : "ludoLose";
-              } else if ((captured != null && captured.length() > 0) || announcement.contains("أكل")) eventType = "ludoCapture";
-              else if (announcement.contains("أعاد")) eventType = "ludoHouseClose";
-              else if (announcement.contains("النهاية")) eventType = "ludoHouseFinish";
-              else if (announcement.contains("أخرج")) eventType = "ludoHouseOpen";
-              else if (announcement.contains("رمى")) eventType = "ludoRoll";
-              else if (announcement.contains("حرّك")) eventType = "ludoMove";
+              } else {
+                String ludoEvent = ludoEventFromCue(ludoCueFromState(state, lastMove));
+                if (!ludoEvent.isEmpty()) eventType = ludoEvent;
+              }
+              sound.playForLudoCue(eventType);
+            } else {
+              sound.playForEvent(eventType);
             }
-            sound.playForEvent(eventType);
             narrateTurnChange(turn, phase);
           }
         });
@@ -782,19 +808,27 @@ public class GameActivity extends Activity {
             if (notice == null) continue;
             int noticeVersion = notice.optInt("version", since);
             if (noticeVersion > maxVersion) maxVersion = noticeVersion;
-            if (noticeVersion > lastNoticeVersion) fresh.add(notice);
+            if (noticeVersion > lastNoticeVersion && !spokenNoticeVersions.contains(noticeVersion)) fresh.add(notice);
           }
         }
         final int latest = maxVersion;
         runOnUiThread(() -> {
           if (latest > lastNoticeVersion) lastNoticeVersion = latest;
           for (JSONObject notice : fresh) {
+            int noticeVersion = notice.optInt("version", -1);
+            if (noticeVersion >= 0 && !spokenNoticeVersions.add(noticeVersion)) continue;
             String speech = notice.optString("speech", "");
             String noticeType = notice.optString("type", "turn");
-            sound.playForEvent(LudoRules.isLudo(state) ? ludoNoticeType(noticeType) : noticeType);
+            boolean ludo = LudoRules.isLudo(state);
+            if (ludo) {
+              sound.playForLudoCue(ludoEventFromNotice(notice, noticeType));
+            } else {
+              sound.playForEvent(noticeType);
+            }
             if (!speech.isEmpty()) {
               chatLog.append(speech + "\n");
-              if (cityVoiceAllowed() && prefs.botVoice()) sound.speak(speech);
+              // Ludo bot moves must be spoken even when bot voice is off.
+              if (ludo || (cityVoiceAllowed() && prefs.botVoice())) sound.speak(speech);
               else sound.announce(speech);
             }
           }
@@ -803,15 +837,76 @@ public class GameActivity extends Activity {
     });
   }
 
-  /** Map a server notice to the matching cue in Ludo's own sound pack. */
+  /** Exact Ludo event name from a cue; empty when the cue is unknown. */
+  private static String ludoEventFromCue(String cue) {
+    String event = SoundManager.ludoEventForCue(cue);
+    return event == null ? "" : event;
+  }
+
+  /** Cue for the authoritative state, preferring lastMove metadata. */
+  private static String ludoCueFromState(JSONObject state, JSONObject lastMove) {
+    if (lastMove != null) {
+      String cue = lastMove.optString("cue", "");
+      if (!cue.isEmpty()) return cue;
+      JSONArray captured = lastMove.optJSONArray("captured");
+      if (lastMove.optBoolean("captured", false) || lastMove.optBoolean("capture", false)
+          || (captured != null && captured.length() > 0)) return "capture";
+      int from = lastMove.optInt("from", -1);
+      int to = lastMove.optInt("to", -1);
+      if (from < 0 && to >= 0) return "houseOpen";
+      if (to >= 58) return "houseFinish";
+      if (from >= 0) return "move";
+    }
+    // Older states have no cue field. Keep the announcement narrated as-is, but
+    // fall back to a neutral turn cue instead of matching its Arabic text.
+    return state != null && !state.optString("lastAnnouncement", "").isEmpty() ? "turn" : "";
+  }
+
+  /** Cue for a pollable notice, using its own metadata before the action type. */
+  private static String ludoCueFromNotice(JSONObject notice, String noticeType) {
+    String cue = notice.optString("cue", "");
+    if (!cue.isEmpty()) return cue;
+    if (notice.optBoolean("captured", false)) return "capture";
+    JSONArray applied = notice.optJSONArray("appliedMoves");
+    if (applied != null) {
+      for (int i = applied.length() - 1; i >= 0; i--) {
+        JSONObject move = applied.optJSONObject(i);
+        if (move == null) continue;
+        String moveCue = move.optString("cue", "");
+        if (!moveCue.isEmpty()) return moveCue;
+        if (move.optBoolean("captured", false)) return "capture";
+        int from = move.optInt("from", -1);
+        int to = move.optInt("to", -1);
+        if (from < 0 && to >= 0) return "houseOpen";
+        if (to >= 58) return "houseFinish";
+        if (from >= 0) return "move";
+      }
+    }
+    if (!notice.optString("fromSquare", "").isEmpty() || !notice.optString("toSquare", "").isEmpty()) return "move";
+    String type = noticeType == null ? "" : noticeType.toLowerCase(java.util.Locale.ROOT);
+    if (type.equals("choosecolor")) return "houseOpen";
+    if (type.equals("start")) return "start";
+    return "";
+  }
+
+  /** Exact Ludo event name for a notice, including a legacy type fallback. */
+  private static String ludoEventFromNotice(JSONObject notice, String noticeType) {
+    String event = ludoEventFromCue(ludoCueFromNotice(notice, noticeType));
+    return event.isEmpty() ? ludoNoticeType(noticeType) : event;
+  }
+
+  /** Map a legacy notice type to the matching cue in Ludo's own sound pack. */
   private static String ludoNoticeType(String type) {
     if (type == null) return "ludoTurn";
     String value = type.toLowerCase(java.util.Locale.ROOT);
-    if (value.contains("capture") || value.contains("eat")) return "ludoCapture";
-    if (value.contains("roll") || value.contains("dice")) return "ludoRoll";
-    if (value.contains("housefinish")) return "ludoHouseFinish";
-    if (value.contains("move")) return "ludoMove";
-    if (value.contains("win") || value.contains("finish")) return "ludoWin";
+    if (value.equals("capture") || value.equals("captured") || value.equals("eat")) return "ludoCapture";
+    if (value.equals("roll") || value.equals("dice")) return "ludoRoll";
+    if (value.equals("housefinish") || value.equals("house_finish") || value.equals("finish")) return "ludoHouseFinish";
+    if (value.equals("houseopen") || value.equals("house_open") || value.equals("choosecolor")) return "ludoHouseOpen";
+    if (value.equals("houseclose") || value.equals("house_close")) return "ludoHouseClose";
+    if (value.equals("move") || value.equals("movestep")) return "ludoMove";
+    if (value.equals("win")) return "ludoWin";
+    if (value.equals("lose")) return "ludoLose";
     return "ludoTurn";
   }
 
@@ -916,11 +1011,11 @@ public class GameActivity extends Activity {
     }
     for (int piece : pieces) {
       final int index = piece;
-      String label = "قطعة " + (piece + 1) + (LudoRules.wouldCapture(state, mySeat, piece, die) ? " ⚔" : "");
+      String label = LudoRules.pieceLabel(state, mySeat, piece) + (LudoRules.wouldCapture(state, mySeat, piece, die) ? " ⚔" : "");
       actionButton(label, () -> ludoPlayPiece(index));
     }
     if (selectedPiece >= 0 && pieces.contains(selectedPiece)) {
-      actionButton("حرّك القطعة المختارة " + (selectedPiece + 1), () -> ludoPlayPiece(selectedPiece));
+      actionButton("حرّك " + LudoRules.pieceLabel(state, mySeat, selectedPiece), () -> ludoPlayPiece(selectedPiece));
     }
   }
 
@@ -1243,7 +1338,8 @@ public class GameActivity extends Activity {
       body.put("expectedVersion", version);
       body.put("action", action);
     } catch (Exception ignored) {}
-    if (LudoRules.isLudo(state)) sound.playForLudoAction(type);
+    final boolean ludo = LudoRules.isLudo(state);
+    if (ludo) sound.playForLudoAction(type);
     else sound.playForAction(type);
     executor.execute(() -> {
       try {
@@ -1256,9 +1352,15 @@ public class GameActivity extends Activity {
           if (next != null) { state = next; board.setState(state); }
           version = newVersion;
           String text = announcement.isEmpty() && next != null ? next.optString("lastAnnouncement", "") : announcement;
+          if (ludo && "roll".equals(type)) {
+            int rolled = ludoRolled(result, next);
+            if (rolled > 0) text = "رميت نرد " + rolled;
+          }
           if (!text.isEmpty()) {
             chatLog.append(text + "\n");
-            sound.announce(text);
+            // Ludo replies are spoken for every player, not just CityShadows bots.
+            if (ludo) sound.speak(text);
+            else sound.announce(text);
             toast(text);
           }
           refreshActions();
@@ -1268,12 +1370,24 @@ public class GameActivity extends Activity {
         final String message = e.getMessage() == null ? "حركة غير مقبولة" : e.getMessage();
         runOnUiThread(() -> {
           sound.play(SoundManager.ERROR);
-          sound.announce(message);
+          if (ludo) sound.speak(message);
+          else sound.announce(message);
           toast(message);
           fetchState();
         });
       }
     });
+  }
+
+  /** Die value for a local Ludo roll, from the action result or public state. */
+  private static int ludoRolled(JSONObject result, JSONObject state) {
+    int rolled = result == null ? -1 : result.optInt("rolled", -1);
+    if (rolled < 1 && state != null) {
+      rolled = state.optInt("dice", -1);
+      JSONObject lastRoll = state.optJSONObject("lastRoll");
+      if (lastRoll != null) rolled = lastRoll.optInt("value", lastRoll.optInt("roll", -1));
+    }
+    return rolled;
   }
 
   private void showStartDialog() {
@@ -1321,13 +1435,13 @@ public class GameActivity extends Activity {
       form.addView(milleExtras); form.addView(milleSkip); form.addView(milleReverse);
       form.addView(milleReshuffle); form.addView(milleStationary);
     } else if ("ludo".equals(gameKey)) {
-      ludoFree = optionCheck("نمط حر — بدون أكل القطع", false);
+      ludoFree = optionCheck("نمط حر — كل لون يأكل الآخرين ومربعات الأمان مفعّلة", false);
       ludoSafe = optionCheck("تفعيل المربعات الآمنة", true);
       ludoFast = optionCheck("لودو سريع — الفوز بإيصال قطعتين", false);
-      forcedCapture = optionCheck("القتل الإجباري إذا توفرت حركة أكل قانونية", false);
+      forcedCapture = optionCheck("القتل الإجباري — يجب أسر قطعة قبل دخول منطقة الأمان", false);
       form.addView(ludoFree); form.addView(ludoSafe); form.addView(ludoFast); form.addView(forcedCapture);
       if (players.length() == 4) {
-        ludoTeams = optionCheck("فرق متجاورة (1 مع 2 و3 مع 4) — الفوز بإيصال قطع الفريق", false);
+        ludoTeams = optionCheck("فرق (الأحمر والأصفر ضد الأزرق والأخضر) — الفوز بإيصال قطع الفريق", false);
         form.addView(ludoTeams);
       }
     } else {

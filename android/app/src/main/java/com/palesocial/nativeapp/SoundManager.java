@@ -186,26 +186,51 @@ final class SoundManager {
       case "roll": play(LUDO_ROLL); break;
       case "move": play(LUDO_MOVE); break;
       case "capture": play(LUDO_CAPTURE); break;
-      case "chooseColor": play(LUDO_TURN); break;
+      case "chooseColor": play(LUDO_HOUSE_OPEN); break;
       case "finish": play(LUDO_HOUSE_FINISH); break;
+      case "start": play(LUDO_HOUSE_OPEN); break;
       default: play(LUDO_TURN);
     }
+  }
+
+  /**
+   * Map an engine/server cue (or an already exact ludo event name) to one of
+   * Ludo's own licensed cues. Unknown cues fall back to the turn cue.
+   */
+  static String ludoEventForCue(String cue) {
+    if (cue == null) return "";
+    String value = cue.toLowerCase(Locale.ROOT);
+    if (value.startsWith("ludo")) value = value.substring(4);
+    if (value.equals("capture") || value.equals("captured") || value.equals("eat")) return LUDO_CAPTURE;
+    if (value.equals("houseopen") || value.equals("house_open") || value.equals("open")) return LUDO_HOUSE_OPEN;
+    if (value.equals("houseclose") || value.equals("house_close") || value.equals("housereturn")
+        || value.equals("house_return") || value.equals("close")) return LUDO_HOUSE_CLOSE;
+    if (value.equals("housefinish") || value.equals("house_finish") || value.equals("finish")) return LUDO_HOUSE_FINISH;
+    if (value.equals("roll") || value.equals("dice")) return LUDO_ROLL;
+    if (value.equals("move") || value.equals("moved") || value.equals("movestep")) return LUDO_MOVE;
+    if (value.equals("win")) return LUDO_WIN;
+    if (value.equals("lose")) return LUDO_LOSE;
+    // Starting a game opens the board, then hands over the first turn.
+    if (value.equals("start")) return LUDO_HOUSE_OPEN;
+    if (value.equals("turn") || value.equals("pass")) return LUDO_TURN;
+    return "";
+  }
+
+  /** Play a server-reported Ludo cue such as roll, capture or houseOpen. */
+  void playForLudoCue(String cue) {
+    String event = ludoEventForCue(cue);
+    play(event.isEmpty() ? LUDO_TURN : event);
   }
 
   /** Audible cue for an event reported by the server, including bot moves. */
   void playForEvent(String eventType) {
     if (eventType == null) { play(NOTICE); return; }
     String value = eventType.toLowerCase(Locale.ROOT);
-    if (value.equals("ludoroll")) play(LUDO_ROLL);
-    else if (value.equals("ludomove")) play(LUDO_MOVE);
-    else if (value.equals("ludocapture")) play(LUDO_CAPTURE);
-    else if (value.equals("ludohouseopen")) play(LUDO_HOUSE_OPEN);
-    else if (value.equals("ludohouseclose")) play(LUDO_HOUSE_CLOSE);
-    else if (value.equals("ludohousefinish")) play(LUDO_HOUSE_FINISH);
-    else if (value.equals("ludowin")) play(LUDO_WIN);
-    else if (value.equals("ludolose")) play(LUDO_LOSE);
-    else if (value.equals("ludoturn")) play(LUDO_TURN);
-    else if (value.contains("botadd") || value.contains("bot_add")) play(BOT_ADD);
+    if (value.startsWith("ludo")) {
+      String ludoEvent = ludoEventForCue(value);
+      if (!ludoEvent.isEmpty()) { play(ludoEvent); return; }
+    }
+    if (value.contains("botadd") || value.contains("bot_add")) play(BOT_ADD);
     else if (value.contains("botremove") || value.contains("bot_remove")) play(BOT_REMOVE);
     else if (value.contains("create")) play(CREATE);
     else if (value.contains("join")) play(JOIN);

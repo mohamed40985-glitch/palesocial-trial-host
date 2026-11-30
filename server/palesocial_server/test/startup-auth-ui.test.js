@@ -37,6 +37,7 @@ assert.doesNotMatch(html, /loginBtn'\)\.onclick=\(\)=>msg\(/, 'legacy placeholde
 assert.doesNotMatch(html, /createAccount'\)\.onclick=\(\)=>msg\(/, 'legacy placeholder must not override account creation');
 assert.match(server, /normalize\('NFKC'\)\.toLowerCase\(\)/, 'login identifiers must be Unicode-normalized and case-insensitive');
 assert.match(server, /password_hash,email_verified_at FROM users/, 'login query must include verification status for developer-role handling');
+assert.match(server, /split_part\(btrim\(email\),\\'@\\',1\)/, 'bare email local-parts must sign in without losing the developer role');
 assert.match(server, /SMTP_HOST&&process\.env\.SMTP_USER&&process\.env\.SMTP_PASS&&process\.env\.SMTP_FROM/, 'password recovery must require configured SMTP');
 assert.match(server, /UPDATE password_reset_tokens SET used_at=now\(\) WHERE user_id=\$1 AND used_at IS NULL/, 'new reset code must invalidate older unused codes');
 console.log('startup and authentication UI regression tests passed');

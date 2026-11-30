@@ -8,8 +8,51 @@ const {scoreFarkleDice}=engine;
 const COLORS=['red','blue','green','yellow'];
 const clone=s=>JSON.parse(JSON.stringify(s));
 const seatsOf=s=>(s.players||[]).map(p=>Number(p.seat)).sort((a,b)=>a-b);
-function nextSeat(s,seat){const seats=seatsOf(s);if(!seats.length)return seat;const i=seats.indexOf(Number(seat));return seats[(i+1+seats.length)%seats.length]||seat;}
+function ludoTurnSeats(s){
+  const seats=[];
+  for(const color of COLORS){
+    const player=(s.players||[]).find(p=>s.colors?.[p.seat]===color);
+    if(player)seats.push(Number(player.seat));
+  }
+  return seats.length?seats:seatsOf(s);
+}
+function nextSeat(s,seat){
+  const seats=s.gameKey==='ludo'?ludoTurnSeats(s):seatsOf(s);
+  if(!seats.length)return seat;
+  const i=Math.max(0,seats.indexOf(Number(seat)));
+  return seats[(i+1+seats.length)%seats.length]||seat;
+}
 const handOf=(s,seat)=>s.private?.[seat]?.hand||[];
+// TableEx entry squares. Ordinary red/green leave from 1 and blue/yellow from
+// 27; free mode spreads the homes over displayed 1/14/27/40.
+const BOT_LUDO_STARTS={red:0,green:0,blue:26,yellow:26};
+const BOT_LUDO_FREE_STARTS={red:0,blue:13,green:26,yellow:39};
+const BOT_LUDO_FACING={red:'blue',blue:'red',green:'yellow',yellow:'green'};
+const BOT_LUDO_TEAMS={red:0,blue:1,green:1,yellow:0};
+const BOT_LUDO_SAFE=[0,8,13,21,26,34,39,47];
+const botLudoFree=s=>s?.settings?.ludoMode==='free'||s?.settings?.ludoModeFree===true;
+function botLudoStart(s,seat){
+  const color=s.colors?.[seat];
+  if(botLudoFree(s))return BOT_LUDO_FREE_STARTS[color]??(seatsOf(s).indexOf(Number(seat))>=0?[0,13,26,39][seatsOf(s).indexOf(Number(seat))]:0);
+  return BOT_LUDO_STARTS[color]??0;
+}
+function botLudoGlobal(s,seat,pos){return (botLudoStart(s,seat)+pos)%52;}
+function botLudoMates(s,seat){
+  if(botLudoFree(s)||!s.settings?.ludoTeams)return [Number(seat)];
+  const key=BOT_LUDO_TEAMS[s.colors?.[seat]];
+  return (s.players||[]).filter(p=>BOT_LUDO_TEAMS[s.colors?.[p.seat]]===key).map(p=>Number(p.seat));
+}
+function botLudoCaptures(s,seat,pos,roll){
+  const next=pos<0?0:pos+roll;
+  if(next>=52)return false;
+  const cell=botLudoGlobal(s,seat,next);
+  const safe=botLudoFree(s)?BOT_LUDO_SAFE.includes(cell):(Array.isArray(s.safeCells)?s.safeCells.includes(cell):BOT_LUDO_SAFE.includes(cell));
+  if(safe)return false;
+  const mates=botLudoMates(s,seat).map(Number),mine=s.colors?.[seat];
+  return s.players.some(p=>Number(p.seat)!==Number(seat)&&!mates.includes(Number(p.seat))
+    &&(botLudoFree(s)||BOT_LUDO_FACING[mine]===s.colors?.[p.seat])
+    &&(s.pieces?.[p.seat]||[]).some(other=>other>=0&&other<52&&botLudoGlobal(s,p.seat,other)===cell));
+}
 
 function subsetForSum(cards,target){
   const n=Math.min(cards.length,12);
@@ -90,9 +133,16 @@ function botCandidates(s,bot){
       if(s.ludoPhase==='colorSelect'||s.rolling===true||(s.ludoPhase==='playing'&&!s.rollQueue?.length))list.push({type:'roll'});
       if(s.ludoPhase==='playing'&&!s.rolling&&s.rollQueue?.length){
         const roll=Number(s.rollQueue[0]);
+        const score=x=>{
+          if(x.pos<0)return roll===6?200:0;
+          const next=x.pos+roll;
+          let value=next===58?180:0;
+          if(botLudoCaptures(s,seat,x.pos,roll))value+=400;
+          return value+x.pos;
+        };
         const moves=(s.pieces?.[seat]||[]).map((pos,i)=>({pos,i}))
           .filter(x=>x.pos<0?roll===6:x.pos+roll<=58)
-          .sort((a,b)=>(b.pos>=0)-(a.pos>=0)||b.pos-a.pos);
+          .sort((a,b)=>score(b)-score(a));
         for(const m of moves)list.push({type:'move',piece:m.i});
         list.push({type:'pass'});
       }

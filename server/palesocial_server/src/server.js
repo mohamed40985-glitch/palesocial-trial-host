@@ -92,10 +92,16 @@ app.post('/api/auth/login',authLoginLimit,async(req,res)=>{
     // Email input searches email only; username input searches username only.
     // This avoids arbitrary account selection if a username happens to equal another user's email.
     const isEmail=ident.includes('@');
-    const q=await pool.query(
+    let q=await pool.query(
       isEmail
         ? 'SELECT id,email,username,status,password_hash,email_verified_at FROM users WHERE lower(btrim(email))=$1 LIMIT 1'
         : 'SELECT id,email,username,status,password_hash,email_verified_at FROM users WHERE lower(btrim(username))=$1 LIMIT 1',
+      [ident]
+    );
+    // A bare local-part such as «mohamed40985» is a valid way to sign in with
+    // mohamed40985@example.com, but usernames always win when they match.
+    if(!q.rowCount&&!isEmail)q=await pool.query(
+      'SELECT id,email,username,status,password_hash,email_verified_at FROM users WHERE lower(split_part(btrim(email),\'@\',1))=$1 LIMIT 1',
       [ident]
     );
     if(!q.rowCount||q.rows[0].status!=='active'||!(await bcrypt.compare(v.data.password,q.rows[0].password_hash))){

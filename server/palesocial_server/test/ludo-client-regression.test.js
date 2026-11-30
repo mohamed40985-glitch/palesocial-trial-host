@@ -10,6 +10,8 @@ const javaDir=path.join(android,'app/src/main/java/com/palesocial/nativeapp');
 const read=p=>fs.readFileSync(p,'utf8');
 const html=read(path.join(clientRoot,'public/index.html'));
 const rootHtml=read(path.join(clientRoot,'index.html'));
+const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
+assert.equal(sha(html),sha(rootHtml),'public/index.html and root index.html must stay byte-identical');
 const robotChat=read(path.join(clientRoot,'public/assets/robot-chat.js'));
 const rootRobotChat=read(path.join(clientRoot,'assets/robot-chat.js'));
 const client=read(path.join(clientRoot,'public/assets/palesocial-client.js'));
@@ -50,6 +52,15 @@ assert.match(tables,/if\(t\.rows\[0\]\.status!=='waiting'\)\{await c\.query\('RO
 assert.match(tables,/if\(t\.rows\[0\]\.status!=='waiting'\|\|t\.rows\[0\]\.state\?\.engine\)/,'bot deletion must reject active engine state');
 assert.match(tables,/state\.engine&&Array\.isArray\(state\.players\)&&!state\.players\.some/,'replace-bot must verify the engine seat');
 assert.match(tables,/res\.status\(410\)\.json\(\{error:'تم إيقاف المزامنة القديمة/);
+assert.match(multiplayer,/moveNoticeDetails\(v\.data\.action\.type,result\)/);
+assert.match(multiplayer,/moveNoticeDetails\(n\.type,n\.result\)/);
+assert.match(multiplayer,/cue:String\(r\.payload\?\.cue\|\|''\)/);
+assert.match(multiplayer,/captured:!!r\.payload\?\.captured/);
+assert.match(multiplayer,/appliedMoves:Array\.isArray\(r\.payload\?\.appliedMoves\)/);
+assert.match(html,/const ludoBeepSounds=\{roll:'dice',move:'ludo_step'/,'local Ludo moves must play the licensed step sound');
+assert.match(html,/else if\(!captured\)\{beep\('move',\.12\)/,'local Ludo move handler must request the move sound');
+assert.match(html,/table\.started=true;started=true;turn=0;custom=null;beep\('start',\.3\)/,'local game start must play the licensed start cue');
+assert.doesNotMatch(html,/PS_LUDO_CUE_SOUND/,'unreachable legacy Ludo sound layer must stay removed');
 
 // Every web and native action goes through the authoritative engine endpoint.
 assert.match(html,/'\/api\/multiplayer\/'\+t\.id\+'\/action'/);
@@ -62,7 +73,9 @@ assert.match(activity,/state\.optInt\("turnSeat",\s*-1\)/);
 assert.match(activity,/state\.optString\("ludoPhase"/);
 assert.match(activity,/state\.optJSONArray\("rollQueue"\)/);
 assert.match(activity,/LudoRules\.playablePieces\(state,\s*mySeat,\s*die\)/);
-assert.match(activity,/final int index = piece;\n\s*String label = "قطعة "/);
+assert.match(activity,/final int index = piece;\n\s*String label = LudoRules\.pieceLabel\(state, mySeat, piece\)/);
+assert.doesNotMatch(activity,/String label = "قطعة "/);
+assert.match(activity,/حرّك " \+ LudoRules\.pieceLabel\(state, mySeat, selectedPiece\)/);
 assert.match(activity,/ludoPlayPiece\(index\)/);
 assert.doesNotMatch(activity,/selectedPiece >= 0 \? selectedPiece : i/);
 assert.match(activity,/state\.optInt\("turnSeat",\s*-1\) != mySeat/);
@@ -70,6 +83,13 @@ assert.match(activity,/state\.optBoolean\("rolling", false\)/);
 assert.match(activity,/result\.optString\("announcement", ""\)/);
 assert.match(activity,/options\.put\("ludoTeams", teamsBox\.isChecked\(\)\)/);
 assert.match(rules,/STARTS = \{0, 13, 26, 39\}/);
+assert.match(rules,/isStartCell\(JSONObject state, int seat, int cell\)/);
+assert.match(rules,/pieceLabel\(JSONObject state, int seat, int piece\)/);
+assert.match(rules,/pieces\.optJSONArray\(seat\)/);
+assert.match(rules,/startOf\(JSONObject state, int seat\)/);
+assert.match(rules,/"blue".equals\(color\) \|\| "yellow".equals\(color\)/);
+assert.match(board,/LudoRules\.isStartCell\(state, i, cell\)/);
+assert.match(board,/LudoRules\.global\(state, mySeat, to\)/);
 assert.match(rules,/DEFAULT_SAFE = \{0, 8, 13, 21, 26, 34, 39, 47\}/);
 assert.match(rules,/forcedCapture/);
 assert.match(rules,/state\.opt\("winnerTeam"\) != null/);
@@ -104,9 +124,18 @@ for(const [source,resource] of Object.entries(soundNames)){
 for(const cue of ['ludoRoll','ludoMove','ludoCapture','ludoHouseOpen','ludoHouseClose','ludoHouseFinish','ludoWin','ludoLose','ludoTurn']){
   assert.ok(sound.includes('"'+cue+'"'),'SoundManager must expose '+cue);
 }
-assert.match(activity,/if \(LudoRules\.isLudo\(state\)\) sound\.playForLudoAction\(type\)/);
+assert.match(activity,/if \(ludo\) sound\.playForLudoAction\(type\)/);
 assert.match(activity,/eventType = iWon \? "ludoWin" : "ludoLose"/);
 assert.match(activity,/ludoNoticeType\(noticeType\)/);
+assert.match(activity,/ludoCueFromState\(state, lastMove\)/);
+assert.match(activity,/ludoCueFromNotice\(notice, noticeType\)/);
+assert.match(activity,/notice\.optString\("cue", ""\)/);
+assert.match(activity,/notice\.optBoolean\("captured", false\)/);
+assert.match(sound,/static String ludoEventForCue\(String cue\)/);
+assert.match(sound,/void playForLudoCue\(String cue\)/);
+assert.doesNotMatch(activity,/announcement\.contains\("أخرج"\)/);
+assert.doesNotMatch(activity,/announcement\.contains\("حرّك"\)/);
+assert.doesNotMatch(activity,/announcement\.contains\("رمى"\)/);
 
 // A real robot must be able to finish colour selection, roll and move through
 // engine.action(), not through a client-side shortcut.

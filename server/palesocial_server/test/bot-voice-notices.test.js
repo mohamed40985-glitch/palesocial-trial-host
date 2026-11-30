@@ -9,12 +9,17 @@ const nativeGame=fs.readFileSync(path.resolve(root,'../../android/app/src/main/j
 
 assert.ok(multiplayer.includes('async function persistBotActions(c,tableId,driven,baseVersion,players)'),'bot notices must be persisted with player names');
 assert.ok(multiplayer.includes('const speech=botSpeech(notice,driven.state,players||[])'),'persisted bot actions must carry spoken Arabic text');
-assert.ok(multiplayer.includes("{type:notice.type,seat:notice.seat,name:notice.name,speech}"),'speech must be stored in the game event payload');
+assert.ok(multiplayer.includes("{type:notice.type,seat:notice.seat,name:notice.name,speech,...details}"),'speech and public Ludo cue metadata must be stored in the game event payload');
 assert.ok(multiplayer.includes("router.get('/:tableId/notices'"),'native client needs a pollable notice endpoint');
 assert.ok(multiplayer.includes("AND event_type='multiplayer:bot-action'"),'only authoritative bot moves are replayed');
 assert.ok(multiplayer.includes("speech:String(r.payload?.speech||'')"),'notices endpoint must return speech');
+assert.ok(multiplayer.includes("cue:String(r.payload?.cue||'')"),'notices endpoint must return the exact audible cue');
+assert.ok(multiplayer.includes("captured:!!r.payload?.captured"),'notices endpoint must return capture state');
+assert.ok(multiplayer.includes("appliedMoves:Array.isArray(r.payload?.appliedMoves)"),'notices endpoint must return applied Ludo move metadata');
 assert.ok(nativeGame.includes('/notices?since='),'native game must poll bot speech notices');
 assert.ok(nativeGame.includes('sound.speak('),'native game must speak bot notices with TextToSpeech');
+assert.ok(nativeGame.includes('notice.optString("cue", "")'),'native game must use the exact server cue for bot sounds');
+assert.ok(nativeGame.includes('ludoEventFromNotice(notice, noticeType)'),'native game must map bot notice cues to Ludo sounds');
 assert.ok(tables.includes("'أفضل حركة','افضل حركة','نصيحة'"),'strategy questions must get a relevant offline bot answer');
 assert.ok(tables.includes(",'أفضل حركة','افضل حركة','نصيحة'"),'strategy questions must be recognised as locally answerable');
 assert.ok(tables.includes('const strategyQuestion='),'strategy questions must bypass external AI and web search');

@@ -51,7 +51,8 @@ function testPlayerCounts() {
 }
 
 function testWins() {
-  // Ludo: normal mode, fast mode, no-capture free mode, and four-player teams.
+  // Ludo: normal mode, fast mode, free mode with all-colour captures, and
+  // four-player teams paired by colours (red+yellow vs blue+green).
   {
     const s = base('ludo', players(2), {ludoFast:true});
     s.ludoPhase='playing'; s.turnSeat=0; s.colors={0:'red',1:'blue'};
@@ -64,12 +65,12 @@ function testWins() {
     const s = base('ludo', players(4), {ludoTeams:true, ludoFast:true});
     s.ludoPhase='playing'; s.turnSeat=0; s.colors={0:'red',1:'blue',2:'green',3:'yellow'};
     s.pieces[0]=[55,57,-1,-1]; s.finished[0]=1;
-    s.pieces[2]=[58,58,58,58]; s.finished[2]=2;
+    s.pieces[3]=[58,58,58,58]; s.finished[3]=2;
     withRandom([0], () => act(s, 0, {type:'roll'}));
     act(s, 0, {type:'move', piece:1});
     finished(s, 'ludo teams');
     assert.equal(s.winnerTeam, 0);
-    assert.deepEqual(s.winnerSeats.slice().sort(), [0,2]);
+    assert.deepEqual(s.winnerSeats.slice().sort(), [0,3]);
   }
   {
     const s = base('ludo', players(2), {ludoMode:'free'});
@@ -79,7 +80,14 @@ function testWins() {
     withRandom([0], () => act(s, 0, {type:'roll'}));
     act(s, 0, {type:'move', piece:3});
     finished(s, 'ludo free play');
-    assert.equal(s.pieces[1][0], 44, 'free play must not capture');
+    assert.equal(s.pieces[1][0], 44, 'home stretch must not capture');
+    // Free mode still lets an ordinary track move capture any other colour.
+    const f = base('ludo', players(2), {ludoMode:'free'});
+    f.ludoPhase='playing'; f.turnSeat=0; f.colors={0:'red',1:'blue'};
+    f.pieces[0]=[3,-1,-1,-1]; f.pieces[1]=[43,-1,-1,-1];
+    const freeMove = withRandom([0], () => act(f, 0, {type:'roll'}));
+    assert.equal(freeMove.captured, true, 'free play must capture across colours');
+    assert.equal(f.pieces[1][0], -1);
   }
   // Mille Bornes: individual and team match points.
   for (const teamMode of [false, true]) {
@@ -346,8 +354,8 @@ function testVoiceScopeCityOnly() {
   const activity = read('android/app/src/main/java/com/palesocial/nativeapp/GameActivity.java');
   assert.match(activity, /private boolean cityVoiceAllowed\(\)/);
   const automaticSpeaks = activity.split(/\r?\n/).filter(l => l.includes('sound.speak(') && !l.includes('setPositiveButton'));
-  assert.equal(automaticSpeaks.length, 4, 'expected exactly four automatic narration paths');
-  for (const line of automaticSpeaks) assert.ok(line.includes('cityVoiceAllowed()'), 'ungated automatic speak: ' + line);
+  assert.equal(automaticSpeaks.length, 6, 'expected CityShadows and forced Ludo narration paths');
+  for (const line of automaticSpeaks) assert.ok(line.includes('cityVoiceAllowed()') || line.includes('ludo'), 'ungated automatic speak: ' + line);
   const prefs = read('android/app/src/main/java/com/palesocial/nativeapp/Prefs.java');
   assert.match(prefs, /getBoolean\("botVoice", false\)/, 'bot voice must default off outside CityShadows');
   const home = read('android/app/src/main/java/com/palesocial/nativeapp/HomeActivity.java');

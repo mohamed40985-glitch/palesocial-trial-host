@@ -32,7 +32,7 @@ function withRolls(values,fn){const restore=Math.random;let i=0;Math.random=()=>
    assert.deepEqual(ludo.pieces[0],[-1,-1,-1,-1],'non-six must not auto-play before the six');
    action(ludo,0,'u1',{type:'move',piece:0});assert.equal(ludo.pieces[0][0],4);
    assert.deepEqual(ludo.rollQueue,[]);
-   assert.match(second.announcement,/رمى 4/);
+   assert.match(second.announcement,/رمى النرد 4/);
   });
 }
 {
@@ -59,21 +59,21 @@ function withRolls(values,fn){const restore=Math.random;let i=0;Math.random=()=>
    action(ludo,0,'u1',{type:'move',piece:0});assert.deepEqual(ludo.rollQueue,[6,1]);
    action(ludo,0,'u1',{type:'move',piece:1});assert.deepEqual(ludo.rollQueue,[1]);
    const played=action(ludo,0,'u1',{type:'move',piece:0});assert.deepEqual(ludo.rollQueue,[]);assert.ok(played.announcement);
-   assert.match(last.announcement,/رمى 1/);
+   assert.match(last.announcement,/رمى النرد 1/);
   });
   // A single 4 with one open house moves only that house and announces it.
   const single=ludoReady();single.pieces[0][0]=0;
   withRolls([4],()=>{
    const moved=action(single,0,'u1',{type:'roll'});
    assert.equal(single.pieces[0][0],4);assert.deepEqual(single.pieces[0].slice(1),[-1,-1,-1]);
-   assert.match(moved.announcement,/حرّك الحجر 1 إلى/);
+    assert.match(moved.announcement,/تم نقل أحمر 1 من المربع 1 لمربع 5/);
   });
 }
 {
-  const ludo=ludoReady();ludo.pieces[0][0]=0;ludo.pieces[1][0]=40;
+  const ludo=ludoReady();ludo.pieces[0][0]=0;ludo.pieces[1][0]=27;
   withRolls([1],()=>{
    const moved=action(ludo,0,'u1',{type:'roll'});
-   assert.equal(moved.applied.filter(x=>x.captured?.length).length,1);assert.equal(ludo.pieces[1][0],-1);assert.equal(ludo.pieces[0][0],1);
+   assert.equal(moved.applied.filter(x=>x.captured?.length).length,1);assert.equal(ludo.pieces[1][0],-1);assert.equal(ludo.pieces[0][0],1);assert.match(moved.announcement,/أعاد أزرق 1 إلى القاعدة/);
    assert.equal(ludo.turnSeat,0);assert.throws(()=>action(ludo,1,'u2',{type:'roll'}),/ليس دورك/);
   });
 }

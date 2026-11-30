@@ -24,43 +24,125 @@ const fail = (message, code=400) => Object.assign(new Error(message),{status:cod
 
 
 const LUDO_STARTS=[0,13,26,39];
+// TableEx entry squares (zero-based): ordinary red/green 0 and blue/yellow 26;
+// free mode red 0, blue 13, green 26, yellow 39 — shown as 1/14/27/40.
+const LUDO_COLOR_STARTS={red:0,green:0,blue:26,yellow:26};
+const LUDO_FREE_STARTS={red:0,blue:13,green:26,yellow:39};
+const LUDO_FACING={red:'blue',blue:'red',green:'yellow',yellow:'green'};
+const LUDO_TEAM_COLOR_KEYS={red:0,blue:1,green:1,yellow:0};
 const LUDO_SAFE=new Set([0,8,13,21,26,34,39,47]);
 const LUDO_COLORS=['red','blue','green','yellow'];
 const LUDO_COLOR_NAMES={red:'الأحمر',blue:'الأزرق',green:'الأخضر',yellow:'الأصفر'};
-function stateTeamMates(s,seat){const team=s?.teamOf?.[seat];if(team===undefined)return [Number(seat)];return s.players.filter(p=>Number(s.teamOf?.[p.seat])===Number(team)).map(p=>Number(p.seat));}
+const LUDO_COLOR_SHORT={red:'أحمر',blue:'أزرق',green:'أخضر',yellow:'أصفر'};
+function ludoIsFree(s){return s?.settings?.ludoMode==='free'||s?.settings?.ludoModeFree===true;}
+function ludoTeamsEnabled(s){return !ludoIsFree(s)&&(s?.settings?.ludoTeams===true||s?.settings?.teams===true)&&Number(s?.players?.length)===4;}
+function stateTeamMates(s,seat){
+  if(!ludoTeamsEnabled(s))return [Number(seat)];
+  const color=s?.colors?.[seat];
+  if(color&&LUDO_TEAM_COLOR_KEYS[color]!==undefined){
+    const key=LUDO_TEAM_COLOR_KEYS[color];
+    return (s.players||[]).filter(p=>LUDO_TEAM_COLOR_KEYS[s.colors?.[p.seat]]===key).map(p=>Number(p.seat));
+  }
+  const team=s?.teamOf?.[seat];
+  if(team===undefined)return [Number(seat)];
+  return (s.players||[]).filter(p=>Number(s.teamOf?.[p.seat])===Number(team)).map(p=>Number(p.seat));
+}
 function ludoWinPieces(s){return Number(s?.settings?.ludoWinPieces)||4;}
-function ludoIsSafe(s,cell){const cells=s?.safeCells;return Array.isArray(cells)?cells.includes(cell):LUDO_SAFE.has(cell);}
+function ludoIsSafe(s,cell){if(ludoIsFree(s))return LUDO_SAFE.has(cell);const cells=s?.safeCells;return Array.isArray(cells)?cells.includes(cell):LUDO_SAFE.has(cell);}
 function ludoTeamDone(s,seat){const target=ludoWinPieces(s);return stateTeamMates(s,seat).every(teamSeat=>Number(s.finished[teamSeat])>=target);}
-function ludoNextSeat(s,from){const seats=s.players.map(p=>p.seat).sort((a,b)=>a-b);let i=seats.indexOf(from);for(let n=1;n<=seats.length;n++){const seat=seats[(i+n)%seats.length];if(!ludoTeamDone(s,seat))return seat;}return from;}
-function ludoGlobal(seat,pos){return (LUDO_STARTS[seat]+pos)%52;}
+function ludoTurnOrder(s){
+  const colors=s?.colors||{},order=[];
+  for(const color of ['red','blue','green','yellow']){
+    const p=(s.players||[]).find(p=>colors[p.seat]===color);
+    if(p)order.push(Number(p.seat));
+  }
+  return order.length?order:(s.players||[]).map(p=>Number(p.seat)).sort((a,b)=>a-b);
+}
+function ludoNextSeat(s,from){
+  const seats=ludoTurnOrder(s);if(!seats.length)return from;
+  const at=Math.max(0,seats.indexOf(Number(from)));
+  for(let n=1;n<=seats.length;n++){const seat=seats[(at+n)%seats.length];if(!ludoTeamDone(s,seat))return seat;}
+  return from;
+}
+function ludoStart(s,seat){
+  const color=s?.colors?.[seat];
+  if(ludoIsFree(s))return Number.isInteger(LUDO_FREE_STARTS[color])?LUDO_FREE_STARTS[color]:(LUDO_STARTS[seat]??0);
+  return Number.isInteger(LUDO_COLOR_STARTS[color])?LUDO_COLOR_STARTS[color]:(LUDO_STARTS[seat]??0);
+}
+function ludoGlobal(s,seat,pos){return (ludoStart(s,seat)+pos)%52;}
+function ludoColorShort(s,seat){return LUDO_COLOR_SHORT[s?.colors?.[seat]]||'لاعب';}
 function ludoRollQueue(values){const list=Array.isArray(values)?values:[];return [...list.filter(v=>v===6),...list.filter(v=>v!==6)];}
-function ludoLegal(s,seat,roll){const dice=Number.isInteger(roll)?roll:s.dice;if(!Number.isInteger(dice))return [];return (s.pieces?.[seat]||[]).map((pos,i)=>({piece:i,from:pos,to:pos<0?(dice===6?0:-1):pos+dice})).filter(x=>x.to>=0&&x.to<=58&&(x.from>=0||dice===6));}
+function ludoKillOpen(s,seat){return !s?.settings?.forcedCapture||s?.killOpen?.[seat]===true;}
+function ludoCanKillColor(s,seat,targetSeat){
+  if(Number(targetSeat)===Number(seat))return false;
+  if(stateTeamMates(s,seat).map(Number).includes(Number(targetSeat)))return false;
+  if(ludoIsFree(s))return true;
+  return LUDO_FACING[s?.colors?.[seat]]===s?.colors?.[targetSeat];
+}
+function ludoLegal(s,seat,roll){
+  const dice=Number.isInteger(roll)?roll:s.dice;if(!Number.isInteger(dice))return [];
+  return (s.pieces?.[seat]||[]).map((pos,i)=>{
+    const raw=pos<0?(dice===6?0:-1):pos+dice;
+    // Mandatory kill keeps the safe zone shut: a move that would stop on the
+    // player's entry square is wrapped back onto that square instead.
+    const wrapped=ludoKillOpen(s,seat)?-1:(pos>=0&&pos<52&&raw>=52?raw%52:-1);
+    return {piece:i,from:pos,to:wrapped>=0?wrapped:raw};
+  }).filter(x=>x.to>=0&&x.to<=58&&(x.from>=0||dice===6));
+}
 function ludoWouldCapture(s,seat,piece,roll){
-  const pos=s.pieces?.[seat]?.[piece];
-  if(!Number.isInteger(pos)||pos<0)return false;
-  const next=pos+roll;
-  if(next<0||next>=52)return false;
-  const cell=ludoGlobal(seat,next);
-  if(ludoIsSafe(s,cell)||s.settings?.ludoMode==='free')return false;
-  const mates=stateTeamMates(s,seat).map(Number);
-  return s.players.some(p=>Number(p.seat)!==Number(seat)&&!mates.includes(Number(p.seat))&&(s.pieces[p.seat]||[]).some(other=>other>=0&&other<52&&ludoGlobal(p.seat,other)===cell));
+  const legal=ludoLegal(s,seat,roll).find(x=>Number(x.piece)===Number(piece));
+  if(!legal||legal.to<0||legal.to>=52)return false;
+  const cell=ludoGlobal(s,seat,legal.to);
+  if(ludoIsSafe(s,cell))return false;
+  const groups=new Map();
+  for(const p of s.players||[]){
+    if(!ludoCanKillColor(s,seat,p.seat))continue;
+    for(const other of s.pieces?.[p.seat]||[]){
+      if(other>=0&&other<52&&ludoGlobal(s,p.seat,other)===cell)groups.set(Number(p.seat),(groups.get(Number(p.seat))||0)+1);
+    }
+  }
+  return [...groups.values()].some(count=>count>0&&(!ludoIsFree(s)||count<2));
 }
 function ludoName(s,seat){return s.players.find(p=>Number(p.seat)===Number(seat))?.username||'لاعب';}
-function ludoSquare(seat,next){if(next===58)return 'النهاية';if(next>=52)return 'مسار النهاية '+(next-51);return 'المربع '+(ludoGlobal(seat,next)+1);}
+function ludoSquare(s,seat,next){if(next===58)return 'النهاية';if(next>=52)return 'مسار النهاية '+(next-51);return 'المربع '+(ludoGlobal(s,seat,next)+1);}
+function ludoDestination(s,seat,next){if(next===58)return 'للنهاية';if(next>=52)return 'لمسار النهاية '+(next-51);return 'لمربع '+(ludoGlobal(s,seat,next)+1);}
 function ludoApplyMove(s,seat,piece,roll){
  if(!Number.isInteger(piece)||piece<0||piece>3)throw fail('اختر حجراً صحيحاً');
- if(!ludoLegal(s,seat,roll).some(x=>Number(x.piece)===Number(piece)))throw fail('هذه الحركة غير قانونية');
- const pos=s.pieces[seat][piece],next=pos<0?0:pos+roll;let captured=[];
- if(next>=0&&next<52&&s.settings?.ludoMode!=='free'){const cell=ludoGlobal(seat,next),mates=stateTeamMates(s,seat).map(Number);if(!ludoIsSafe(s,cell)){for(const p of s.players){if(mates.includes(Number(p.seat)))continue;for(let i=0;i<4;i++){const other=s.pieces[p.seat][i];if(other>=0&&other<52&&ludoGlobal(p.seat,other)===cell){s.pieces[p.seat][i]=-1;captured.push({seat:p.seat,piece:i});}}}}}
- s.pieces[seat][piece]=next;if(next===58)s.finished[seat]++;s.lastMove={seat,piece,from:pos,to:next,roll,captured};
- const won=s.finished[seat]===ludoWinPieces(s);
+ const chosen=ludoLegal(s,seat,roll).find(x=>Number(x.piece)===Number(piece));
+ if(!chosen)throw fail('هذه الحركة غير قانونية');
+ const pos=s.pieces[seat][piece],raw=pos<0?0:pos+roll,next=chosen.to,returned=next!==raw;
+ let captured=[];
+ if(next>=0&&next<52){
+  const cell=ludoGlobal(s,seat,next);
+  if(!ludoIsSafe(s,cell)){
+   const groups=new Map();
+   for(const p of s.players||[]){
+    if(!ludoCanKillColor(s,seat,p.seat))continue;
+    const list=(s.pieces[p.seat]||[]).map((other,i)=>({other,i})).filter(x=>x.other>=0&&x.other<52&&ludoGlobal(s,p.seat,x.other)===cell);
+    if(ludoIsFree(s)&&list.length>=2)continue;
+    for(const x of list){s.pieces[p.seat][x.i]=-1;captured.push({seat:Number(p.seat),piece:x.i});}
+   }
+  }
+ }
+ s.pieces[seat][piece]=next;if(next===58&&!returned)s.finished[seat]++;
+ const safeOpened=captured.length>0&&!!s.settings?.forcedCapture&&s.killOpen?.[seat]!==true;
+ if(captured.length&&s.settings?.forcedCapture)s.killOpen[seat]=true;
+ const cue=captured.length?'capture':(returned?'houseReturn':(pos<0?'houseOpen':(next===58?'houseFinish':'move')));
+ s.lastMove={seat,piece,from:pos,to:next,roll,captured,cue,returned};
+ const won=!returned&&s.finished[seat]===ludoWinPieces(s);
  if(won){
   const mates=stateTeamMates(s,seat);
-  if(mates.every(teamSeat=>Number(s.finished[teamSeat])>=ludoWinPieces(s))){s.phase='finished';s.winnerSeat=seat;s.winnerTeam=s.teamOf?.[seat]??null;s.winnerSeats=mates.slice();}
+  if(mates.every(teamSeat=>Number(s.finished[teamSeat])>=ludoWinPieces(s))){s.phase='finished';s.winnerSeat=seat;s.winnerTeam=ludoTeamsEnabled(s)?LUDO_TEAM_COLOR_KEYS[s.colors?.[seat]]:null;s.winnerSeats=mates.slice();}
  }
- const who=ludoName(s,seat),verb=pos<0?'أخرج الحجر '+(piece+1)+' إلى ':'حرّك الحجر '+(piece+1)+' إلى ';
- const announcement=who+' '+verb+ludoSquare(seat,next)+'.'+(captured.length?' وأعاد '+captured.length+' حجر إلى القاعدة.':'');
- return {moved:true,piece,roll,from:pos,to:next,captured,won,announcement};
+ const color=ludoColorShort(s,seat),pieceNo=piece+1;
+ const from=pos<0?'من البيت':'من '+ludoSquare(s,seat,pos);
+ const verb=returned?'تم إرجاع ':'تم نقل ';
+ const tail=ludoDestination(s,seat,next);
+ const capturedText=captured.length?' وأعاد '+captured.map(x=>ludoColorShort(s,x.seat)+' '+(x.piece+1)).join(' و')+' إلى القاعدة.':'';
+ const returnedText=returned?'؛ عاد إلى المسار لأن المنطقة الآمنة مغلقة.':'';
+ const openedText=safeOpened?' المنطقة الآمنة مفتوحة الآن.':'';
+ const announcement=verb+color+' '+pieceNo+' '+from+' '+tail+'.'+capturedText+returnedText+openedText;
+ return {moved:true,seat,piece,roll,from:pos,to:next,captured,capture:captured.length>0,cue,returned,safeOpened,fromSquare:ludoSquare(s,seat,Math.max(0,pos)),toSquare:ludoSquare(s,seat,next),won,announcement};
 }
 function ludoResolveQueue(s,seat){
  const applied=[];
@@ -83,7 +165,7 @@ function ludoFinishQueue(s,seat,captured){
 }
 function ludoForfeit(s,seat,roll){
  s.rolls=[];s.rollQueue=[];s.rolling=false;s.sixStreak[seat]=0;s.turnHadSix=false;s.extraRoll=false;s.dice=null;s.turnSeat=ludoNextSeat(s,seat);
- return {rolled:roll,forfeited:true,turnSeat:s.turnSeat,announcement:ludoName(s,seat)+' رمى ثلاث ستات متتالية؛ أُلغي دوره بالكامل.'};
+ return {rolled:roll,seat,rollSpeech:ludoName(s,seat)+' رمى النرد '+roll,forfeited:true,cue:'turn',turnSeat:s.turnSeat,announcement:ludoName(s,seat)+' رمى ثلاث ستات متتالية؛ أُلغي دوره بالكامل.'};
 }
 const SURVIVAL_CHARACTERS=['الفارس','الشيطان','الساحر','الظل','الرملي','المائي','الناري','سبايدر إكس','الرياح'];
 const SURVIVAL_CARDS=[['ضربة سريعة',1,2,'damage'],['ضربة ثقيلة',3,5,'damage'],['درع',2,0,'armor'],['علاج',2,-3,'heal'],['سم',2,1,'poison'],['حرق',2,2,'burn'],['تجميد',3,0,'freeze'],['إضعاف',1,0,'weak'],['تعزيز',2,0,'boost'],['سحب إضافي',1,0,'draw'],['كسر الدرع',2,3,'break'],['ضرر حقيقي',4,3,'true'],['مراوغة',2,0,'dodge'],['انعكاس',3,0,'reflect'],['هجوم مضاد',3,0,'counter'],['مشبوك',2,0,'web'],['سرقة طاقة',2,0,'steal'],['تطهير',1,0,'cleanse'],['عمى',2,0,'blind'],['ضربة شخصية',3,3,'special']];
@@ -167,7 +249,17 @@ function base(gameKey, players, options={}){
  if(seats.length<1) throw fail('لا يوجد لاعبون في الطاولة');
  const state={engine:'ps-mp-1',gameKey,phase:'playing',turnSeat:seats[0].seat,round:1,players:seats,createdAt:new Date().toISOString(),settings:options||{},private:{}};
  const deal=(deck,n)=>seats.forEach(p=>{state.private[p.seat]={hand:deck.splice(0,n)};});
- if(gameKey==='ludo'){if(seats.length<2||seats.length>4)throw fail('لودو تدعم من لاعبين إلى أربعة');state.settings={...state.settings,ludoMode:options.ludoMode==='free'?'free':'normal',ludoSafe:options.ludoSafe!==false,ludoFast:!!options.ludoFast,ludoWinPieces:options.ludoFast?2:4,forcedCapture:!!options.forcedCapture,ludoTeams:(options.ludoTeams===true||options.teams===true)&&seats.length===4};state.safeCells=options.ludoSafe===false?[]:[...LUDO_SAFE];if(state.settings.ludoTeams){const ordered=[...seats].sort((a,b)=>Number(a.seat)-Number(b.seat));state.teamOf=Object.fromEntries(ordered.map((p,i)=>[p.seat,i%2]));state.teamCount=2;}state.phase='playing';state.turnSeat=seats[0].seat;state.pieces=Object.fromEntries(seats.map(p=>[p.seat,[-1,-1,-1,-1]]));state.finished=Object.fromEntries(seats.map(p=>[p.seat,0]));state.dice=null;state.sixStreak=Object.fromEntries(seats.map(p=>[p.seat,0]));state.lastMove=null;state.ludoPhase='colorSelect';state.colorSeat=null;state.colors={};state.pregameRoll=null;state.rolls=[];state.rollQueue=[];state.rolling=false;state.turnHadSix=false;state.extraRoll=false;state.lastAnnouncement=null;}
+ if(gameKey==='ludo'){
+  if(seats.length<2||seats.length>4)throw fail('لودو تدعم من لاعبين إلى أربعة');
+  // TableEx: three players are forced into Free mode; Free mode always has safe
+  // squares and never has teams. Ordinary teams are red+yellow vs blue+green.
+  const free=seats.length===3||options.ludoMode==='free'||options.ludoModeFree===true;
+  const teams=!free&&seats.length===4&&(options.ludoTeams===true||options.teams===true);
+  state.settings={...state.settings,ludoMode:free?'free':'normal',ludoSafe:free||options.ludoSafe!==false,ludoFast:!!options.ludoFast,ludoWinPieces:options.ludoFast?2:4,forcedCapture:!!options.forcedCapture,ludoTeams:teams};
+  state.safeCells=free||options.ludoSafe!==false?[...LUDO_SAFE]:[];
+  if(teams){state.teamCount=2;state.teamOf={};}
+  state.phase='playing';state.turnSeat=seats[0].seat;state.pieces=Object.fromEntries(seats.map(p=>[p.seat,[-1,-1,-1,-1]]));state.finished=Object.fromEntries(seats.map(p=>[p.seat,0]));state.dice=null;state.sixStreak=Object.fromEntries(seats.map(p=>[p.seat,0]));state.lastMove=null;state.killOpen=Object.fromEntries(seats.map(p=>[p.seat,!state.settings.forcedCapture]));state.ludoPhase='colorSelect';state.colorSeat=null;state.colors={};state.pregameRoll=null;state.rolls=[];state.rollQueue=[];state.rolling=false;state.turnHadSix=false;state.extraRoll=false;state.lastAnnouncement=null;
+ }
  else if(gameKey==='mille'){if(seats.length<2||seats.length>10)throw fail('ألف ميل تدعم من لاعبين إلى عشرة');const teams=milleTeamSetup(seats,options);state.teams=teams.enabled;state.teamCount=teams.count;state.teamOf=teams.teamOf;state.teamMatchPoints=teams.teamMatchPoints;state.matchPoints=Object.fromEntries(seats.map(p=>[p.seat,0]));state.matchTarget=Math.max(1000,Math.min(50000,Number(options.milleTarget)||5000));state.round=1;state.settings={...state.settings,reshuffle:options.reshuffle!==false,milleStationary:!!options.milleStationary};milleBeginRound(state,false);state.started=true;}
  else if(gameKey==='farkle'){if(seats.length<2||seats.length>6)throw fail('فاركل تدعم من لاعبين إلى ستة لاعبين');state.scores=Object.fromEntries(seats.map(p=>[p.seat,0]));state.turnScore=0;state.dice=[];state.phase='roll';state.target=Number(options.farkleTarget)||1000;state.minimumFirst=Number.isFinite(Number(options.farkleFirst))?Number(options.farkleFirst):50;state.minimumLater=Number.isFinite(Number(options.farkleLater))?Number(options.farkleLater):30;state.finalRoundSeat=null;state.finalRoundRemaining=[];state.winnerSeats=[];}
  else if(gameKey==='scopa'){if(seats.length<2||seats.length>6)throw fail('سكوبا تدعم من لاعبين إلى ستة لاعبين');const d=scopaDeck();state.tableCards=d.splice(0,seats.length===5?5:4);deal(d,3);state.deck=d;state.scores=Object.fromEntries(seats.map(p=>[p.seat,0]));state.captured=Object.fromEntries(seats.map(p=>[p.seat,[]]));state.scopas=Object.fromEntries(seats.map(p=>[p.seat,0]));state.lastCaptureSeat=null;state.target=Number(options.scopaTarget)||15;}
@@ -300,44 +392,47 @@ function action(s,seat,userId,a,question){
     const color=String(a.color||'').toLowerCase();if(!LUDO_COLORS.includes(color))throw fail('اختر لوناً صحيحاً');
     const assigned={};for(const p of s.players){const n=Number(p.seat);if(n===Number(seat)){assigned[n]=color;continue;}const free=LUDO_COLORS.find(c=>!Object.values(assigned).includes(c)&&c!==color);assigned[n]=free||(color==='red'?'blue':'red');}
     s.colors=assigned;s.ludoPhase='playing';s.colorSeat=null;s.pregameRoll=null;s.turnSeat=seat;s.rolls=[];s.rollQueue=[];s.rolling=false;s.sixStreak[seat]=0;s.turnHadSix=false;s.extraRoll=false;s.dice=null;
+    if(ludoTeamsEnabled(s)){s.teamOf={};for(const p of s.players)s.teamOf[p.seat]=LUDO_TEAM_COLOR_KEYS[assigned[p.seat]]??0;s.teamCount=2;}
     const announcement=ludoName(s,seat)+' اختار '+LUDO_COLOR_NAMES[color]+'؛ ارمِ النرد من جديد.';
-    s.lastAnnouncement=announcement;return {chosen:true,color,colors:assigned,announcement};
+    s.lastAnnouncement=announcement;return {chosen:true,seat,color,colors:assigned,cue:'houseOpen',announcement};
    }
-   if(a.type==='roll'){
-    const roll=1+Math.floor(Math.random()*6);s.lastRoll={seat,value:roll};s.dice=roll;
-    if(s.ludoPhase==='colorSelect'){
-     s.pregameRoll=roll;
-     if(roll===6){s.ludoPhase='awaitColor';s.colorSeat=seat;const announcement=ludoName(s,seat)+' رمى ٦؛ يختار اللون.';s.lastAnnouncement=announcement;return {rolled:roll,needsColor:true,announcement};}
-     s.turnSeat=ludoNextSeat(s,seat);const announcement=ludoName(s,seat)+' رمى '+roll+'؛ لم يحصل على ٦.';s.lastAnnouncement=announcement;return {rolled:roll,needsColor:false,announcement};
+    if(a.type==='roll'){
+     const roll=1+Math.floor(Math.random()*6),who=ludoName(s,seat),rollSpeech=who+' رمى النرد '+roll;s.lastRoll={seat,value:roll};s.dice=roll;
+     if(s.ludoPhase==='colorSelect'){
+      s.pregameRoll=roll;
+      if(roll===6){s.ludoPhase='awaitColor';s.colorSeat=seat;const announcement=rollSpeech+'؛ يختار اللون.';s.lastAnnouncement=announcement;return {rolled:roll,seat,rollSpeech,needsColor:true,cue:'roll',announcement};}
+      s.turnSeat=ludoNextSeat(s,seat);const announcement=rollSpeech+'؛ لم يحصل على ٦.';s.lastAnnouncement=announcement;return {rolled:roll,seat,rollSpeech,needsColor:false,cue:'roll',announcement};
+     }
+     if(s.ludoPhase==='awaitColor')throw fail('اختر اللون أولاً');
+     if(s.rolling===false&&s.rollQueue?.length)throw fail('أنهِ نتائج النرد قبل الرمي من جديد');
+     s.rolls.push(roll);
+     if(roll===6){
+      s.sixStreak[seat]=(s.sixStreak[seat]||0)+1;s.turnHadSix=true;s.extraRoll=true;s.rolling=true;
+      if(s.sixStreak[seat]>=3){const result=ludoForfeit(s,seat,roll);s.lastAnnouncement=result.announcement;return result;}
+     }else{s.sixStreak[seat]=0;s.rolling=false;}
+     const rolls=[...s.rolls];s.rollQueue=ludoRollQueue(s.rolls);
+     const applied=ludoResolveQueue(s,seat);
+     const captured=applied.some(x=>x.captured?.length);if(captured)s.extraRoll=true;
+     const after=ludoFinishQueue(s,seat,captured);
+     const moveText=applied.map(x=>x.announcement).filter(Boolean).join(' ');
+     const announcement=moveText?rollSpeech+' '+moveText:(rollSpeech+'؛ الأرقام جاهزة للعب.');
+     s.lastAnnouncement=announcement;
+     const appliedMoves=applied.filter(x=>x.moved);
+     return {rolled:roll,seat,rollSpeech,rolls,queue:[...s.rollQueue],applied,announcement,captured,cue:appliedMoves.at(-1)?.cue||'roll',appliedMoves,...after};
     }
-    if(s.ludoPhase==='awaitColor')throw fail('اختر اللون أولاً');
-    if(s.rolling===false&&s.rollQueue?.length)throw fail('أنهِ نتائج النرد قبل الرمي من جديد');
-    s.rolls.push(roll);
-    if(roll===6){
-     s.sixStreak[seat]=(s.sixStreak[seat]||0)+1;s.turnHadSix=true;s.extraRoll=true;s.rolling=true;
-     if(s.sixStreak[seat]>=3){const result=ludoForfeit(s,seat,roll);s.lastAnnouncement=result.announcement;return result;}
-    }else{s.sixStreak[seat]=0;s.rolling=false;}
-    const rolls=[...s.rolls];s.rollQueue=ludoRollQueue(s.rolls);
-    const applied=ludoResolveQueue(s,seat);
-    const captured=applied.some(x=>x.captured?.length);if(captured)s.extraRoll=true;
-    const after=ludoFinishQueue(s,seat,captured);
-    const announcement=applied.map(x=>x.announcement).filter(Boolean).join(' ')||ludoName(s,seat)+' رمى '+roll+'؛ الأرقام جاهزة للعب.';
-    s.lastAnnouncement=announcement;
-    return {rolled:roll,rolls,queue:[...s.rollQueue],applied,announcement,...after};
-   }
    if(a.type==='move'){
     if(s.ludoPhase!=='playing')throw fail('اختر اللون أولاً');
     if(s.rolling)throw fail('اكتملت رميات النرد قبل تحريك الحجر');
     if(!s.rollQueue?.length)throw fail('ارمِ النرد أولاً');
     const roll=s.rollQueue[0];
-     if(s.settings?.forcedCapture){const legal=ludoLegal(s,seat,roll),capturing=legal.filter(x=>ludoWouldCapture(s,seat,x.piece,roll));if(capturing.length&&!capturing.some(x=>Number(x.piece)===Number(a.piece)))throw fail('القتل الإجباري: اختر حجراً يأكل خصماً');}
      const applied=[ludoApplyMove(s,seat,Number(a.piece),roll)];s.rollQueue.shift();
     auto:for(const x of ludoResolveQueue(s,seat))applied.push(x);
     const captured=applied.some(x=>x.captured?.length);if(captured)s.extraRoll=true;
     const after=ludoFinishQueue(s,seat,captured);
     const announcement=applied.map(x=>x.announcement).filter(Boolean).join(' ');
     s.lastAnnouncement=announcement;
-    return {moved:true,roll,queue:[...s.rollQueue],applied,announcement,...after};
+    const appliedMoves=applied.filter(x=>x.moved);
+    return {moved:true,seat,roll,queue:[...s.rollQueue],applied,announcement,captured,cue:appliedMoves.at(-1)?.cue||'move',appliedMoves,...after};
    }
    if(a.type==='pass'){
     if(s.ludoPhase!=='playing')throw fail('اختر اللون أولاً');
@@ -345,7 +440,7 @@ function action(s,seat,userId,a,question){
     if(!s.rollQueue?.length)throw fail('لا توجد رمية لإنهائها');
     if(s.rollQueue.some(roll=>ludoLegal(s,seat,roll).length))throw fail('لديك حركة قانونية؛ اختر حجراً');
     s.rollQueue=[];s.rolls=[];s.dice=null;s.turnSeat=ludoNextSeat(s,seat);s.sixStreak[seat]=0;s.turnHadSix=false;s.extraRoll=false;
-    return {passed:true,turnSeat:s.turnSeat};
+    return {passed:true,cue:'turn',turnSeat:s.turnSeat};
    }
    throw fail('حركة لودو غير معروفة');
  case 'survival':

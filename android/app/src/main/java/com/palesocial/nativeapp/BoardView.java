@@ -289,7 +289,7 @@ final class BoardView extends View {
   private float[] ludoTokenPoint(LudoLayout layout, int seat, int pos, int piece) {
     GridPoint point;
     if (pos < 0) point = basePoint(seat, piece);
-    else if (pos < 52) point = LUDO_RING[LudoRules.global(seat, pos) % 52];
+    else if (pos < 52) point = LUDO_RING[LudoRules.global(state, seat, pos) % 52];
     else if (pos < 58) point = homePoint(seat, pos);
     else point = new GridPoint(7, 7);
     float jitter = pos >= 58 ? (piece - 1.5f) * 0.16f * layout.step : 0f;
@@ -333,7 +333,7 @@ final class BoardView extends View {
         for (int piece : legalPieces) {
           int from = own == null ? -1 : own.optInt(piece, -1);
           int to = from < 0 ? 0 : from + die;
-          if (to < 52) targets.add(LudoRules.global(mySeat, to));
+          if (to < 52) targets.add(LudoRules.global(state, mySeat, to));
         }
       }
     }
@@ -342,7 +342,11 @@ final class BoardView extends View {
     for (int cell = 0; cell < LUDO_RING.length; cell++) {
       GridPoint point = LUDO_RING[cell];
       int seat = -1;
-      for (int i = 0; i < LudoRules.STARTS.length; i++) if (LudoRules.STARTS[i] == cell) seat = i;
+      // Red/green and blue/yellow share entry squares, so prefer the viewer's seat
+      // when both colours map to the same cell.
+      for (int i = 0; i < LudoRules.STARTS.length; i++) {
+        if (LudoRules.isStartCell(state, i, cell) && (seat < 0 || i == mySeat)) seat = i;
+      }
       boolean safe = LudoRules.isSafe(state, cell);
       boolean target = targets.contains(cell);
       int fill = target ? Color.parseColor("#FFE082") : safe ? Color.parseColor("#B8E0C2") : Color.parseColor("#E8F3EC");
