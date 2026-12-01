@@ -30,7 +30,9 @@ assert.match(web,/window\.PS_LUDO_PIECE_LABEL\?\.\(\{color:state\.colors\?\.\[se
 assert.match(web,/const pieceLabels=positions\.map\(\(v,i\)=>window\.PS_LUDO_PIECE_LABEL/,'server-backed board rendering must use the bridged label helper');
 assert.match(web,/function speakLudoNotice\(text\)\{/);
 assert.match(web,/PS_GAME_SOUNDS_ENABLED\?\.\(\)===false&&window\.PS_FORCE_NARRATOR!==true/,'the hidden narrator must override the game-sound switch');
-assert.match(web,/if\(isLudoNotice\)speakLudoNotice\(noticeSpeech\)/);
+assert.match(web,/if\(isLudoNotice\)\{speakLudoNotice\(noticeSpeech\);window\.PS_SHOW_EVENT_TOAST\?\.\(noticeSpeech,2000\);\}/,'every roll/move notice must also appear on screen for two seconds');
+assert.match(web,/if\(type==='roll'\)window\.PS_PLAY_TABLE_SOUND\?\.\('dice',\.82\)/,'the local dice-roll sound must play even when the server cue is a move');
+assert.match(web,/psLudoSpeechQueue\.push\(msg\);\s*psFlushLudoSpeech\(\)/,'Ludo notices must be queued instead of cancelling each other');
 assert.match(web,/return 'رميت نرد '\+n/,'the human roller hears «رميت نرد N»');
 assert.match(web,/else if\(cue==='houseReturn'\|\|cue==='house_return'\)real='house_close'/);
 assert.match(multiplayer,/if\(state\?\.gameKey==='ludo'\)\{/,'server must use engine-generated Ludo speech');

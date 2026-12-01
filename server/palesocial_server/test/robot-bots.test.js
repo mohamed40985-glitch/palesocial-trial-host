@@ -6,7 +6,9 @@ assert.match(tables,/أستطيع التحدث صوتياً عبر ميكروف�
 assert.match(tables,/أسمعك وأرد عليك بالصوت/);
 assert.doesNotMatch(tables,/كيف ألعب|قواعد اللعبة|gameHelp/,'the assistant must not fall back to game instructions');
 assert.match(tables,/if\(!apiKey\)\{\s*if\(localBotKnows\(v\.data\.message,botName\)\)return reply\(gameKey==='billiards'\?offlineAnswer\(\):localBotReply\(v\.data\.message,botName,gameKey\),false,true\);\s*const web=await webSearch\(\);/,'without an AI key, web search is only for questions the fallback cannot answer');
-assert.match(tables,/let answer=await ask\(systemFor\(''\)\);\s*if\(answer&&!unsure\(answer\)\)return reply\(answer,false,false\);\s*const web=await webSearch\(\);/,'with an AI key, web search runs only after an unsure answer');
+assert.match(tables,/const wantsSearch=\/شفلي\|شوفلي\|ابحث/,'web search requires an explicit user request');
+assert.match(tables,/async function webSearch\(\)\{\s*if\(!wantsSearch\)return '';/,'chat must never search the web unless explicitly asked');
+assert.match(tables,/let answer=await ask\(systemFor\(''\)\);\s*if\(answer&&!unsure\(answer\)\)return reply\(answer,false,false\);\s*if\(!wantsSearch\)return reply/,'with an AI key, web search runs only after an unsure answer and explicit search intent');
 assert.match(tables,/const researched=await ask\(systemFor\(web\)\);/);
 assert.match(client,/SpeechSynthesisUtterance/);assert.match(client,/window\.PS_TABLE_MIC_SPEAK\?\.\(\)/);assert.ok(client.includes('/chat'));assert.ok(client.includes('bot.seat'));assert.match(client,/botRows/);assert.match(html,/SpeechRecognition/);assert.match(html,/<script src="assets\/robot-chat\.js"><\/script>/);assert.match(migration,/ADD COLUMN IF NOT EXISTS bot_voice/);assert.match(migration,/UNIQUE INDEX/);
 console.log('Named AI robot static checks passed.');
